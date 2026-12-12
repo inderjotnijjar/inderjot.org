@@ -73,6 +73,17 @@ small.src{display:block;color:var(--mute);font-size:12.5px;line-height:1.5;margi
 .refs i{color:var(--ink)}
 footer{border-top:1px solid var(--line);padding:40px 0;font-size:14px;color:var(--mute)}
 footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.bench{list-style:none;margin:0;padding:0}
+.bench li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 56px;gap:14px;align-items:center;padding:7px 0}
+.bench button{all:unset;display:contents;cursor:pointer}
+.bench .lb{font-size:14.5px}
+.bench .tr{height:14px;background:var(--s2);border-radius:2px;position:relative;overflow:hidden}
+.bench .fl{position:absolute;inset:0 auto 0 0;background:var(--saffron);transition:width .35s ease}
+.bench .v{font-family:var(--serif);font-size:19px;text-align:right;font-variant-numeric:tabular-nums}
+.bench li.na .v{font:13px "Host Grotesk",sans-serif;color:var(--mute)}
+.bench li.on .lb{font-weight:600}.bench li.on .fl{background:var(--gold)}
+.bench li:focus-within{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:600px){.bench li{grid-template-columns:minmax(0,1fr) 56px}.bench .tr{grid-column:1/-1;order:3}}
 .marks li b{white-space:nowrap}
 @media(max-width:600px){#hz text{font-size:20px}}
 @media(max-width:860px){.chart{grid-template-columns:minmax(0,1fr);padding:22px}.argue{grid-template-columns:minmax(0,1fr)}.tension{grid-template-columns:minmax(0,1fr)}}
@@ -111,6 +122,19 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <small class="src">The line is the fitted trend (doubling every 207 days, anchored on o3), not individual model scores. The dashed part is a straight extrapolation, not a forecast, and newer models aren't plotted. Source: Kwa et al. (2025), “Measuring AI Ability to Complete Long Software Tasks,” METR.</small>
     </div>
   </div>
+  <h3 style="font-size:clamp(24px,2.6vw,32px);margin-top:56px;max-width:30ch">Model by model: short tasks were solved early, long ones are just starting to fall</h3>
+  <div class="chart">
+    <div>
+      <div class="ctabs" id="bnt"></div>
+      <ul class="bench" id="bnl"></ul>
+    </div>
+    <div class="side">
+      <h3 id="bnh"></h3>
+      <p id="bnp"></p>
+      <div class="readout" id="bno"></div>
+      <small class="src">Success rates on METR's three task suites, ordered by model release. N/A means the score wasn't reported. Benchmarks overstate real-world readiness: these tasks need far less context than real projects, and success drops on “messier” tasks. Source: Kwa et al. (2025), METR, Table 7.</small>
+    </div>
+  </div>
 </div></section>
 
 <section class="sec" id="causes"><div class="w">
@@ -126,7 +150,7 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <p id="rkp"></p>
       <ul class="legend" id="rkl"></ul>
       <div class="readout" id="rko"></div>
-      <small class="src">Shares of risks coded in the MIT AI Risk Repository's causal taxonomy. Entity shares are rounded and sum to 101%. Timing shows pre- and post-deployment; the remainder is coded as other or unspecified. Source: Slattery et al. (2026), “The AI risk repository: A meta-review, database, and taxonomy of risks from artificial intelligence,” <i>Patterns</i> 7, 101517.</small>
+      <small class="src">The repository synthesizes 74 AI risk frameworks and extracts 1,725 distinct risks. Shares of risks coded in the MIT AI Risk Repository's causal taxonomy. Entity shares are rounded and sum to 101%. Timing shows pre- and post-deployment; the remainder is coded as other or unspecified. Source: Slattery et al. (2026), “The AI risk repository: A meta-review, database, and taxonomy of risks from artificial intelligence,” <i>Patterns</i> 7, 101517.</small>
     </div>
   </div>
 </div></section>
@@ -190,6 +214,27 @@ const upd = () => {
 rng.value = Math.round((ANCHOR - T0) / (tCap - T0) * 1000);
 rng.addEventListener("input", upd); upd();
 document.getElementById("hzm").innerHTML = [[60,"1 hour"],[480,"a workday (8 hr)"],[2400,"a work week (40 hr)"]].map(([m,l]) => `<li><span>Trend reaches ${l}</span><b>${fmtD(tFor(m))}</b></li>`).join("");
+
+/* ---- Dataset 1b: METR Table 7 success rates ---- */
+const models = [["davinci-002 (GPT-3)",0,0,.65],["gpt-3.5-turbo-instruct",.01,0,.95],["GPT-4 0314",.23,0,.98],["GPT-4o",.30,0,.98],["Claude 3.5 Sonnet (New)",.46,.11,.99],["o1",.54,.07,1],["Claude 3.7 Sonnet",.58,.04,1],["o4-mini",.61,.27,null],["o3",.65,.40,null]];
+const suites = [
+  {k:"HCAST", h:"HCAST: autonomous software tasks", p:"Multi-step software tasks an agent has to work through on its own. Scores climb steadily from GPT-4 onward."},
+  {k:"RE-Bench", h:"RE-Bench: 8-hour ML research tasks", p:"Open-ended machine learning research environments that take skilled humans about a workday. Every model scored 0% until Claude 3.5 Sonnet (New)."},
+  {k:"SWAA", h:"SWAA: atomic actions under a minute", p:"Single-step actions that take a person seconds. This suite was close to solved by 2023, so it shows where the frontier used to be."}
+];
+let bS = 0, bM = models.length - 1;
+const bL = document.getElementById("bnl");
+const renderB = () => {
+  const su = suites[bS];
+  document.getElementById("bnt").innerHTML = suites.map((x,i) => `<button type="button" data-i="${i}" aria-pressed="${i===bS}">${x.k}</button>`).join("");
+  document.getElementById("bnh").textContent = su.h; document.getElementById("bnp").textContent = su.p;
+  bL.innerHTML = models.map((m,i) => { const v = m[bS+1]; return `<li class="${v===null?"na ":""}${i===bM?"on":""}"><button type="button" data-m="${i}" aria-pressed="${i===bM}" aria-label="${m[0]}: ${v===null?"not reported":Math.round(v*100)+"%"}"><span class="lb">${m[0]}</span><span class="tr"><span class="fl" style="width:${v===null?0:v*100}%"></span></span><span class="v">${v===null?"N/A":Math.round(v*100)+"%"}</span></button></li>`; }).join("");
+  const m = models[bM], f = v => v===null ? "not reported" : Math.round(v*100)+"%";
+  document.getElementById("bno").innerHTML = `<b>${m[0]}</b><span>HCAST ${f(m[1])} · RE-Bench ${f(m[2])} · SWAA ${f(m[3])}</span>`;
+};
+document.getElementById("bnt").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { bS = +b.dataset.i; renderB(); } });
+bL.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { bM = +b.dataset.m; renderB(); } });
+renderB();
 
 /* ---- Dataset 2: MIT AI Risk Repository causal taxonomy ---- */
 const rk = {
