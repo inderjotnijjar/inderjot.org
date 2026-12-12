@@ -71,7 +71,7 @@ html{scroll-padding-top:84px;scroll-behavior:smooth}
   </g>
 </svg>
 <span>Inderjot “Indy” Singh</span></a>
-  <nav aria-label="Sections"><a href="#framework">Framework</a><a href="#work">Work</a><a href="#name">The name</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Sections"><a href="#framework">Framework</a><a href="#work">Work</a><a href="#name">The name</a><a href="#about">About</a></nav>
   <a class="btn" href="#contact">Get in touch</a>
 </div></header>
 
@@ -321,7 +321,7 @@ html{scroll-padding-top:84px;scroll-behavior:smooth}
 <div class="facts"><div class="w">
   <div><b>Brown University</b>Class of 2029</div>
   <div><b>International &amp; Public Affairs</b>+ Computational Justice (proposed independent concentration)</div>
-  <div><b>QuestBridge Scholar</b>Dream big</div>
+  <div><b>QuestBridge Scholar</b>How I got to Brown</div>
   <div><b>Olathe, Kansas</b>to Providence, Rhode Island</div>
 </div></div>
 
@@ -408,7 +408,7 @@ html{scroll-padding-top:84px;scroll-behavior:smooth}
   <p class="lenses-more"><a href="courses/">See the coursework &rarr;</a></p>
   <div class="qs">
     <h3>Questions I'm working through</h3>
-    <p>Every serious framework has open tensions. These are the five questions driving my coursework and research between now and my senior thesis.</p>
+    <p>I don't have these figured out yet. They're the five questions I keep coming back to in my classes and research, and I expect my senior thesis to take on at least one of them.</p>
     <ol id="qs"></ol>
   </div>
 </div></section>
@@ -458,17 +458,20 @@ html{scroll-padding-top:84px;scroll-behavior:smooth}
 .rows h3{font-size:23px;line-height:1.2}
 .rows .org{font-size:15px;color:var(--acc);margin-top:4px}
 .rows p{color:var(--mute);font-size:16px}
+.rows li[hidden]{display:none}
+.rows .status{display:block;width:max-content;margin-top:8px;font-size:13px;font-weight:600;color:var(--acc);border:1px solid currentColor;border-radius:999px;padding:1px 9px}
+.more{margin-top:24px}
 @media(max-width:860px){.feat{grid-template-columns:minmax(0,1fr);padding:28px}.rows li{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="sec" id="work"><div class="w">
   <p class="kick">Work</p>
-  <h2>Research, builds, and the rooms where decisions get made</h2>
+  <h2>What I’ve been working on</h2>
   <div class="feat">
     <div>
       <p class="kick" style="margin:0 0 10px">Featured research</p>
       <h3>Who pays for the cloud?</h3>
       <p class="meta">Independent research, Jan–May 2026 · continuing in Prof. John Eason's Justice Policy Lab</p>
-      <p class="d">AI runs on electricity, and someone has to pay for the new power plants and grid upgrades. Using utility commission filings, EIA and IPUMS data, and Stata, I traced what happened to residential electricity rates in Southeast Wisconsin after Microsoft's AI infrastructure buildout. It's the clearest empirical test I have of Computational Justice: when the gains from computing go one place, where do the costs land?</p>
+      <p class="d">AI runs on electricity, and someone has to pay for the new power plants and grid upgrades. Using utility commission filings, EIA and IPUMS data, and Stata, I traced what happened to residential electricity rates in Southeast Wisconsin after Microsoft's AI infrastructure buildout. This is where Computational Justice stops being abstract for me. The gains from computing go to one place, and I wanted to see where the costs end up.</p>
     </div>
     <div class="bars" aria-label="Interactive chart of US data center electricity demand">
       <div class="bars-head">
@@ -504,6 +507,7 @@ html{scroll-padding-top:84px;scroll-behavior:smooth}
   </div>
   <div class="filters" role="group" aria-label="Filter work" id="filters"></div>
   <ul class="rows" id="rows"></ul>
+  <button type="button" class="btn more" id="more" aria-controls="rows" aria-expanded="false" hidden></button>
 </div></section>
 
 <style>
@@ -515,7 +519,7 @@ html{scroll-padding-top:84px;scroll-behavior:smooth}
 .part .g{font-size:15px;color:var(--mute);margin-top:10px}
 .part p{margin-top:14px;font-size:17px}
 .op{font-family:var(--serif);font-size:48px;color:var(--mute);align-self:center}
-.nick{margin-top:64px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.nick{margin-top:64px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px;align-items:start}
 .nick p{font-size:18px}
 .nick .big{font-family:var(--serif);font-size:clamp(28px,3vw,38px);line-height:1.25}
 @media(max-width:900px){.parts{grid-template-columns:minmax(0,1fr)}.op{display:none}.nick{grid-template-columns:minmax(0,1fr)}}
@@ -531,8 +535,8 @@ html{scroll-padding-top:84px;scroll-behavior:smooth}
     <div class="part r"><div class="w1" style="font-style:italic">rain's light</div><div class="g">how I also read it</div><p>Rain and light are the two things a sunflower needs to grow. That's why the sunflower is my mark—paired with Kansas and Punjab, the two places that shaped me.</p></div>
   </div>
   <div class="nick">
-    <p class="big">“I want to be the conditions for growth, not just the flower.”</p>
-    <p>Good policy and governance work a lot like weather: you mostly notice them when they fail, and when they work, other people get to grow. Most people just call me <b>Indy</b>—and yes, I lean into the Indiana Jones of it.</p>
+    <p>That's also how I think about my work. Good policy and governance are a lot like the weather: you mostly notice them when they fail, and when they work, other people get room to grow. I'd rather help make those conditions than be the flower.</p>
+    <p>Most people just call me <b>Indy</b>, and yes, I lean into the Indiana Jones of it.</p>
   </div>
 </div></section>
 
@@ -562,7 +566,7 @@ html{scroll-padding-top:84px;scroll-behavior:smooth}
   <div class="about">
     <div class="story">
       <p>I grew up in Olathe, Kansas. I went to a middle school where most kids got free lunch, then transferred into the most affluent high school in the city. Living in both worlds showed me early how much of a person's life gets narrowed before they ever get to choose.</p>
-      <p>I care a lot—probably more than is convenient sometimes—about people stuck carrying weight they never asked for. That's what pushed me toward public policy and law: empathy matters, but if a handful of institutions control the systems everyone else relies on, individual goodwill isn't enough. You have to change the rules.</p>
+      <p>I care a lot—probably more than is convenient sometimes—about people stuck carrying weight they never asked for. That's what pushed me toward public policy and law: empathy matters, but if a handful of institutions control the systems everyone else relies on, individual goodwill isn't enough. The rules themselves have to change.</p>
       <p>I also like making things, not just writing papers about them—whether that's a framework for my concentration, a reading app I use for class every day, or games coded from scratch. QuestBridge brought me to Brown. I speak English, Punjabi, Hindi, and Spanish, I'm learning Mandarin, and I plan to work in or near government, likely through law school.</p>
     </div>
     <div>
@@ -598,7 +602,7 @@ footer .c{font-size:14px;color:var(--mute);text-align:right}
   <div>
     <p class="kick">Contact</p>
     <h2>If you're working on any of this, I'd like to hear from you.</h2>
-    <p class="intro">Research, policy work, campaigns, or a disagreement with something on this page. I read everything.</p>
+    <p class="intro">That includes research, policy work, campaigns, or a part of this page you think I got wrong. Email is the best way to reach me.</p>
   </div>
   <div>
     <div class="links">
@@ -648,7 +652,7 @@ footer .c{font-size:14px;color:var(--mute);text-align:right}
 {
 const nodes = {
   cj:{t:"Computational Justice", r:"The framework", p:"The study of how computational systems distribute opportunity, resources, and power, and how to design, evaluate, and govern them so that the circumstances of a person's birth do not determine their outcomes.", w:["Computational Justice: A Working Draft (theory paper, 2026)","Proposed independent concentration at Brown"]},
-  tp:{t:"Tech policy", r:"The means", p:"Policy is how the framework reaches the real world: rules for AI, chips, data, and the energy that runs all of it. It's the lever, not the goal.", w:["US–China AI competition, Brown Foreign Policy Initiative","Data center energy research","Brown AI Safety Team governance fellowship"]},
+  tp:{t:"Tech policy", r:"The means", p:"Policy is how the framework reaches the real world: rules for AI, chips, data, and the energy that runs all of it. It's a tool for getting there, not the goal itself.", w:["US–China AI competition, Brown Foreign Policy Initiative","Data center energy research","Brown AI Safety Team governance fellowship"]},
   gv:{t:"Governance", r:"The arena", p:"Where decisions about technology actually get made: legislatures, agencies, courts, utility commissions, and the institutions people already belong to.", w:["Justice Policy Lab research on data center growth","Elected to Brown's Undergraduate Council of Students"]},
   rp:{t:"Representation", r:"The requirement", p:"Governance only counts as just when the people bound by a decision have a real say in it. Power should answer to people, which means strong public institutions and leaders who show up.", w:["Campaign fellowship and organizing training","Canvassing trips to Michigan and Maine"]}
 };
@@ -728,41 +732,54 @@ cBarsEl.addEventListener("click", e => {
 renderCloud();
 
 const work = [
-  {c:"Research", y:"Spring 2027", t:"Data center growth and the communities around it", o:"Justice Policy Lab, Prof. John Eason · Undergraduate Teaching & Research Award", d:"Quantitative analysis for the lab's new project on data center growth, building on its work on where prisons get built and shut down."},
+  {c:"Research", y:"Spring 2027", s:"Upcoming", t:"Data center growth and the communities around it", o:"Justice Policy Lab, Prof. John Eason · Undergraduate Teaching & Research Award", d:"Quantitative analysis for the lab's new project on data center growth, building on its work on where prisons get built and shut down."},
   {c:"Research", y:"Fall 2026", t:"Energy-use primer for a tech ethics handbook", o:"Socially Responsible Computing Handbook (SRCH), Center for Technological Responsibility", d:"Wrote the energy primer for the handbook's sustainability team. SRCH is directed by Prof. Suresh Venkatasubramanian and Julia Netter; Prof. Stephen Porder leads the sustainability team and was my faculty lead."},
-  {c:"Research", y:"2026–", t:"The US–China race to be the world's AI default", h:"us-china/", o:"Brown Foreign Policy Initiative · Analyst", d:"Policy memos on chips, models, and which country's AI systems the rest of the world ends up running on."},
+  {c:"Research", y:"2026–present", t:"The US–China race to be the world's AI default", h:"us-china/", o:"Brown Foreign Policy Initiative · Analyst", d:"Policy memos on chips, models, and which country's AI systems the rest of the world ends up running on."},
   {c:"Research", y:"Fall 2026", t:"AI governance and the geopolitics of risk", h:"ai-governance/", o:"Brown AI Safety Team · Governance Fellow", d:"Comparing governance approaches to frontier AI. Next up: replicating the COMPAS fairness analysis."},
-  {c:"Writing", y:"2026", t:"Computational Justice: A Working Draft", o:"Theory paper, in progress", d:"Argues that once we have tools that can weaken the link between birth and outcome, failing to use them that way becomes an injustice of its own."},
+  {c:"Writing", y:"2026", s:"In progress", t:"Computational Justice: A Working Draft", o:"Theory paper", d:"Argues that once we have tools that can weaken the link between birth and outcome, failing to use them that way becomes an injustice of its own."},
   {c:"Writing", y:"2025", t:"The Sunless Space", h:"writing/sunless-space/", o:"POLS 1085, Injustice", d:"How Young, Weber, and Shelby, read alongside Andor, changed my answer to who is responsible for structural injustice and how they should respond."},
-  {c:"Writing", y:"In progress", t:"What Is Computational Justice?", o:"Essay", d:"Argues for democratic authority over computing infrastructure."},
-  {c:"Writing", y:"In progress", t:"The Sunflower Model", o:"Essay", d:"On absorbing widely and committing narrowly, in a life and in a representative."},
+  {c:"Writing", y:"2026", s:"In progress", t:"What Is Computational Justice?", o:"Essay", d:"Argues for democratic authority over computing infrastructure."},
+  {c:"Writing", y:"2026", s:"In progress", t:"The Sunflower Model", o:"Essay", d:"On absorbing widely and committing narrowly, in a life and in a representative."},
   {c:"Building", y:"2025", t:"Lectern, a reading app that talks", o:"TypeScript · Cloudflare Workers, D1, R2, Queues · solo", d:"Turns course readings into audio, with summaries, highlights, and export. Offline-capable and installable on desktop and phone. Details above."},
-  {c:"Building", y:"2026–", t:"The Anomaly, an open-world 3D RPG", o:"Luau · Roblox Studio · solo", d:"A playable open-world core engine with modular gameplay systems and mechanics, built piece by piece."},
-  {c:"Building", y:"2026–", t:"Brown Dining Planner", o:"Python · solo", d:"Parses Brown's daily dining hall menus and builds personalized, calorie-targeted meal plans."},
-  {c:"Building", y:"2026–", t:"inderjot.org", o:"HTML, CSS, JavaScript · solo", d:"This site, including the sunflower and orbit marks, which are drawn from geometry so every path is exact."},
+  {c:"Building", y:"2026", s:"In progress", t:"The Anomaly, an open-world 3D RPG", o:"Luau · Roblox Studio · solo", d:"A playable open-world core engine with modular gameplay systems and mechanics."},
+  {c:"Building", y:"2026–present", t:"Brown Dining Planner", o:"Python · solo", d:"Parses Brown's daily dining hall menus and builds personalized, calorie-targeted meal plans."},
+  {c:"Building", y:"2026–present", t:"inderjot.org", o:"HTML, CSS, JavaScript · solo", d:"This site, including the sunflower and orbit marks, which are drawn from geometry so every path is exact."},
   {c:"Building", y:"2025", t:"Indy, a 2D game built from scratch", o:"Java and JavaFX · solo", d:"A top-down game with no engine: my own physics for collisions and projectiles at 60 frames per second, plus state management, events, and rendering."},
   {c:"Organizing", y:"2026", t:"Alex Bores for Congress", o:"Fellow and Events Officer · New York", d:"Phonebanking, canvassing, and events for the NY-12 Democratic primary."},
   {c:"Organizing", y:"2026", t:"Training student organizers", o:"QuitGPT · Organizing Trainer · Washington, DC", d:"Led a training for 150+ students on building campus power and running campaigns."},
   {c:"Organizing", y:"2026", t:"Canvassing trips to Michigan and Maine", o:"Brown College Democrats · Speakers and Events Director", d:"Organized trips with 20+ students to key House and Senate races, plus speaker events and debates on campus."},
-  {c:"Organizing", y:"2026–27", t:"Chair of Student Activities", o:"Undergraduate Council of Students · elected", d:"Represented 450+ student organizations to the administration and worked on overhauling how clubs get recognized and funded."},
-  {c:"Organizing", y:"2023–25", t:"Founder, DECA chapter", o:"Olathe Northwest High School", d:"Built the chapter from nothing to 60+ members who placed consistently at competitions."},
-  {c:"Organizing", y:"2021–25", t:"Policy debate", o:"Olathe Northwest High School · State qualifier", d:"Where I picked up my research habits."}
+  {c:"Organizing", y:"2026–2027", t:"Chair of Student Activities", o:"Undergraduate Council of Students · elected", d:"Represented 450+ student organizations to the administration and worked on overhauling how clubs get recognized and funded."},
+  {c:"Organizing", y:"2023–2025", t:"Founder, DECA chapter", o:"Olathe Northwest High School", d:"Started the chapter and grew it to 60+ members who placed consistently at competitions."},
+  {c:"Organizing", y:"2021–2025", t:"Policy debate", o:"Olathe Northwest High School · State qualifier", d:"Where I picked up my research habits."}
 ];
 const cats = ["All","Research","Writing","Building","Organizing"];
 let cur = "All";
 try { const s = localStorage.getItem("work-filter"); if (cats.includes(s)) cur = s; } catch(e) {}
-const fEl = document.getElementById("filters"), rEl = document.getElementById("rows");
+const SHOW = 6;
+let expanded = false;
+const fEl = document.getElementById("filters"), rEl = document.getElementById("rows"), mEl = document.getElementById("more");
 const render = () => {
   fEl.innerHTML = cats.map(c => `<button data-c="${c}" aria-pressed="${c === cur}">${c === "Organizing" ? "Organizing & leadership" : c}</button>`).join("");
-  rEl.innerHTML = work.filter(w => cur === "All" || w.c === cur).map(w => `<li><div class="yr">${w.y}</div><div><h3>${w.h ? `<a href="${w.h}">${w.t} &rarr;</a>` : w.t}</h3><p class="org">${w.o}</p></div><p>${w.d}</p></li>`).join("");
+  const list = work.filter(w => cur === "All" || w.c === cur);
+  rEl.innerHTML = list.map((w, i) => `<li${!expanded && i >= SHOW ? " hidden" : ""}><div class="yr">${w.y}${w.s ? `<span class="status">${w.s}</span>` : ""}</div><div><h3>${w.h ? `<a href="${w.h}">${w.t} &rarr;</a>` : w.t}</h3><p class="org">${w.o}</p></div><p>${w.d}</p></li>`).join("");
+  const extra = list.length - SHOW;
+  mEl.hidden = extra <= 0;
+  mEl.setAttribute("aria-expanded", expanded);
+  mEl.textContent = expanded ? "Show less" : `Show ${Math.max(extra, 0)} more`;
 };
-fEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cur = b.dataset.c; try { localStorage.setItem("work-filter", cur); } catch(err) {} render(); });
+fEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cur = b.dataset.c; expanded = false; try { localStorage.setItem("work-filter", cur); } catch(err) {} render(); });
+mEl.addEventListener("click", () => {
+  expanded = !expanded;
+  render();
+  if (expanded) { const first = rEl.children[SHOW]; const link = first && first.querySelector("a"); if (first) { first.tabIndex = -1; (link || first).focus(); } }
+  else rEl.scrollIntoView({block:"nearest"});
+});
 render();
 
-const vals = [["Dignity","Every person deserves respect simply for being human."],["Fix the cause","Direct relief eases suffering now, and it matters. My work is on the economic and technological structures that keep producing it."],["Accountability","Power should answer to people."],["Honesty","Say the true thing, even when it's harder. Especially in politics."],["Curiosity","The world is complicated. Stay interested in why."]];
+const vals = [["Dignity","Everyone deserves respect just for being a person."],["Fix the cause","Direct relief eases suffering now, and it matters. My own work is on the economic and technological structures that keep producing that suffering."],["Accountability","People who hold power over others should have to answer to them."],["Honesty","I'd rather say the true thing than the convenient one, and politics is where that's hardest."],["Curiosity","Most things are more complicated than they first look. I try to stay interested in why."]];
 document.getElementById("vals").innerHTML = vals.map(([b,s]) => `<li><b>${b}</b><span>${s}</span></li>`).join("");
 
-const off = [["Boxing and bodybuilding","The discipline side of things. Good for the body and better for the head."],["Making and playing games","The Anomaly, Indy, and more hours of Brawl Stars than I'd like to admit."],["Lego, comics, and Star Wars figures","Marvel and DC on the shelf, and a figure collection that keeps growing."],["Learning music","Singing and harmony first, then piano and guitar. One day, an original song."]];
+const off = [["Boxing and bodybuilding","They keep me disciplined, and they clear my head better than anything else."],["Making and playing games","The Anomaly, Indy, and more hours of Brawl Stars than I'd like to admit."],["Lego, comics, and Star Wars figures","Marvel and DC on the shelf, and a figure collection that keeps growing."],["Learning music","Singing and harmony first, then piano and guitar. One day, an original song."]];
 document.getElementById("off").innerHTML = off.map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
 const infl = [["Andor","Easily the sharpest political writing in Star Wars. I liked it enough to build a whole political theory paper around it."],["Mr. Robot","Still the best show about what happens when one company owns the rails everything runs on—and what it costs to push back."],["Vinland Saga","Thorfinn's arc from anger to real strength—the kind that lets you be gentle instead of cruel—has stayed with me longer than almost anything else I've watched."]];
 document.getElementById("infl").innerHTML = infl.map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
