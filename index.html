@@ -349,6 +349,7 @@ html{scroll-padding-top:84px;scroll-behavior:smooth}
 .qs li{padding:18px 0;border-top:1px solid var(--line)}
 .qs li b{display:block;font-weight:600}
 .qs li span{color:var(--mute);font-size:16px}
+.qs li .qlink{display:table;margin-top:8px;font-size:15px;color:var(--acc)}
 @media(max-width:900px){.fw{grid-template-columns:minmax(0,1fr)}.lenses{grid-template-columns:repeat(2,minmax(0,1fr))}.lenses div:nth-child(3){padding-left:0;border-left:0}.qs ol{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="sec" id="framework"><div class="w">
@@ -653,12 +654,12 @@ showN("cj");
 
 const qs = [
   ["Lords or capitalists?","Do the owners of AI infrastructure earn rent from control, or profits that competition can wear down?"],
-  ["Concentration or safety?","Can you oppose concentrated compute and still support AI safety, which favors fewer, accountable labs?"],
-  ["The firm or the state?","If governments co-build and co-profit from computing power, is more governance a cure or part of the problem?"],
+  ["Concentration or safety?","Can you oppose concentrated compute and still support AI safety, which favors fewer, accountable labs?","ai-governance/","My test case: AI governance and risk"],
+  ["The firm or the state?","If governments co-build and co-profit from computing power, is more governance a cure or part of the problem?","us-china/","My test case: US–China chips and compute"],
   ["Ownership or design?","Does computational injustice come from who owns the systems, or from how they are built and deployed?"],
   ["Outcomes or voice?","Is justice measured by who ends up better off or by who gets a say, and for whom: Wisconsin households or the global poor?"]
 ];
-document.getElementById("qs").innerHTML = qs.map(([b,s]) => `<li><b>${b}</b><span>${s}</span></li>`).join("");
+document.getElementById("qs").innerHTML = qs.map(([b,s,h,l]) => `<li><b>${b}</b><span>${s}</span>${h ? `<a class="qlink" href="${h}">${l} &rarr;</a>` : ""}</li>`).join("");
 
 const MAX_TWH = 843;
 const cloudData = {
@@ -718,8 +719,8 @@ renderCloud();
 const work = [
   {c:"Research", y:"Spring 2027", t:"Data center growth and the communities around it", o:"Justice Policy Lab, Prof. John Eason · Undergraduate Teaching & Research Award", d:"Quantitative analysis for the lab's new project on data center growth, building on its work on where prisons get built and shut down."},
   {c:"Research", y:"Fall 2026", t:"Energy-use primer for a tech ethics handbook", o:"Socially Responsible Computing Handbook (SRCH), Center for Technological Responsibility", d:"Wrote the energy primer for the handbook's sustainability team. SRCH is directed by Prof. Suresh Venkatasubramanian and Julia Netter; Prof. Stephen Porder leads the sustainability team and was my faculty lead."},
-  {c:"Research", y:"2026–", t:"The US–China race to be the world's AI default", o:"Brown Foreign Policy Initiative · Analyst", d:"Policy memos on chips, models, and which country's AI systems the rest of the world ends up running on."},
-  {c:"Research", y:"Fall 2026", t:"AI governance and the geopolitics of risk", o:"Brown AI Safety Team · Governance Fellow", d:"Comparing governance approaches to frontier AI. Next up: replicating the COMPAS fairness analysis."},
+  {c:"Research", y:"2026–", t:"The US–China race to be the world's AI default", h:"us-china/", o:"Brown Foreign Policy Initiative · Analyst", d:"Policy memos on chips, models, and which country's AI systems the rest of the world ends up running on."},
+  {c:"Research", y:"Fall 2026", t:"AI governance and the geopolitics of risk", h:"ai-governance/", o:"Brown AI Safety Team · Governance Fellow", d:"Comparing governance approaches to frontier AI. Next up: replicating the COMPAS fairness analysis."},
   {c:"Writing", y:"2026", t:"Computational Justice: A Working Draft", o:"Theory paper, in progress", d:"Argues that once we have tools that can weaken the link between birth and outcome, failing to use them that way becomes an injustice of its own."},
   {c:"Writing", y:"2025", t:"The Sunless Space", o:"POLS 1085, Injustice", d:"How Young, Weber, and Shelby, read alongside Andor, changed my answer to who is responsible for structural injustice and how they should respond."},
   {c:"Writing", y:"In progress", t:"What Is Computational Justice? and The Sunflower Model", o:"Two essays", d:"One argues for democratic authority over computing infrastructure. The other is about absorbing widely and committing narrowly, in a life and in a representative."},
@@ -740,7 +741,7 @@ try { const s = localStorage.getItem("work-filter"); if (cats.includes(s)) cur =
 const fEl = document.getElementById("filters"), rEl = document.getElementById("rows");
 const render = () => {
   fEl.innerHTML = cats.map(c => `<button data-c="${c}" aria-pressed="${c === cur}">${c === "Organizing" ? "Organizing & leadership" : c}</button>`).join("");
-  rEl.innerHTML = work.filter(w => cur === "All" || w.c === cur).map(w => `<li><div class="yr">${w.y}</div><div><h3>${w.t}</h3><p class="org">${w.o}</p></div><p>${w.d}</p></li>`).join("");
+  rEl.innerHTML = work.filter(w => cur === "All" || w.c === cur).map(w => `<li><div class="yr">${w.y}</div><div><h3>${w.h ? `<a href="${w.h}">${w.t} &rarr;</a>` : w.t}</h3><p class="org">${w.o}</p></div><p>${w.d}</p></li>`).join("");
 };
 fEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cur = b.dataset.c; try { localStorage.setItem("work-filter", cur); } catch(err) {} render(); });
 render();

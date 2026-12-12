@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI governance and the geopolitics of risk · Inderjot “Indy” Singh</title>
+<meta name="description" content="Brown AI Safety Team governance fellowship: how fast frontier AI capability is compounding, where AI risks actually come from, and what that means for who should govern it.">
+<meta property="og:title" content="AI governance and the geopolitics of risk">
+<meta property="og:description" content="Concentration or safety? Two datasets on capability growth and the causes of AI risk.">
+<meta property="og:url" content="https://inderjot.org/ai-governance/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0D0C0B);--s1:light-dark(#FFFFFF,#151311);--s2:light-dark(#EAE3D6,#1D1A17);--line:light-dark(#D9D0C1,#2B2723);--ink:light-dark(#18120E,#F2F1ED);--mute:light-dark(#62584E,#A59D93);--acc:light-dark(#A85F00,#F6B93B);--brown:#4A2C1D;--saffron:#F39200;--gold:#F6B93B;--royal:#3454D1;--sky:#5AB4E5;--navy:#1B2B5E;--serif:"Newsreader",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Host Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:var(--serif);font-weight:500;line-height:1.05;letter-spacing:-.015em}
+p{margin:0}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .w{display:flex;align-items:center;gap:16px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font-weight:600}
+.brand svg{width:28px;height:28px;flex:none}
+.nav a.back{font-size:15px;color:var(--mute);text-decoration:none}
+.nav a.back:hover{color:var(--ink)}
+.sec{padding:80px 0}
+.sec+.sec{border-top:1px solid var(--line)}
+.kick{font-size:15px;color:var(--acc);font-weight:600;margin-bottom:14px}
+.hero h1{font-size:clamp(40px,6vw,72px);max-width:16ch}
+.meta{margin-top:16px;color:var(--mute);font-size:16px}
+.intro{margin-top:22px;font-size:19px;max-width:62ch;color:var(--mute)}
+.sec h2{font-size:clamp(30px,4vw,46px);max-width:22ch}
+.tension{margin-top:40px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 28px;align-items:center;padding:28px;background:var(--s1);border:1px solid var(--line);border-left:3px solid var(--saffron)}
+.tension .n{font-family:var(--serif);font-size:56px;line-height:1;color:var(--saffron)}
+.tension b{display:block;font-family:var(--serif);font-size:26px;font-weight:500}
+.tension span{color:var(--mute)}
+.chart{margin-top:36px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;padding:32px;background:var(--s1);border:1px solid var(--line)}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart svg text{font:12px "Host Grotesk",sans-serif;fill:var(--mute)}
+.ctabs{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:16px}
+.ctabs button{font:500 13px "Host Grotesk",sans-serif;padding:6px 11px;border:0;background:transparent;color:var(--mute);cursor:pointer}
+.ctabs button+button{border-left:1px solid var(--line)}
+.ctabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.side h3{font-size:24px;line-height:1.2}
+.side p{color:var(--mute);font-size:16px;margin-top:10px}
+.readout{margin-top:18px;padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--saffron);font-size:15px;line-height:1.5}
+.readout b{display:block;font-family:var(--serif);font-size:30px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
+.readout span{color:var(--mute)}
+.slider{margin-top:18px}
+.slider label{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.slider input{width:100%;accent-color:var(--saffron);margin-top:6px}
+.marks{list-style:none;margin:18px 0 0;padding:0}
+.marks li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.marks li span{color:var(--mute)}
+.marks li b{font-weight:600;font-variant-numeric:tabular-nums}
+.legend{list-style:none;margin:18px 0 0;padding:0}
+.legend button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:4px;padding:10px;margin:0 -10px 4px;cursor:pointer;color:inherit;font:inherit}
+.legend button:hover{background:color-mix(in srgb,var(--s2) 60%,transparent)}
+.legend button[aria-pressed=true]{background:var(--bg);border-color:var(--acc)}
+.legend i{width:14px;height:14px;border-radius:50%;flex:none}
+.legend em{font-style:normal;margin-left:auto;font-family:var(--serif);font-size:22px;font-variant-numeric:tabular-nums}
+small.src{display:block;color:var(--mute);font-size:12.5px;line-height:1.5;margin-top:14px}
+.seg{cursor:pointer;transition:opacity .2s}
+.argue{margin-top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
+.argue div{padding:20px 0;border-top:1px solid var(--line)}
+.argue b{display:block;font-weight:600}
+.argue p{color:var(--mute);font-size:16px;margin-top:6px}
+.refs{list-style:none;margin:24px 0 0;padding:0;font-size:15px;color:var(--mute)}
+.refs li{padding:12px 0;border-top:1px solid var(--line)}
+.refs i{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:40px 0;font-size:14px;color:var(--mute)}
+footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.marks li b{white-space:nowrap}
+@media(max-width:600px){#hz text{font-size:20px}}
+@media(max-width:860px){.chart{grid-template-columns:minmax(0,1fr);padding:22px}.argue{grid-template-columns:minmax(0,1fr)}.tension{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="w">
+  <a class="brand" href="../"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><g fill="#F39200"><path d="M256 106A55.9 55.9 0 0 1 256 8A55.9 55.9 0 0 1 256 106Z"/><path d="M325.71 123.18A55.9 55.9 0 0 1 371.25 36.41A55.9 55.9 0 0 1 325.71 123.18Z"/><path d="M379.45 170.79A55.9 55.9 0 0 1 460.1 115.12A55.9 55.9 0 0 1 379.45 170.79Z"/><path d="M404.91 237.92A55.9 55.9 0 0 1 502.19 226.11A55.9 55.9 0 0 1 404.91 237.92Z"/><path d="M396.25 309.19A55.9 55.9 0 0 1 487.88 343.94A55.9 55.9 0 0 1 396.25 309.19Z"/><path d="M355.47 368.28A55.9 55.9 0 0 1 420.45 441.63A55.9 55.9 0 0 1 355.47 368.28Z"/><path d="M291.9 401.64A55.9 55.9 0 0 1 315.35 496.79A55.9 55.9 0 0 1 291.9 401.64Z"/><path d="M220.1 401.64A55.9 55.9 0 0 1 196.65 496.79A55.9 55.9 0 0 1 220.1 401.64Z"/><path d="M156.53 368.28A55.9 55.9 0 0 1 91.55 441.63A55.9 55.9 0 0 1 156.53 368.28Z"/><path d="M115.75 309.19A55.9 55.9 0 0 1 24.12 343.94A55.9 55.9 0 0 1 115.75 309.19Z"/><path d="M107.09 237.92A55.9 55.9 0 0 1 9.81 226.11A55.9 55.9 0 0 1 107.09 237.92Z"/><path d="M132.55 170.79A55.9 55.9 0 0 1 51.9 115.12A55.9 55.9 0 0 1 132.55 170.79Z"/><path d="M186.29 123.18A55.9 55.9 0 0 1 140.75 36.41A55.9 55.9 0 0 1 186.29 123.18Z"/></g><circle cx="256" cy="256" r="128" fill="#4A2C1D"/></svg><span>Inderjot “Indy” Singh</span></a>
+  <a class="back" href="../#work">← All work</a>
+</div></header>
+
+<section class="sec hero"><div class="w">
+  <p class="kick">Research · Brown AI Safety Team · Governance Fellow · Fall 2026</p>
+  <h1>AI governance and the geopolitics of risk</h1>
+  <p class="intro">I'm comparing how different institutions are trying to govern frontier AI. Two datasets anchor the question I keep coming back to: capability is compounding fast, and most of the risk shows up after a system is already out in the world. So who should be doing the governing, and how many hands should the power sit in?</p>
+  <p class="meta">Next up: replicating the COMPAS fairness analysis.</p>
+  <div class="tension">
+    <div class="n">02</div>
+    <div><b>Concentration or safety?</b><span>Can you oppose concentrated compute and still support AI safety, which favors fewer, accountable labs? This page is where I work through that tension from <a href="../#framework">my framework</a>.</span></div>
+  </div>
+</div></section>
+
+<section class="sec" id="horizon"><div class="w">
+  <p class="kick">Dataset 1 · How fast capability is compounding</p>
+  <h2>The length of tasks AI can finish doubles about every seven months</h2>
+  <div class="chart">
+    <div>
+      <svg id="hz" viewBox="0 0 640 380" role="img" aria-labelledby="hzT"><title id="hzT">Log-scale trend of the 50% task time horizon of frontier AI, 2019 to 2028, doubling every 207 days and anchored on o3 at about 110 minutes in April 2025.</title></svg>
+      <div class="slider"><label for="hzr"><span>Move along the trend</span><span id="hzd"></span></label><input id="hzr" type="range" min="0" max="1000" value="0"></div>
+    </div>
+    <div class="side">
+      <h3>The 50% time horizon</h3>
+      <p>METR measures how long a task takes a skilled human, then finds the length at which an AI model succeeds half the time. OpenAI's o3 reached about 110 minutes, and frontier horizons have doubled roughly every 207 days since 2019.</p>
+      <div class="readout" id="hzo"></div>
+      <ul class="marks" id="hzm"></ul>
+      <small class="src">The line is the fitted trend (doubling every 207 days, anchored on o3), not individual model scores. The dashed part is a straight extrapolation, not a forecast, and newer models aren't plotted. Source: Kwa et al. (2025), “Measuring AI Ability to Complete Long Software Tasks,” METR.</small>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="causes"><div class="w">
+  <p class="kick">Dataset 2 · Where AI risk comes from</p>
+  <h2>Most AI risk shows up after deployment, and people cause almost as much as machines</h2>
+  <div class="chart">
+    <div style="display:grid;place-items:center">
+      <svg id="rk" viewBox="0 0 400 400" role="img" aria-labelledby="rkT" style="max-width:420px"><title id="rkT">Ring chart of risks in the MIT AI Risk Repository by causal factor.</title></svg>
+    </div>
+    <div class="side">
+      <div class="ctabs" id="rkt"></div>
+      <h3 id="rkh"></h3>
+      <p id="rkp"></p>
+      <ul class="legend" id="rkl"></ul>
+      <div class="readout" id="rko"></div>
+      <small class="src">Shares of risks coded in the MIT AI Risk Repository's causal taxonomy. Entity shares are rounded and sum to 101%. Timing shows pre- and post-deployment; the remainder is coded as other or unspecified. Source: Slattery et al. (2026), “The AI risk repository: A meta-review, database, and taxonomy of risks from artificial intelligence,” <i>Patterns</i> 7, 101517.</small>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="w">
+  <p class="kick">Back to the tension</p>
+  <h2>What the two datasets do to “Concentration or safety?”</h2>
+  <div class="argue">
+    <div><b>The case for fewer labs</b><p>If capability doubles every seven months, a small number of accountable developers is easier to inspect, license, and slow down than a crowded field.</p></div>
+    <div><b>The case against</b><p>Most risks appear after deployment and nearly as many trace to human decisions as to the systems. Watching a few labs before release misses where much of the harm lands.</p></div>
+    <div><b>What I'm testing</b><p>Whether governance can be concentrated on compute and frontier training while staying distributed and accountable to the people affected once systems are deployed.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="w">
+  <p class="kick">Sources and reading</p>
+  <ul class="refs">
+    <li>Kwa, T., et al. (2025). <i>Measuring AI Ability to Complete Long Software Tasks.</i> METR. <a href="https://arxiv.org/abs/2503.14499">arXiv:2503.14499</a></li>
+    <li>Slattery, P., et al. (2026). The AI risk repository: A meta-review, database, and taxonomy of risks from artificial intelligence. <i>Patterns</i> 7, 101517. <a href="https://doi.org/10.1016/j.patter.2026.101517">doi:10.1016/j.patter.2026.101517</a></li>
+    <li>Charbel-Raphaël (2026, July 11). <i>The current bottleneck is political will, not research.</i> AI Alignment Forum. An analysis of the 1,534 written submissions to the UN Global Dialogue on AI Governance. <a href="https://www.alignmentforum.org/posts/EexsebbYhbe2gXkPP/the-current-bottleneck-is-political-will-not-research">alignmentforum.org</a></li>
+  </ul>
+</div></section>
+
+<footer><div class="w"><span>© 2026 Inderjot Singh</span><a href="../">inderjot.org</a></div></footer>
+
+<script>
+{
+/* ---- Dataset 1: METR 50% time horizon trend ---- */
+const DAY = 864e5, DOUBLE = 207, ANCHOR = Date.UTC(2025,3,16), ANCHOR_MIN = 110;
+const T0 = Date.UTC(2019,0,1), T1 = Date.UTC(2028,11,31);
+const hAt = t => ANCHOR_MIN * Math.pow(2, (t - ANCHOR) / DAY / DOUBLE);
+const tFor = m => ANCHOR + Math.log2(m / ANCHOR_MIN) * DOUBLE * DAY;
+const W = 640, H = 380, L = 56, R = 16, TOP = 16, B = 34;
+const yMin = Math.log10(1/60), yMax = Math.log10(60*24*30);
+const x = t => L + (t - T0) / (T1 - T0) * (W - L - R);
+const y = m => TOP + (yMax - Math.log10(m)) / (yMax - yMin) * (H - TOP - B);
+const fmt = m => m < 1 ? `${Math.round(m*60)} sec` : m < 120 ? `${m < 10 ? m.toFixed(1) : Math.round(m)} min` : m < 60*24 ? `${(m/60).toFixed(m < 600 ? 1 : 0)} hr` : `${(m/60/8).toFixed(0)} workdays`;
+const fmtD = t => new Date(t).toLocaleDateString("en-US",{month:"short",year:"numeric",timeZone:"UTC"});
+const svg = document.getElementById("hz"), NS = "http://www.w3.org/2000/svg";
+const el = (n, a, txt) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; svg.appendChild(e); return e; };
+const ticks = [[1/60,"1 sec"],[1,"1 min"],[60,"1 hr"],[480,"8 hr"],[2400,"1 week"],[60*24*30,"1 month"]];
+ticks.forEach(([m,l]) => { el("line",{x1:L,x2:W-R,y1:y(m),y2:y(m),stroke:"currentColor","stroke-opacity":.12}); el("text",{x:L-8,y:y(m)+4,"text-anchor":"end"},l); });
+for (let yr = 2019; yr <= 2028; yr++) { const t = Date.UTC(yr,0,1); el("text",{x:x(t),y:H-10,"text-anchor":"middle"},String(yr)); el("line",{x1:x(t),x2:x(t),y1:H-B,y2:H-B+5,stroke:"currentColor","stroke-opacity":.3}); }
+const path = (a, b) => { let d = ""; for (let i = 0; i <= 80; i++) { const t = a + (b - a) * i / 80; const m = Math.min(hAt(t), 60*24*30); d += (i ? "L" : "M") + x(t).toFixed(1) + " " + y(Math.max(m,1/60)).toFixed(1); } return d; };
+const tCap = Math.min(T1, tFor(60*24*30));
+el("path",{d:path(T0, ANCHOR),fill:"none",stroke:"#F39200","stroke-width":3});
+el("path",{d:path(ANCHOR, tCap),fill:"none",stroke:"#F39200","stroke-width":2,"stroke-dasharray":"6 6"});
+el("circle",{cx:x(ANCHOR),cy:y(ANCHOR_MIN),r:7,fill:"#4A2C1D",stroke:"#F6B93B","stroke-width":3});
+el("text",{x:x(ANCHOR)-12,y:y(ANCHOR_MIN)-14,"text-anchor":"end",style:"fill:var(--ink);font-weight:600"},"o3 · ~110 min");
+const vline = el("line",{y1:TOP,y2:H-B,stroke:"#3454D1","stroke-width":1.5,"stroke-dasharray":"2 4"});
+const dot = el("circle",{r:5,fill:"#3454D1"});
+const rng = document.getElementById("hzr"), out = document.getElementById("hzo"), dl = document.getElementById("hzd");
+const tOf = v => { const t = T0 + (tCap - T0) * v / 1000; return Math.abs(t - ANCHOR) < 12*DAY ? ANCHOR : t; };
+const upd = () => {
+  const t = tOf(+rng.value), m = hAt(t);
+  vline.setAttribute("x1", x(t)); vline.setAttribute("x2", x(t));
+  dot.setAttribute("cx", x(t)); dot.setAttribute("cy", y(Math.max(m,1/60)));
+  dl.textContent = fmtD(t);
+  out.innerHTML = `<b>${fmt(m)}</b><span>${t === ANCHOR ? "o3's measured 50% horizon (April 2025), the anchor for the trend." : t > ANCHOR ? `Extrapolated 50% horizon in ${fmtD(t)}. Beyond the measured data.` : `Trend-implied 50% horizon in ${fmtD(t)}. Within the measured period.`}</span>`;
+};
+rng.value = Math.round((ANCHOR - T0) / (tCap - T0) * 1000);
+rng.addEventListener("input", upd); upd();
+document.getElementById("hzm").innerHTML = [[60,"1 hour"],[480,"a workday (8 hr)"],[2400,"a work week (40 hr)"]].map(([m,l]) => `<li><span>Trend reaches ${l}</span><b>${fmtD(tFor(m))}</b></li>`).join("");
+
+/* ---- Dataset 2: MIT AI Risk Repository causal taxonomy ---- */
+const rk = {
+  entity:{label:"Who causes it", h:"Entity: who or what causes the risk", p:"Each risk is coded by whether it comes from a decision an AI system makes, a decision a person makes, or neither clearly.",
+    items:[{k:"ai",l:"AI systems",v:42,c:"#F39200",n:"Risks that arise from the decision or action of an AI system itself."},{k:"hu",l:"Human decisions",v:38,c:"#3454D1",n:"Risks that arise from choices people make in building, deploying, or using AI."},{k:"ot",l:"Other / ambiguous",v:21,c:"#A59D93",n:"Risks with no clearly identifiable causal entity."}]},
+  timing:{label:"When it happens", h:"Timing: when the risk appears", p:"Each risk is coded by whether it appears before a model is deployed or after it's out in the world.",
+    items:[{k:"post",l:"Post-deployment",v:62,c:"#F39200",n:"Risks that appear after a system is deployed and in use, where most of the repository's risks sit."},{k:"pre",l:"Pre-deployment",v:13,c:"#3454D1",n:"Risks that appear during development and training, before release."},{k:"un",l:"Other / unspecified",v:25,c:"#A59D93",n:"The remainder: risks not clearly coded to either stage."}]}
+};
+let rMode = "entity", rSel = {entity:"ai", timing:"post"};
+const rs = document.getElementById("rk");
+const arc = (a0, a1, r0, r1) => { const p = (a, r) => [200 + r*Math.cos(a), 200 + r*Math.sin(a)]; const lg = a1 - a0 > Math.PI ? 1 : 0; const [x0,y0]=p(a0,r1),[x1,y1]=p(a1,r1),[x2,y2]=p(a1,r0),[x3,y3]=p(a0,r0); return `M${x0} ${y0}A${r1} ${r1} 0 ${lg} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${lg} 0 ${x3} ${y3}Z`; };
+const renderRk = () => {
+  const d = rk[rMode], tot = d.items.reduce((s,i) => s + i.v, 0), sel = rSel[rMode];
+  document.getElementById("rkt").innerHTML = Object.entries(rk).map(([k,v]) => `<button type="button" data-m="${k}" aria-pressed="${k===rMode}">${v.label}</button>`).join("");
+  document.getElementById("rkh").textContent = d.h; document.getElementById("rkp").textContent = d.p;
+  let a = -Math.PI/2, g = "";
+  for (let i = 0; i < 360; i += 30) { const r = i*Math.PI/180; g += `<line x1="200" y1="200" x2="${200+190*Math.cos(r)}" y2="${200+190*Math.sin(r)}" stroke="currentColor" stroke-opacity=".07"/>`; }
+  g += `<circle cx="200" cy="200" r="186" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-dasharray="2 6"/>`;
+  d.items.forEach(it => { const span = it.v / tot * Math.PI * 2, on = it.k === sel; g += `<path class="seg" data-k="${it.k}" d="${arc(a + .012, a + span - .012, on ? 104 : 112, on ? 176 : 166)}" fill="${it.c}" opacity="${on ? 1 : .55}"><title>${it.l}: ${it.v}%</title></path>`; a += span; });
+  const cur = d.items.find(i => i.k === sel);
+  g += `<circle cx="200" cy="200" r="86" fill="#4A2C1D"/><text x="200" y="208" text-anchor="middle" style="font:500 44px Newsreader,Georgia,serif;fill:#F2F1ED">${cur.v}%</text><text x="200" y="236" text-anchor="middle" style="font:12px 'Host Grotesk',sans-serif;fill:#F6B93B">${cur.l}</text>`;
+  rs.innerHTML = `<title id="rkT">Ring chart of risks in the MIT AI Risk Repository by ${d.label.toLowerCase()}.</title>` + g;
+  document.getElementById("rkl").innerHTML = d.items.map(it => `<li><button type="button" data-k="${it.k}" aria-pressed="${it.k===sel}"><i style="background:${it.c}"></i>${it.l}<em>${it.v}%</em></button></li>`).join("");
+  document.getElementById("rko").innerHTML = `<span>${cur.n}</span>`;
+};
+document.getElementById("rkt").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { rMode = b.dataset.m; renderRk(); } });
+const pick = e => { const t = e.target.closest("[data-k]"); if (t) { rSel[rMode] = t.dataset.k; renderRk(); } };
+document.getElementById("rkl").addEventListener("click", pick); rs.addEventListener("click", pick);
+renderRk();
+}
+</script>
+</body>
+</html>

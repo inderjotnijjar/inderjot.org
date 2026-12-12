@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Inderjot Singh – Five Waters Sunrise (primary)</title>
+  <g id="rays">
+    <polygon points="379.52,266.15 447.25,240.75 375.89,252.63" fill="#F6B93B"/>
+    <polygon points="369.12,235.93 456.92,176 361.12,222.07" fill="#F39200"/>
+    <polygon points="350.05,207.85 396.01,151.99 340.15,197.95" fill="#F6B93B"/>
+    <polygon points="325.93,186.88 372,91.08 312.07,178.88" fill="#F39200"/>
+    <polygon points="295.37,172.11 307.25,100.75 281.85,168.48" fill="#F6B93B"/>
+    <polygon points="264,166 256,60 248,166" fill="#F39200"/>
+    <polygon points="230.15,168.48 204.75,100.75 216.63,172.11" fill="#F6B93B"/>
+    <polygon points="199.93,178.88 140,91.08 186.07,186.88" fill="#F39200"/>
+    <polygon points="171.85,197.95 115.99,151.99 161.95,207.85" fill="#F6B93B"/>
+    <polygon points="150.88,222.07 55.08,176 142.88,235.93" fill="#F39200"/>
+    <polygon points="136.11,252.63 64.75,240.75 132.48,266.15" fill="#F6B93B"/>
+  </g>
+  <g id="sun-layers">
+    <path d="M144 292A112 112 0 0 1 368 292Z" fill="#E0571B"/>
+    <path d="M168 292A88 88 0 0 1 344 292Z" fill="#F39200"/>
+    <path d="M192 292A64 64 0 0 1 320 292Z" fill="#F6B93B"/>
+  </g>
+  <g id="five-waters">
+    <polygon points="40,308 472,308 446.29,328 65.71,328" fill="#5AB4E5"/>
+    <polygon points="81.14,340 430.86,340 405.14,360 106.86,360" fill="#4790DD"/>
+    <polygon points="122.29,372 389.71,372 364,392 148,392" fill="#3454D1"/>
+    <polygon points="163.43,404 348.57,404 322.86,424 189.14,424" fill="#2840A8"/>
+    <polygon points="204.57,436 307.43,436 281.71,456 230.29,456" fill="#1B2B5E"/>
+  </g>
+</svg>

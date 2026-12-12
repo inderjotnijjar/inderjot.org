@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The US–China race to be the world's AI default · Inderjot Singh</title>
+<meta name="description" content="Chips and compute: how US export rules, Chinese demand, and the firms in between decide whose AI the world runs on. BFPI research by Inderjot Singh.">
+<meta property="og:title" content="The US–China race to be the world's AI default">
+<meta property="og:description" content="Section A: Chips and Compute. Brown Foreign Policy Initiative research by Inderjot Singh.">
+<meta property="og:url" content="https://inderjot.org/us-china/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0D0C0B);--s1:light-dark(#FFFFFF,#151311);--s2:light-dark(#EAE3D6,#1D1A17);--line:light-dark(#D9D0C1,#2B2723);--ink:light-dark(#18120E,#F2F1ED);--mute:light-dark(#62584E,#A59D93);--acc:light-dark(#A85F00,#F6B93B);--saffron:#F39200;--gold:#F6B93B;--royal:#3454D1;--sky:#5AB4E5;--navy:#1B2B5E;--serif:"Newsreader",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Host Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:var(--serif);font-weight:500;line-height:1.08;letter-spacing:-.015em}
+p{margin:0}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+.w{max-width:1100px;margin:0 auto;padding:0 24px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.kick{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .w{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:16px}
+.nav a{text-decoration:none;font-size:15px;color:var(--mute)}.nav a:hover{color:var(--ink)}
+.nav .home{color:var(--ink);font-weight:600}
+
+/* hero: one center — the question */
+.hero{background:radial-gradient(80% 70% at 85% 100%,rgba(243,146,0,.22),transparent 65%)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 48px;align-items:center;padding-block:56px 64px}
+.hero h1{font-size:clamp(38px,5vw,62px);margin-top:14px;max-width:16ch}
+.hero .lede{margin-top:22px;font-size:19px;color:var(--mute);max-width:54ch}
+.hero .lede b{color:var(--ink);font-weight:600}
+.meta{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:22px;font-size:14.5px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:600}
+.orbit{width:100%;max-width:340px;justify-self:center;aspect-ratio:1}
+.orbit svg{width:100%;height:100%;display:block;overflow:visible}
+.orbit text{font:600 13px "Host Grotesk",sans-serif;fill:var(--mute)}
+.spin{transform-box:view-box;transform-origin:200px 200px;animation:spin 70s linear infinite}
+.spin-rev{transform-box:view-box;transform-origin:200px 200px;animation:spin 48s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin,.spin-rev{animation:none}}
+
+.sec{padding-block:64px;border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(28px,3.4vw,40px);margin-top:10px;max-width:24ch}
+.sec .intro{margin-top:14px;color:var(--mute);max-width:64ch}
+
+/* tension tie-in */
+.tension{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 28px;margin-top:28px;padding:28px;background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--saffron)}
+.tension .num{font-family:var(--serif);font-size:64px;line-height:.9;color:var(--saffron)}
+.tension h3{font-size:28px}
+.tension p{color:var(--mute);margin-top:8px}
+.tension blockquote{margin:18px 0 0;padding:0 0 0 16px;border-left:2px solid var(--line);font-family:var(--serif);font-size:20px;line-height:1.4}
+.tension blockquote small{display:block;font:14px "Host Grotesk",sans-serif;color:var(--mute);margin-top:6px}
+.tension a.back{display:inline-block;margin-top:16px;font-size:15px;color:var(--acc)}
+
+/* chart cards */
+.card{margin-top:32px;padding:28px;background:var(--s1);border:1px solid var(--line)}
+.card h3{font-size:24px}
+.card .sub{color:var(--mute);font-size:15.5px;margin-top:6px;max-width:70ch}
+.ctrl{display:flex;gap:16px 28px;flex-wrap:wrap;align-items:center;margin-top:22px}
+.ctrl label{font-size:14.5px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
+.ctrl input[type=range]{width:min(320px,80vw);accent-color:var(--saffron)}
+.ctabs{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.ctabs button{font:500 14px "Host Grotesk",sans-serif;padding:8px 12px;border:0;background:transparent;color:var(--mute);cursor:pointer;min-height:40px}
+.ctabs button+button{border-left:1px solid var(--line)}
+.ctabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lane{margin-top:22px}
+.lane .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;margin-bottom:6px}
+.lane .row b{font-family:var(--serif);font-size:21px;font-weight:500;font-variant-numeric:tabular-nums}
+.track{height:16px;background:var(--s2);position:relative;border-radius:2px;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;transition:width .35s ease}
+.f-us{background:var(--royal)}
+.f-cn{background:var(--saffron)}
+.capline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;min-height:18px}
+.chips i{display:block;width:12px;height:12px;border-radius:1px}
+.chips i.us{background:var(--royal)}
+.chips i.cn{background:var(--saffron)}
+.chips i.cn.half{width:12px;height:6px;margin-top:6px}
+.readout{margin-top:18px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--saffron);font-size:15px;line-height:1.5}
+.readout b{font-weight:600}
+.readout span{color:var(--mute)}
+.card small{display:block;color:var(--mute);font-size:13px;margin-top:12px;line-height:1.5}
+.barbtn{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:4px;padding:10px 12px;margin:0 -12px 6px;cursor:pointer;color:inherit;font:inherit;transition:background .15s,border-color .15s}
+.barbtn:hover{background:color-mix(in srgb,var(--s2) 60%,transparent)}
+.barbtn[aria-pressed=true]{background:var(--bg);border-color:var(--acc)}
+.barbtn .unit{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.grp{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:22px 0 8px;padding-top:14px;border-top:1px dashed var(--line)}
+.grp:first-of-type{border-top:0;padding-top:0}
+
+/* field notes */
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.notes article{padding:22px;border:1px solid var(--line);border-top:3px solid var(--sky);background:var(--s1)}
+.notes h3{font-size:20px}
+.notes p{color:var(--mute);font-size:15.5px;margin-top:10px}
+.notes .src{font-size:13.5px;margin-top:12px}
+.refs{margin-top:24px;padding-left:20px;color:var(--mute);font-size:14.5px}
+.refs li{margin-bottom:8px}
+footer{border-top:1px solid var(--line);padding-block:32px;color:var(--mute);font-size:14px}
+@media(max-width:860px){.hero .w{grid-template-columns:minmax(0,1fr)}.orbit{max-width:240px;order:-1}.notes{grid-template-columns:minmax(0,1fr)}.tension{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="nav"><div class="w">
+  <a class="home" href="../index.html">Inderjot Singh</a>
+  <a href="../index.html#work">&larr; All work</a>
+</div></header>
+
+<section class="hero"><div class="w">
+  <div>
+    <p class="kick">Research · Section A: Chips and Compute</p>
+    <h1>The US–China race to be the world's AI default</h1>
+    <p class="lede">Most of the world won't build its own frontier AI. It will run on someone else's chips and models. This project asks <b>who decides which country's systems become the default</b>, starting with the hardware: who gets advanced chips, how much, and who holds the pen.</p>
+    <p class="meta"><span><b>Brown Foreign Policy Initiative</b> · Analyst</span><span>2026–</span><span>Policy memos</span></p>
+  </div>
+  <div class="orbit" aria-hidden="true">
+    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="200" cy="200" r="150" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
+      <circle cx="200" cy="200" r="100" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5"/>
+      <circle cx="200" cy="200" r="54" fill="#F39200"/>
+      <circle cx="200" cy="200" r="36" fill="#F6B93B"/>
+      <text x="200" y="205" text-anchor="middle" style="fill:#1A1006">compute</text>
+      <g class="spin"><circle cx="350" cy="200" r="14" fill="#3454D1"/><text x="350" y="232" text-anchor="middle">state</text></g>
+      <g class="spin-rev"><circle cx="100" cy="200" r="11" fill="#5AB4E5"/><text x="100" y="230" text-anchor="middle">firm</text></g>
+    </svg>
+  </div>
+</div></section>
+
+<section class="sec" id="tension"><div class="w">
+  <p class="kick">Why it matters to the framework</p>
+  <h2>This project is my test case for one open question</h2>
+  <div class="tension">
+    <div class="num">3</div>
+    <div>
+      <h3>The firm or the state?</h3>
+      <p>If governments co-build and co-profit from computing power, is more governance a cure or part of the problem?</p>
+      <p>Chips are where that question stops being abstract. Washington now writes rules that let a company sell to China only up to a fixed share of what it sells at home. The state sets the ceiling, the firm decides what fills it, and agencies inside the government fight over who gets to decide at all.</p>
+      <blockquote>“Treasury, War, USTR, and State were in favor of putting Megaspeed on the entity list for months.” … “But Commerce has the pen.”<small>Treasury Secretary Scott Bessent, quoted in <a href="https://fortune.com/2026/11/13/scott-bessent-treasury-blacklist-megaspeed-howard-lutnick-nvidia-jensen-huang/">Fortune, Nov. 13, 2026</a></small></blockquote>
+      <a class="back" href="../index.html#framework">See all five open questions &rarr;</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="cap"><div class="w">
+  <p class="kick">Chart 1 · The rule</p>
+  <h2>The 50% cap counts compute, not boxes</h2>
+  <p class="intro">Under the January 15, 2026 BIS final rule (RIN 0694-AK43), licensed sales of chips like the H200 to China are capped at 50% of what the exporter ships to US customers, measured in aggregate Total Processing Performance (15 CFR Part 748, Supp. No. 2, para. (dd)(1)(iii)). Because the cap is in compute, the number of chips that fit under it depends on which chips go.</p>
+  <div class="card">
+    <h3>How many chips fit under the ceiling?</h3>
+    <p class="sub">Illustrative numbers. Move the slider to set US shipments, then change what gets sent to China.</p>
+    <div class="ctrl">
+      <label for="us">US-customer shipments: <b id="usv"></b>
+        <input id="us" type="range" min="10" max="60" step="2" value="40">
+      </label>
+      <div class="ctabs" role="group" aria-label="Chips sent to China" id="mix"></div>
+    </div>
+    <div class="lane">
+      <div class="row"><span>United States (aggregate TPP)</span><b id="usTPP"></b></div>
+      <div class="track"><div class="fill f-us" id="usFill"></div></div>
+      <div class="chips" id="usChips" aria-hidden="true"></div>
+    </div>
+    <div class="lane">
+      <div class="row"><span>China and Macau (aggregate TPP, capped)</span><b id="cnTPP"></b></div>
+      <div class="track"><div class="fill f-cn" id="cnFill"></div><div class="capline" id="cap" title="50% cap"></div></div>
+      <div class="chips" id="cnChips" aria-hidden="true"></div>
+    </div>
+    <div class="readout" id="capRead" aria-live="polite"></div>
+    <small>Each square is one chip; a half-height square is a chip with half the processing performance. Rule: BIS Final Rule, Jan. 15, 2026, RIN 0694-AK43 (<a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00789.htm">Federal Register</a>). Eligibility (TPP under 21,000 and DRAM bandwidth under 6,500 GB/s) and license conditions summarized by <a href="https://www.morganlewis.com/pubs/2026/01/bis-revises-export-review-policy-for-advanced-ai-chips-destined-for-china-and-macau">Morgan Lewis</a>.</small>
+  </div>
+</div></section>
+
+<section class="sec" id="count"><div class="w">
+  <p class="kick">Chart 2 · The count</p>
+  <h2>Three numbers that are easy to confuse</h2>
+  <p class="intro">Estimates of China's AI compute get quoted in different units. Mixing them is the fastest way to get the race wrong, so they stay on separate lines here.</p>
+  <div class="card">
+    <h3>Raw chips, compute-weighted chips, and the denominator</h3>
+    <p class="sub">Click a bar to see what it counts. Bars share one scale so you can see the size gap, but only bars in the same group are the same estimate.</p>
+    <div id="cbars"></div>
+    <div class="readout" id="cRead" aria-live="polite"></div>
+    <small>Sources: Center for a New American Security (CNAS); Epoch AI. See the reference list below.</small>
+  </div>
+</div></section>
+
+<section class="sec" id="notes"><div class="w">
+  <p class="kick">Field notes · Fall 2026</p>
+  <h2>What the rules look like on the ground</h2>
+  <div class="notes">
+    <article>
+      <h3>Controlled chips still turn up</h3>
+      <p>An Israeli security firm reported finding 32 export-controlled Nvidia B300 chips visible inside state-owned China Telecom's network. Nvidia called smuggling insignificant without denying the finding.</p>
+      <p class="src"><a href="https://www.tomshardware.com/tech-industry/data-centers/illegal-nvidia-blackwell-ultra-b300-gpus-found-inside-state-owned-china-telecoms-network-nvidia-says-chip-smuggling-a-drop-in-the-bucket-insists-smuggling-remains-a-nonfactor">Oliver Haslam, Tom's Hardware, Oct. 23, 2026</a></p>
+    </article>
+    <article>
+      <h3>China's AI trade cooled first</h3>
+      <p>China's STAR50 index of AI and chip leaders fell about 40% in under four months, erasing roughly US$480 billion in market value.</p>
+      <p class="src"><a href="https://thesun.my/business/in-china-the-ai-bubble-has-already-burst">Reuters, “In China, the AI bubble has already burst,” Oct. 26, 2026 (via The Sun)</a></p>
+    </article>
+    <article>
+      <h3>Who holds the pen</h3>
+      <p>Treasury says it backed blacklisting the chip firm Megaspeed for months, and that the decision sat with Commerce. Export control is one policy run by several agencies with different goals.</p>
+      <p class="src"><a href="https://fortune.com/2026/11/13/scott-bessent-treasury-blacklist-megaspeed-howard-lutnick-nvidia-jensen-huang/">Sasha Rogelberg, Fortune, Nov. 13, 2026</a></p>
+    </article>
+  </div>
+  <h3 style="margin-top:48px;font-size:22px">References</h3>
+  <ol class="refs">
+    <li>U.S. Department of Commerce, Bureau of Industry and Security. Final Rule, Jan. 15, 2026. RIN 0694-AK43; 15 CFR Part 748, Supplement No. 2, para. (dd)(1)(iii). <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00789.htm">Federal Register 2026-00789</a>.</li>
+    <li>Center for a New American Security (CNAS). Chip estimates as cited in the BFPI research pack.</li>
+    <li>Epoch AI. China compute-share estimate as cited in the BFPI research pack.</li>
+    <li>Haslam, Oliver. “Illegal Nvidia Blackwell Ultra B300 GPUs found inside state-owned China Telecom's network.” <i>Tom's Hardware</i>, Oct. 23, 2026.</li>
+    <li>Reuters. “In China, the AI bubble has already burst.” Oct. 26, 2026. Republished by <i>The Sun</i> (Malaysia).</li>
+    <li>Rogelberg, Sasha. “Bessent says Treasury wanted to blacklist Megaspeed for months.” <i>Fortune</i>, Nov. 13, 2026.</li>
+  </ol>
+</div></section>
+
+<footer><div class="w">Inderjot Singh · <a href="../index.html">inderjot.org</a> · Views are my own, not BFPI's.</div></footer>
+
+<script>
+{
+/* ---------- Chart 1: the 50% aggregate-TPP cap (illustrative) ---------- */
+const TPP_UNIT = 1;            // one full-performance chip = 1 unit of TPP (illustrative)
+const mixes = {
+  same: {label:"Same chip", tpp:1, note:"Sending the same chip China gets half as many units as US customers."},
+  half: {label:"Half-performance chip", tpp:0.5, note:"Sending a chip with half the processing performance, twice as many units fit under the same compute ceiling."}
+};
+let mix = "same";
+const usIn = document.getElementById("us"), mixEl = document.getElementById("mix");
+const MAX = 60;
+const sq = (n, cls) => Array.from({length:n}, () => `<i class="${cls}"></i>`).join("");
+const renderCap = () => {
+  const us = +usIn.value, usTPP = us * TPP_UNIT, capTPP = usTPP * 0.5;
+  const m = mixes[mix], cnUnits = Math.floor(capTPP / m.tpp);
+  document.getElementById("usv").textContent = `${us} chips`;
+  document.getElementById("usTPP").textContent = `${usTPP} TPP units`;
+  document.getElementById("cnTPP").textContent = `${capTPP} TPP units · ${cnUnits} chips`;
+  document.getElementById("usFill").style.width = (usTPP / MAX * 100) + "%";
+  document.getElementById("cnFill").style.width = (capTPP / MAX * 100) + "%";
+  document.getElementById("cap").style.left = `calc(${capTPP / MAX * 100}% - 1px)`;
+  document.getElementById("usChips").innerHTML = sq(us, "us");
+  document.getElementById("cnChips").innerHTML = sq(cnUnits, m.tpp < 1 ? "cn half" : "cn");
+  mixEl.innerHTML = Object.entries(mixes).map(([k,v]) => `<button type="button" data-k="${k}" aria-pressed="${k===mix}">${v.label}</button>`).join("");
+  document.getElementById("capRead").innerHTML = `<b>${us} chips to US customers allows ${cnUnits} to China.</b> <span>${m.note} The cap moves with US shipments, so selling more at home raises the ceiling abroad.</span>`;
+};
+usIn.addEventListener("input", renderCap);
+mixEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; mix = b.dataset.k; renderCap(); });
+renderCap();
+
+/* ---------- Chart 2: keep units distinct ----------
+   Figures come from the BFPI research pack (verified in NotebookLM).
+   TODO(indy): confirm labels/notes against us_china_ai_competition_research_pack.md. */
+const C_MAX = 660000;
+const counts = [
+  {grp:"CNAS estimate, two units", id:"raw", lbl:"Raw chips", unit:"physical chips", n:136000, color:"var(--royal)",
+   note:"Counts every chip as one, regardless of how powerful it is. Useful for tracking volume, misleading for comparing capability."},
+  {grp:"CNAS estimate, two units", id:"h100e", lbl:"H100-equivalents", unit:"compute-weighted", n:103000, color:"var(--saffron)",
+   note:"The same estimate weighted by processing power relative to an Nvidia H100. It is smaller than the raw count because many of the chips are less capable than an H100."},
+  {grp:"Different basis", id:"denom", lbl:"Epoch AI denominator", unit:"for China's share", n:660000, color:"var(--sky)",
+   note:"The total Epoch AI uses as the denominator when calculating China's share. It comes from a different method, so it shouldn't be divided into the CNAS numbers above without checking that the units match."}
+];
+let cSel = "h100e";
+const cEl = document.getElementById("cbars");
+const fmt = n => n.toLocaleString("en-US");
+const renderCounts = () => {
+  let lastGrp = "";
+  cEl.innerHTML = counts.map(c => {
+    const head = c.grp !== lastGrp ? `<p class="grp">${c.grp}</p>` : ""; lastGrp = c.grp;
+    return `${head}<button type="button" class="barbtn" data-id="${c.id}" aria-pressed="${c.id===cSel}">
+      <div class="row" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;margin-bottom:6px"><span>${c.lbl} <span class="unit">· ${c.unit}</span></span><b style="font-family:var(--serif);font-size:21px;font-weight:500;font-variant-numeric:tabular-nums">${fmt(c.n)}</b></div>
+      <div class="track"><div class="fill" style="width:${(c.n/C_MAX*100).toFixed(1)}%;background:${c.color}"></div></div>
+    </button>`;
+  }).join("");
+  const c = counts.find(x => x.id === cSel);
+  document.getElementById("cRead").innerHTML = `<b>${c.lbl} (${fmt(c.n)}, ${c.unit}):</b> <span>${c.note}</span>`;
+};
+cEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cSel = b.dataset.id; renderCounts(); });
+renderCounts();
+}
+</script>
+</body>
+</html>
