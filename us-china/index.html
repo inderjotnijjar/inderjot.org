@@ -118,6 +118,22 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .refs li{margin-bottom:8px}
 footer{border-top:1px solid var(--line);padding-block:32px;color:var(--mute);font-size:14px}
 @media(max-width:860px){.hero .w{grid-template-columns:minmax(0,1fr)}.orbit{max-width:240px;order:-1}.notes{grid-template-columns:minmax(0,1fr)}.tension{grid-template-columns:minmax(0,1fr)}}
+.find{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
+.find>div{padding:24px;background:var(--s1);border:1px solid var(--line)}
+.find>div:first-child{border-top:3px solid var(--saffron)}
+.find>div:last-child{border-top:3px solid var(--royal)}
+.find h3{font-size:22px}
+.find p{color:var(--mute);margin-top:10px}
+.barbtn .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;margin-bottom:6px}
+.barbtn .row b{font-family:var(--serif);font-size:21px;font-weight:500;font-variant-numeric:tabular-nums}
+.stack{height:22px}
+.seg{position:absolute;top:0;bottom:0;transition:width .35s ease,left .35s ease}
+.s-legal{background:var(--royal)}
+.s-smug{background:repeating-linear-gradient(135deg,var(--saffron) 0 6px,color-mix(in srgb,var(--saffron) 55%,transparent) 6px 11px)}
+.seg.s-legal{left:0}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:1px}
+@media(max-width:860px){.find{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -132,7 +148,7 @@ footer{border-top:1px solid var(--line);padding-block:32px;color:var(--mute);fon
     <p class="kick">Research · Section A: Chips and Compute</p>
     <h1>The US–China race to be the world's AI default</h1>
     <p class="lede">Most of the world won't build its own frontier AI. It will run on someone else's chips and models. This project asks <b>who decides which country's systems become the default</b>, starting with the hardware: who gets advanced chips, how much, and who holds the pen.</p>
-    <p class="meta"><span><b>Brown Foreign Policy Initiative</b> · Analyst</span><span>2026–</span><span>Policy memos</span></p>
+    <p class="meta"><span><b>Brown Foreign Policy Initiative</b> · Analyst</span><span>Lead author, Section A</span><span>Draft policy brief, 2026–</span></p>
   </div>
   <div class="orbit" aria-hidden="true">
     <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
@@ -155,51 +171,56 @@ footer{border-top:1px solid var(--line);padding-block:32px;color:var(--mute);fon
     <div>
       <h3>The firm or the state?</h3>
       <p>If governments co-build and co-profit from computing power, is more governance a cure or part of the problem?</p>
-      <p>Chips are where that question stops being abstract. Washington now writes rules that let a company sell to China only up to a fixed share of what it sells at home. The state sets the ceiling, the firm decides what fills it, and agencies inside the government fight over who gets to decide at all.</p>
+      <p>Chips are where that question stops being abstract. Under a January 2026 Commerce rule, a company may sell advanced chips to China only up to 50% of the computing power it ships to US customers. The state sets the ceiling, the firm decides what fills it, and agencies inside the government argue over who gets to decide at all.</p>
       <blockquote>“Treasury, War, USTR, and State were in favor of putting Megaspeed on the entity list for months.” … “But Commerce has the pen.”<small>Treasury Secretary Scott Bessent, quoted in <a href="https://fortune.com/2026/11/13/scott-bessent-treasury-blacklist-megaspeed-howard-lutnick-nvidia-jensen-huang/">Fortune, Nov. 13, 2026</a></small></blockquote>
       <a class="back" href="../index.html#framework">See all five open questions &rarr;</a>
     </div>
   </div>
 </div></section>
 
-<section class="sec" id="cap"><div class="w">
-  <p class="kick">Chart 1 · The rule</p>
-  <h2>The 50% cap counts compute, not boxes</h2>
-  <p class="intro">Under the January 15, 2026 BIS final rule (RIN 0694-AK43), licensed sales of chips like the H200 to China are capped at 50% of what the exporter ships to US customers, measured in aggregate Total Processing Performance (15 CFR Part 748, Supp. No. 2, para. (dd)(1)(iii)). Because the cap is in compute, the number of chips that fit under it depends on which chips go.</p>
-  <div class="card">
-    <h3>How many chips fit under the ceiling?</h3>
-    <p class="sub">Illustrative numbers. Move the slider to set US shipments, then change what gets sent to China.</p>
-    <div class="ctrl">
-      <label for="us">US-customer shipments: <b id="usv"></b>
-        <input id="us" type="range" min="10" max="60" step="2" value="40">
-      </label>
-      <div class="ctabs" role="group" aria-label="Chips sent to China" id="mix"></div>
+<section class="sec" id="finding"><div class="w">
+  <p class="kick">What I found</p>
+  <h2>Controls keep chips scarce. They don't keep China far behind.</h2>
+  <div class="find">
+    <div>
+      <h3>The finding</h3>
+      <p>US export controls have kept advanced compute scarce in China. Huawei's own output is projected at under 4% of Nvidia's 2026 compute capacity. But policy that swings with each administration, an under-resourced enforcement office, and leakage through smuggling and overseas cloud rentals all weaken the controls. They hold only if they're written into statute and matched by allies.</p>
     </div>
-    <div class="lane">
-      <div class="row"><span>United States (aggregate TPP)</span><b id="usTPP"></b></div>
-      <div class="track"><div class="fill f-us" id="usFill"></div></div>
-      <div class="chips" id="usChips" aria-hidden="true"></div>
+    <div>
+      <h3>The strongest objection</h3>
+      <p>Scarcity hasn't stopped DeepSeek, Moonshot, Alibaba, and Z.ai from releasing models that nearly match the US frontier. They increasingly run those models on domestic chips while still training on Nvidia hardware. That cuts against the core premise that restricting hardware alone can keep China far behind.</p>
     </div>
-    <div class="lane">
-      <div class="row"><span>China and Macau (aggregate TPP, capped)</span><b id="cnTPP"></b></div>
-      <div class="track"><div class="fill f-cn" id="cnFill"></div><div class="capline" id="cap" title="50% cap"></div></div>
-      <div class="chips" id="cnChips" aria-hidden="true"></div>
-    </div>
-    <div class="readout" id="capRead" aria-live="polite"></div>
-    <small>Each square is one chip; a half-height square is a chip with half the processing performance. Rule: BIS Final Rule, Jan. 15, 2026, RIN 0694-AK43 (<a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00789.htm">Federal Register</a>). Eligibility (TPP under 21,000 and DRAM bandwidth under 6,500 GB/s) and license conditions summarized by <a href="https://www.morganlewis.com/pubs/2026/01/bis-revises-export-review-policy-for-advanced-ai-chips-destined-for-china-and-macau">Morgan Lewis</a>.</small>
   </div>
 </div></section>
 
-<section class="sec" id="count"><div class="w">
-  <p class="kick">Chart 2 · The count</p>
-  <h2>Three numbers that are easy to confuse</h2>
-  <p class="intro">Estimates of China's AI compute get quoted in different units. Mixing them is the fastest way to get the race wrong, so they stay on separate lines here.</p>
+<section class="sec" id="stock"><div class="w">
+  <p class="kick">Chart 1 · The leak</p>
+  <h2>How much of China's AI compute came in through the back door?</h2>
+  <p class="intro">Epoch AI estimates China's cumulative AI compute through the end of 2025, split into what was acquired legally or built at home and what was smuggled. The smuggled share is uncertain, so the chart lets you move across the estimate's range.</p>
   <div class="card">
-    <h3>Raw chips, compute-weighted chips, and the denominator</h3>
-    <p class="sub">Click a bar to see what it counts. Bars share one scale so you can see the size gap, but only bars in the same group are the same estimate.</p>
-    <div id="cbars"></div>
-    <div class="readout" id="cRead" aria-live="polite"></div>
-    <small>Sources: Center for a New American Security (CNAS); Epoch AI. See the reference list below.</small>
+    <h3>China's cumulative AI compute stock, through Q4 2025</h3>
+    <p class="sub">In H100-equivalents (compute weighted to one Nvidia H100). Pick a smuggling scenario.</p>
+    <div class="ctrl"><div class="ctabs" role="group" aria-label="Smuggling estimate" id="scen"></div></div>
+    <div class="lane">
+      <div class="row"><span>Total stock in this scenario</span><b id="tot"></b></div>
+      <div class="track stack"><div class="seg s-legal" id="segL"></div><div class="seg s-smug" id="segS"></div></div>
+      <div class="key"><span><i class="s-legal"></i>Legal or domestic · 1,120,000</span><span><i class="s-smug"></i>Smuggled · <b id="smugN"></b></span></div>
+    </div>
+    <div class="readout" id="stockRead" aria-live="polite"></div>
+    <small>Source: Isabel Juniewicz, “<a href="https://epoch.ai/blog/chip-smuggling">Diversion and resale: estimating compute smuggling to China</a>,” Epoch AI, 2026. Low and high are the bounds of a 90% interval. Bars scaled to the high scenario. A separate CNAS estimate counts 136,000 chips smuggled in 2024 alone, or 103,000 H100-equivalents once weighted by compute; it covers one year, not the cumulative stock, so it isn't plotted here.</small>
+  </div>
+</div></section>
+
+<section class="sec" id="enforce"><div class="w">
+  <p class="kick">Chart 2 · The mismatch</p>
+  <h2>The enforcers are outspent by the smugglers</h2>
+  <p class="intro">The office that polices export controls runs on a small budget. Three smuggling cases reported in 2024 alone were estimated to earn more than twice that.</p>
+  <div class="card">
+    <h3>US export enforcement vs. smuggler profits, 2024</h3>
+    <p class="sub">Click a bar to see what it covers.</p>
+    <div id="ebars"></div>
+    <div class="readout" id="eRead" aria-live="polite"></div>
+    <small>Source: Erich Grunewald and Tim Fist, “<a href="https://www.cnas.org/publications/reports/countering-ai-chip-smuggling-has-become-a-national-security-priority">Countering AI Chip Smuggling Has Become a National Security Priority</a>,” CNAS, June 2025.</small>
   </div>
 </div></section>
 
@@ -225,9 +246,11 @@ footer{border-top:1px solid var(--line);padding-block:32px;color:var(--mute);fon
   </div>
   <h3 style="margin-top:48px;font-size:22px">References</h3>
   <ol class="refs">
+    <li>Juniewicz, Isabel. “Diversion and resale: estimating compute smuggling to China.” Epoch AI, 2026. <a href="https://epoch.ai/blog/chip-smuggling">epoch.ai</a>.</li>
+    <li>Grunewald, Erich, and Tim Fist. “Countering AI Chip Smuggling Has Become a National Security Priority.” Center for a New American Security, June 11, 2025. <a href="https://www.cnas.org/publications/reports/countering-ai-chip-smuggling-has-become-a-national-security-priority">cnas.org</a>.</li>
     <li>U.S. Department of Commerce, Bureau of Industry and Security. Final Rule, Jan. 15, 2026. RIN 0694-AK43; 15 CFR Part 748, Supplement No. 2, para. (dd)(1)(iii). <a href="https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00789.htm">Federal Register 2026-00789</a>.</li>
-    <li>Center for a New American Security (CNAS). Chip estimates as cited in the BFPI research pack.</li>
-    <li>Epoch AI. China compute-share estimate as cited in the BFPI research pack.</li>
+    <li>Somala (2026), on Huawei's projected compute output relative to Nvidia.</li>
+    <li>Wu (2026), on Chinese labs' frontier models and domestic inference chips.</li>
     <li>Haslam, Oliver. “Illegal Nvidia Blackwell Ultra B300 GPUs found inside state-owned China Telecom's network.” <i>Tom's Hardware</i>, Oct. 23, 2026.</li>
     <li>Reuters. “In China, the AI bubble has already burst.” Oct. 26, 2026. Republished by <i>The Sun</i> (Malaysia).</li>
     <li>Rogelberg, Sasha. “Bessent says Treasury wanted to blacklist Megaspeed for months.” <i>Fortune</i>, Nov. 13, 2026.</li>
@@ -238,63 +261,52 @@ footer{border-top:1px solid var(--line);padding-block:32px;color:var(--mute);fon
 
 <script>
 {
-/* ---------- Chart 1: the 50% aggregate-TPP cap (illustrative) ---------- */
-const TPP_UNIT = 1;            // one full-performance chip = 1 unit of TPP (illustrative)
-const mixes = {
-  same: {label:"Same chip", tpp:1, note:"Sending the same chip China gets half as many units as US customers."},
-  half: {label:"Half-performance chip", tpp:0.5, note:"Sending a chip with half the processing performance, twice as many units fit under the same compute ceiling."}
-};
-let mix = "same";
-const usIn = document.getElementById("us"), mixEl = document.getElementById("mix");
-const MAX = 60;
-const sq = (n, cls) => Array.from({length:n}, () => `<i class="${cls}"></i>`).join("");
-const renderCap = () => {
-  const us = +usIn.value, usTPP = us * TPP_UNIT, capTPP = usTPP * 0.5;
-  const m = mixes[mix], cnUnits = Math.floor(capTPP / m.tpp);
-  document.getElementById("usv").textContent = `${us} chips`;
-  document.getElementById("usTPP").textContent = `${usTPP} TPP units`;
-  document.getElementById("cnTPP").textContent = `${capTPP} TPP units · ${cnUnits} chips`;
-  document.getElementById("usFill").style.width = (usTPP / MAX * 100) + "%";
-  document.getElementById("cnFill").style.width = (capTPP / MAX * 100) + "%";
-  document.getElementById("cap").style.left = `calc(${capTPP / MAX * 100}% - 1px)`;
-  document.getElementById("usChips").innerHTML = sq(us, "us");
-  document.getElementById("cnChips").innerHTML = sq(cnUnits, m.tpp < 1 ? "cn half" : "cn");
-  mixEl.innerHTML = Object.entries(mixes).map(([k,v]) => `<button type="button" data-k="${k}" aria-pressed="${k===mix}">${v.label}</button>`).join("");
-  document.getElementById("capRead").innerHTML = `<b>${us} chips to US customers allows ${cnUnits} to China.</b> <span>${m.note} The cap moves with US shipments, so selling more at home raises the ceiling abroad.</span>`;
-};
-usIn.addEventListener("input", renderCap);
-mixEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; mix = b.dataset.k; renderCap(); });
-renderCap();
-
-/* ---------- Chart 2: keep units distinct ----------
-   Figures come from the BFPI research pack (verified in NotebookLM).
-   TODO(indy): confirm labels/notes against us_china_ai_competition_research_pack.md. */
-const C_MAX = 660000;
-const counts = [
-  {grp:"CNAS estimate, two units", id:"raw", lbl:"Raw chips", unit:"physical chips", n:136000, color:"var(--royal)",
-   note:"Counts every chip as one, regardless of how powerful it is. Useful for tracking volume, misleading for comparing capability."},
-  {grp:"CNAS estimate, two units", id:"h100e", lbl:"H100-equivalents", unit:"compute-weighted", n:103000, color:"var(--saffron)",
-   note:"The same estimate weighted by processing power relative to an Nvidia H100. It is smaller than the raw count because many of the chips are less capable than an H100."},
-  {grp:"Different basis", id:"denom", lbl:"Epoch AI denominator", unit:"for China's share", n:660000, color:"var(--sky)",
-   note:"The total Epoch AI uses as the denominator when calculating China's share. It comes from a different method, so it shouldn't be divided into the CNAS numbers above without checking that the units match."}
-];
-let cSel = "h100e";
-const cEl = document.getElementById("cbars");
+/* Data: us_china_ai_competition_research_pack.md (Dataset 1 and 2), verified by Indy. */
 const fmt = n => n.toLocaleString("en-US");
-const renderCounts = () => {
-  let lastGrp = "";
-  cEl.innerHTML = counts.map(c => {
-    const head = c.grp !== lastGrp ? `<p class="grp">${c.grp}</p>` : ""; lastGrp = c.grp;
-    return `${head}<button type="button" class="barbtn" data-id="${c.id}" aria-pressed="${c.id===cSel}">
-      <div class="row" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;margin-bottom:6px"><span>${c.lbl} <span class="unit">· ${c.unit}</span></span><b style="font-family:var(--serif);font-size:21px;font-weight:500;font-variant-numeric:tabular-nums">${fmt(c.n)}</b></div>
-      <div class="track"><div class="fill" style="width:${(c.n/C_MAX*100).toFixed(1)}%;background:${c.color}"></div></div>
-    </button>`;
-  }).join("");
-  const c = counts.find(x => x.id === cSel);
-  document.getElementById("cRead").innerHTML = `<b>${c.lbl} (${fmt(c.n)}, ${c.unit}):</b> <span>${c.note}</span>`;
+
+/* ---------- Chart 1: legal vs smuggled stock (Juniewicz, Epoch AI, 2026) ---------- */
+const LEGAL = 1120000, S_MAX = LEGAL + 1600000;
+const scen = {
+  low:  {label:"Low", n:290000,  note:"Lower bound of the 90% interval for compute illicitly diverted to China through 2025."},
+  med:  {label:"Median", n:660000, note:"Epoch's median estimate, roughly a third of China's total AI compute and about 3% of the world's compute stockpile."},
+  high: {label:"High", n:1600000, note:"Upper bound of the 90% interval. In this case smuggled compute would exceed everything China acquired legally or built itself."}
 };
-cEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cSel = b.dataset.id; renderCounts(); });
-renderCounts();
+let sKey = "med";
+const scenEl = document.getElementById("scen");
+const renderStock = () => {
+  const s = scen[sKey], tot = LEGAL + s.n;
+  scenEl.innerHTML = Object.entries(scen).map(([k,v]) => `<button type="button" data-k="${k}" aria-pressed="${k===sKey}">${v.label}</button>`).join("");
+  document.getElementById("tot").textContent = fmt(tot);
+  document.getElementById("smugN").textContent = fmt(s.n);
+  document.getElementById("segL").style.width = (LEGAL / S_MAX * 100) + "%";
+  const sg = document.getElementById("segS");
+  sg.style.left = (LEGAL / S_MAX * 100) + "%"; sg.style.width = (s.n / S_MAX * 100) + "%";
+  document.getElementById("stockRead").innerHTML = `<b>${s.label} estimate: ${fmt(s.n)} H100-equivalents smuggled.</b> <span>${s.note}</span>`;
+};
+scenEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; sKey = b.dataset.k; renderStock(); });
+renderStock();
+
+/* ---------- Chart 2: enforcement budget vs smuggler profits (Grunewald & Fist, CNAS, 2025) ---------- */
+const E_MAX = 140000000;
+const enf = [
+  {id:"bis", lbl:"BIS export enforcement budget", n:55000000, color:"var(--royal)",
+   note:"The entire annual budget the Bureau of Industry and Security had for enforcing export controls in 2024, across every controlled technology, not just chips."},
+  {id:"prof", lbl:"Smuggler profits, 3 reported cases", n:140000000, color:"var(--saffron)",
+   note:"Estimated profits from just three smuggling cases reported in 2024. That is about 2.5 times the whole enforcement budget, and only counts the cases that were caught."}
+];
+let eSel = "prof";
+const eEl = document.getElementById("ebars");
+const usd = n => "$" + (n / 1e6).toFixed(0) + "M";
+const renderEnf = () => {
+  eEl.innerHTML = enf.map(x => `<button type="button" class="barbtn" data-id="${x.id}" aria-pressed="${x.id===eSel}">
+    <div class="row"><span>${x.lbl}</span><b>${usd(x.n)}</b></div>
+    <div class="track"><div class="fill" style="width:${(x.n/E_MAX*100).toFixed(1)}%;background:${x.color}"></div></div>
+  </button>`).join("");
+  const x = enf.find(y => y.id === eSel);
+  document.getElementById("eRead").innerHTML = `<b>${x.lbl} (${usd(x.n)}):</b> <span>${x.note}</span>`;
+};
+eEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; eSel = b.dataset.id; renderEnf(); });
+renderEnf();
 }
 </script>
 </body>
