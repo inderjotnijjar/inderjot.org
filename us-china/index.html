@@ -29,11 +29,11 @@
 <link rel="canonical" href="https://inderjot.org/us-china/">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0D0C0B);--s1:light-dark(#FFFFFF,#151311);--s2:light-dark(#EAE3D6,#1D1A17);--line:light-dark(#D9D0C1,#2B2723);--ink:light-dark(#18120E,#F2F1ED);--mute:light-dark(#62584E,#A59D93);--acc:light-dark(#A85F00,#F6B93B);--saffron:#F39200;--gold:#F6B93B;--royal:#3454D1;--sky:#5AB4E5;--navy:#1B2B5E;--serif:"Newsreader",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Host Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;font-family:var(--serif);font-weight:500;line-height:1.08;letter-spacing:-.015em}
 p{margin:0}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 .w{max-width:1100px;margin:0 auto;padding:0 24px}
@@ -54,7 +54,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .meta b{color:var(--ink);font-weight:600}
 .orbit{width:100%;max-width:340px;justify-self:center;aspect-ratio:1}
 .orbit svg{width:100%;height:100%;display:block;overflow:visible}
-.orbit text{font:600 13px "Host Grotesk",sans-serif;fill:var(--mute)}
+.orbit text{font:600 13px "Public Sans",sans-serif;fill:var(--mute)}
 .spin{transform-box:view-box;transform-origin:200px 200px;animation:spin 70s linear infinite}
 .spin-rev{transform-box:view-box;transform-origin:200px 200px;animation:spin 48s linear infinite reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -70,7 +70,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .tension h3{font-size:28px}
 .tension p{color:var(--mute);margin-top:8px}
 .tension blockquote{margin:18px 0 0;padding:0 0 0 16px;border-left:2px solid var(--line);font-family:var(--serif);font-size:20px;line-height:1.4}
-.tension blockquote small{display:block;font:14px "Host Grotesk",sans-serif;color:var(--mute);margin-top:6px}
+.tension blockquote small{display:block;font:14px "Public Sans",sans-serif;color:var(--mute);margin-top:6px}
 .tension a.back{display:inline-block;margin-top:16px;font-size:15px;color:var(--acc)}
 
 /* chart cards */
@@ -81,7 +81,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .ctrl label{font-size:14.5px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
 .ctrl input[type=range]{width:min(320px,80vw);accent-color:var(--saffron)}
 .ctabs{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.ctabs button{font:500 14px "Host Grotesk",sans-serif;padding:8px 12px;border:0;background:transparent;color:var(--mute);cursor:pointer;min-height:40px}
+.ctabs button{font:500 14px "Public Sans",sans-serif;padding:8px 12px;border:0;background:transparent;color:var(--mute);cursor:pointer;min-height:40px}
 .ctabs button+button{border-left:1px solid var(--line)}
 .ctabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .lane{margin-top:22px}
@@ -134,6 +134,17 @@ footer{border-top:1px solid var(--line);padding-block:32px;color:var(--mute);fon
 .key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;font-size:14px;color:var(--mute)}
 .key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:1px}
 @media(max-width:860px){.find{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+/* First Light palette and type, shared with the home page */
+:root{--bg:light-dark(#FFFFFF,#100D0B);--s1:light-dark(#F5F2EC,#17130F);--s2:light-dark(#EFEAE2,#1D1813);--line:light-dark(#E6DDD2,#2C2520);--ink:light-dark(#1A1410,#F4EEE6);--mute:light-dark(#5E5047,#B7AA9C);--acc:light-dark(#B14A00,#FF9A4D);--saffron:#FF7A1F;--royal:#3454D1;--navy:#1B2B5E}
+body{font-family:"Public Sans",system-ui,sans-serif}
+h1,h2,h3{font-weight:500;letter-spacing:-.012em;text-wrap:balance}
+p{text-wrap:pretty}
+.kick{text-transform:none!important;letter-spacing:0!important;font-weight:600;font-size:15px}
+.btn.p{background:#FF7A1F;border-color:#FF7A1F;color:#1A1410}
+.nav{background:color-mix(in srgb,var(--bg) 90%,transparent)}
+main a:not(.btn){color:light-dark(#3454D1,#8FA8FF)}
 </style>
 </head>
 <body>

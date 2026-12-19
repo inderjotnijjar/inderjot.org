@@ -30,591 +30,417 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Inderjot Singh", "alternateName": "Indy", "url": "https://inderjot.org/", "image": "https://inderjot.org/og-image.png", "description": "Brown University student working on Computational Justice: how algorithms, data, and the infrastructure behind them distribute opportunity and power, and how to govern them fairly.", "affiliation": {"@type": "CollegeOrUniversity", "name": "Brown University", "url": "https://www.brown.edu/"}, "knowsAbout": ["Computational Justice", "Technology policy", "AI governance"], "sameAs": ["https://www.linkedin.com/in/inderjots/", "https://github.com/inderjotnijjar"]}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0D0C0B);--s1:light-dark(#FFFFFF,#151311);--s2:light-dark(#EAE3D6,#1D1A17);--line:light-dark(#D9D0C1,#2B2723);--ink:light-dark(#18120E,#F2F1ED);--mute:light-dark(#62584E,#A59D93);--acc:light-dark(#A85F00,#F6B93B);--brown:#4A2C1D;--saffron:#F39200;--gold:#F6B93B;--royal:#3454D1;--sky:#5AB4E5;--navy:#1B2B5E;--serif:"Newsreader",Georgia,serif}
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFFFF,#100D0B);--ink:light-dark(#1A1410,#F4EEE6);--mute:light-dark(#5E5047,#B7AA9C);--line:light-dark(#E6DDD2,#2C2520);
+--sky:light-dark(#3454D1,#1B2B5E);--blue:#3454D1;--navy:#1B2B5E;--soil:#24160D;--tan:#B17F4A;--gold:#F6B93B;--sun:#FF7A1F;--ember:light-dark(#B14A00,#FF9A4D);--link:light-dark(#3454D1,#8FA8FF);--pale:light-dark(#F5F2EC,#1A1511);
+--d:"Newsreader",Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Host Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{margin:0;font-family:var(--serif);font-weight:500;line-height:1.05;letter-spacing:-.015em}
-p{margin:0}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
-.w{max-width:1200px;margin:0 auto;padding:0 24px}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;border-radius:4px;font:600 15px "Host Grotesk",sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:transparent;cursor:pointer}
-.btn.p{background:var(--saffron);border-color:var(--saffron);color:#1A1006}
-.btn:hover{border-color:var(--acc)}
-a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-html{scroll-padding-top:84px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{margin:0;font-family:var(--d);font-weight:500;line-height:1.08;letter-spacing:-.012em;text-wrap:balance}
+p{text-wrap:pretty}
+h2{font-size:clamp(2rem,1.3rem + 2.6vw,3.25rem)}
+h3{font-size:clamp(1.35rem,1.1rem + .9vw,1.75rem)}
+p{margin:0}main p a,main .qs a{color:var(--link)}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+ul,ol{margin:0;padding:0;list-style:none}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font:600 15px "Public Sans",sans-serif;text-decoration:none;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.btn.p{background:var(--sun);border-color:var(--sun);color:#1F140D}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+section{padding-block:clamp(64px,9vw,112px)}
+.lede{font-size:clamp(18px,1.7vw,21px);max-width:60ch}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .w{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:500 22px var(--d);text-decoration:none;margin-right:auto;letter-spacing:-.01em}
+.brand svg{width:40px;height:40px;margin:-4px 0}
+.nav nav{display:flex;flex-wrap:wrap}
+.nav nav a{text-decoration:none;font-size:15px;color:var(--mute);padding:10px 12px}
+.nav nav a:hover{color:var(--ink)}
+@media(max-width:820px){.nav nav{order:3;width:100%;margin:-8px 0 6px -12px}.nav .btn{display:none}}
+
+/* hero */
+.hero{position:relative;padding:0;height:230vh;color:#fff;background:#1A0E08}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stick video,.stick img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,10,30,.78) 0%,rgba(14,10,30,.42) 38%,rgba(14,10,30,0) 62%,rgba(20,10,4,.45) 100%)}
+.hero .w{position:relative;padding-top:clamp(84px,14vh,150px)}
+.who{font-size:16px;opacity:.92}
+.hero h1{font:500 clamp(40px,5.8vw,76px)/1.05 "Newsreader",Georgia,serif;letter-spacing:-.015em;max-width:13ch;margin-top:18px;text-wrap:balance;text-shadow:0 2px 24px rgba(10,10,30,.35)}
+.hero h1 i{color:#FFD27A}
+.hero .lede{margin-top:22px;max-width:50ch;color:#fff;opacity:.95}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.hero .btn:not(.p){color:#fff}
+.cue{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);font-size:14px;opacity:.85}
+/* zoom into one flower */
+.closer{position:relative;padding:0;height:260vh;background:var(--sky);color:#fff}
+.closer .stick{display:grid;place-items:center}
+.cap{position:relative;overflow:hidden;width:min(34vw,300px);height:min(60vh,520px);border-radius:999px;box-shadow:0 30px 80px rgba(0,0,30,.35)}
+.cap video,.cap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.closer .say{position:absolute;inset:auto 0 12vh;text-align:center;padding:0 20px;font:500 clamp(28px,3.6vw,48px)/1.1 "Newsreader",Georgia,serif;text-shadow:0 2px 24px rgba(0,0,0,.45)}
+.closer .say i{color:#FFD27A}
+.closer .side{position:absolute;font:500 clamp(30px,5vw,72px)/1 "Newsreader",Georgia,serif;font-style:italic;opacity:.9;white-space:nowrap}
+.closer .l{right:calc(50% + min(17vw,150px) + 4vw)}.closer .r{left:calc(50% + min(17vw,150px) + 4vw)}
+@media(max-width:700px){.closer .side{display:none}}
+.facts{background:var(--soil);color:#F4EEE6}
+.facts .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.facts .w>div{padding:22px 20px 22px 0;font-size:15px;color:#D9C9B6}
+.facts .w>div+div{padding-left:20px;border-left:1px solid #5A3B28}
+.facts b{display:block;color:#fff;font:600 22px var(--d);letter-spacing:.01em}
+@media(max-width:860px){.facts .w{grid-template-columns:repeat(2,minmax(0,1fr))}.facts .w>div:nth-child(3){padding-left:0;border-left:0}.facts .w>div:nth-child(n+3){border-top:1px solid #5A3B28}}
+
+/* framework */
+.fw{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:36px;align-items:start}
+.quote{font:500 clamp(20px,2vw,24px)/1.45 "Public Sans",sans-serif;font-style:italic;border-left:4px solid var(--sun);padding-left:22px}
+.quote small{display:block;margin-top:12px;font:400 14px "Public Sans",sans-serif;color:var(--mute);font-style:normal}
+.fwtext p+p{margin-top:18px}
+.parts4{display:grid;gap:0;border-top:2px solid var(--ink)}
+.parts4 li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.parts4 b{font:600 24px/1.05 var(--d)}
+.parts4 .r{display:block;font-size:14px;color:var(--ember);font-weight:600;margin-top:4px;font-family:"Public Sans",sans-serif}
+.parts4 p{font-size:16px;color:var(--mute)}
+@media(max-width:860px){.fw{grid-template-columns:minmax(0,1fr)}.parts4 li{grid-template-columns:minmax(0,1fr);gap:6px}}
+
+/* model */
+.model{background:var(--sky);color:#fff}
+.model .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.model .lede{margin-top:18px;opacity:.95}
+.ctl{margin-top:28px;display:grid;gap:18px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;font:600 15px "Public Sans",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#16224A;border-color:#fff}
+.ctl label{font-weight:600;font-size:15px;display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--gold);height:44px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.read div{background:rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
+.read b{display:block;font:600 clamp(34px,4vw,46px)/1 var(--d);color:#FFD27A}
+.read span{font-size:14px}
+.head svg{width:100%;height:auto;display:block;max-width:560px;margin:auto}
+.note{font-size:13px;opacity:.85;margin-top:14px}
+@media(max-width:860px){.model .w{grid-template-columns:minmax(0,1fr)}.head{order:-1}}
+
+/* questions */
+.qs{margin-top:56px}
+.qs ol{counter-reset:q;margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.qs li{background:var(--pale);border-radius:16px;padding:20px}
+.qs li b{display:block;font:600 23px/1.05 var(--d)}
+.qs li span{display:block;font-size:15px;color:var(--mute);margin-top:8px}
+.qs li a{display:inline-block;margin-top:12px;font-size:14px;font-weight:600}
+.qs>p{color:var(--mute);max-width:70ch;margin-top:10px}
+
+/* work */
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);margin-top:40px;padding-top:36px;border-top:2px solid var(--ink)}
+.meta{font-size:15px;color:var(--mute);margin-top:8px}
+.feat .d{margin-top:16px}
+.bars h4{font-size:24px}
+.tabs{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+.tabs button,.filters button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px "Public Sans",sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true],.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 0;color:inherit;font:inherit;cursor:pointer}
+.bar .row{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.bar .tr{position:relative;height:14px;background:var(--pale);border-radius:7px;margin-top:6px;overflow:hidden}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--sun);border-radius:7px}
+.bar .rg{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--sun) 28%,transparent)}
+.bar[aria-pressed=true] .fill{background:var(--ember)}
+.readout{margin-top:12px;font-size:15px;min-height:4.8em}
+.bars small{display:block;color:var(--mute);font-size:13px;margin-top:8px}
+.eng{margin-top:16px;display:grid;gap:10px}
+.eng li{padding-left:18px;position:relative;font-size:16px}
+.eng li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.stack{font-size:14px;color:var(--mute);margin-top:14px}
+.life{display:grid;gap:10px;align-content:start}
+.life h4{font-size:24px;margin-bottom:4px}
+.st{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;padding:16px;border-radius:14px;background:var(--pale)}
+.st b{font:600 22px var(--d)}
+.st span{font-size:15px;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:64px}
+.rows{margin-top:18px;border-top:2px solid var(--ink)}
+.rows li{display:grid;grid-template-columns:8.5em minmax(0,1fr) minmax(0,1.2fr);gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}
+.rows .yr{font-size:14px;color:var(--mute)}
+.rows .st2{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--ember)}
+.rows h3{font-size:24px}
+.rows .org{font-size:14px;color:var(--mute);margin-top:4px}
+.rows li>p{font-size:16px}
+.more{margin-top:22px}
+@media(max-width:860px){.feat{grid-template-columns:minmax(0,1fr)}.rows li{grid-template-columns:minmax(0,1fr);gap:6px}}
+
+/* name */
+.name{background:var(--gold);color:#2A190E}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:start;margin-top:40px}
+.eq .op{font:600 54px/1 var(--d);align-self:center;color:#8A4A12}
+.w1{font:600 clamp(46px,6vw,72px)/1 var(--d)}
+.g{font-size:14px;font-weight:600;margin-top:6px;color:#6B3D16}
+.part p{margin-top:10px;font-size:16px}
+.nick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:44px;padding-top:28px;border-top:2px solid #2A190E}
+@media(max-width:860px){.eq{grid-template-columns:minmax(0,1fr)}.eq .op{display:none}.nick{grid-template-columns:minmax(0,1fr)}}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:36px}
+.story p+p{margin-top:18px}
+.vals{display:grid;gap:0;border-top:2px solid var(--ink)}
+.vals li{padding:14px 0;border-bottom:1px solid var(--line)}
+.vals b{display:block;font:600 22px var(--d)}
+.vals span{font-size:15px;color:var(--mute)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:16px}
+.grid3 div{background:var(--pale);border-radius:16px;padding:20px}
+.grid3 b{display:block;font:600 22px/1.1 var(--d)}
+.grid3 span{display:block;font-size:15px;color:var(--mute);margin-top:6px}
+.off{margin-top:56px}
+@media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
+
+/* contact + footer */
+.contact{background:var(--soil);color:#F4EEE6}
+.contact .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.contact .lede{margin-top:18px;color:#D9C9B6}
+.links a{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid #5A3B28;text-decoration:none;font:600 26px var(--d)}
+.links a span{font:400 15px "Public Sans",sans-serif;color:#D9A46B;align-self:center}
+.links a:hover{color:var(--gold)}
+.fine{font-size:14px;color:#BFAE9B;margin-top:18px}
+@media(max-width:860px){.contact .w{grid-template-columns:minmax(0,1fr)}}
+footer{position:relative;overflow:hidden;background:#24160D;color:#D9C9B6;padding-block:clamp(120px,18vw,220px) 40px}
+footer>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+footer::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,14,8,.2),rgba(26,14,8,.85));z-index:1}
+footer .w{position:relative;z-index:2}
+footer .w{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
+footer svg{width:96px;height:96px}
+footer blockquote{margin:0;font:500 clamp(22px,2.6vw,34px)/1.3 "Newsreader",Georgia,serif;font-style:italic;color:#FFF6E8;max-width:34ch}
+footer small{display:block;font-style:normal;color:#BFAE9B;margin-top:8px;font-size:14px}
+footer .c{font-size:14px;text-align:right}
+@media(max-width:760px){footer .w{grid-template-columns:minmax(0,1fr)}footer .c{text-align:left}}
+
+/* edit mode */
+#edbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#1F140D;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;max-width:calc(100vw - 24px)}
+#edbar[hidden]{display:none}
+#edbar button{min-height:40px;padding:0 16px;border-radius:999px;border:0;font:600 14px "Public Sans",sans-serif;cursor:pointer;background:#3A2316;color:#fff}
+#edbar button.p{background:var(--sun);color:#1F140D}
+#edmsg{opacity:.85}
+#edtok{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:16px}
+#edtok[hidden]{display:none}
+#edtok div{background:var(--bg);color:var(--ink);border-radius:18px;padding:24px;max-width:440px;display:grid;gap:12px}
+#edtok input{font:16px "Public Sans",sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit}
+.editing [data-ed]{cursor:text;outline:1px dashed color-mix(in srgb,var(--sun) 70%,transparent);outline-offset:4px;border-radius:2px}
+.editing [data-ed]:hover{outline-style:solid}
+[contenteditable=true]{outline:2px solid var(--sun)!important;background:color-mix(in srgb,var(--gold) 14%,transparent)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
-<style>
-.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav .w{display:flex;align-items:center;gap:16px;min-height:68px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font-weight:600}
-.brand svg{width:28px;height:28px;flex:none}
-.nav nav{display:flex;gap:2px;flex-wrap:wrap}
-.nav nav a{text-decoration:none;font-size:15px;color:var(--mute);padding:10px 12px}
-.nav nav a:hover{color:var(--ink)}
-.nav .btn{min-height:40px;padding:0 16px}
-@media(max-width:820px){.nav nav{order:3;width:100%;margin:-6px -12px 6px}}
-</style>
 <header class="nav"><div class="w">
-  <a class="brand" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!--Inderjot Singh – Phyllotaxis Sunflower (flat)-->
-  <g id="petals">
-    <path d="M256 106A55.9 55.9 0 0 1 256 8A55.9 55.9 0 0 1 256 106Z" fill="#F39200"/>
-    <path d="M325.71 123.18A55.9 55.9 0 0 1 371.25 36.41A55.9 55.9 0 0 1 325.71 123.18Z" fill="#F39200"/>
-    <path d="M379.45 170.79A55.9 55.9 0 0 1 460.1 115.12A55.9 55.9 0 0 1 379.45 170.79Z" fill="#F39200"/>
-    <path d="M404.91 237.92A55.9 55.9 0 0 1 502.19 226.11A55.9 55.9 0 0 1 404.91 237.92Z" fill="#F39200"/>
-    <path d="M396.25 309.19A55.9 55.9 0 0 1 487.88 343.94A55.9 55.9 0 0 1 396.25 309.19Z" fill="#F39200"/>
-    <path d="M355.47 368.28A55.9 55.9 0 0 1 420.45 441.63A55.9 55.9 0 0 1 355.47 368.28Z" fill="#F39200"/>
-    <path d="M291.9 401.64A55.9 55.9 0 0 1 315.35 496.79A55.9 55.9 0 0 1 291.9 401.64Z" fill="#F39200"/>
-    <path d="M220.1 401.64A55.9 55.9 0 0 1 196.65 496.79A55.9 55.9 0 0 1 220.1 401.64Z" fill="#F39200"/>
-    <path d="M156.53 368.28A55.9 55.9 0 0 1 91.55 441.63A55.9 55.9 0 0 1 156.53 368.28Z" fill="#F39200"/>
-    <path d="M115.75 309.19A55.9 55.9 0 0 1 24.12 343.94A55.9 55.9 0 0 1 115.75 309.19Z" fill="#F39200"/>
-    <path d="M107.09 237.92A55.9 55.9 0 0 1 9.81 226.11A55.9 55.9 0 0 1 107.09 237.92Z" fill="#F39200"/>
-    <path d="M132.55 170.79A55.9 55.9 0 0 1 51.9 115.12A55.9 55.9 0 0 1 132.55 170.79Z" fill="#F39200"/>
-    <path d="M186.29 123.18A55.9 55.9 0 0 1 140.75 36.41A55.9 55.9 0 0 1 186.29 123.18Z" fill="#F39200"/>
-  </g>
-  <g id="center-disk">
-    <circle cx="256" cy="256" r="128" fill="#4A2C1D"/>
-  </g>
-</svg>
-<span>Inderjot “Indy” Singh</span></a>
-  <nav aria-label="Sections"><a href="#framework">Framework</a><a href="#work">Work</a><a href="#name">The name</a><a href="#about">About</a></nav>
+  <a class="brand" href="#top"><svg viewBox="0 0 512 512" aria-hidden="true"><g><polygon points="379.52,266.15 447.25,240.75 375.89,252.63" fill="#F6B93B"/><polygon points="369.12,235.93 456.92,176 361.12,222.07" fill="#F39200"/><polygon points="350.05,207.85 396.01,151.99 340.15,197.95" fill="#F6B93B"/><polygon points="325.93,186.88 372,91.08 312.07,178.88" fill="#F39200"/><polygon points="295.37,172.11 307.25,100.75 281.85,168.48" fill="#F6B93B"/><polygon points="264,166 256,60 248,166" fill="#F39200"/><polygon points="230.15,168.48 204.75,100.75 216.63,172.11" fill="#F6B93B"/><polygon points="199.93,178.88 140,91.08 186.07,186.88" fill="#F39200"/><polygon points="171.85,197.95 115.99,151.99 161.95,207.85" fill="#F6B93B"/><polygon points="150.88,222.07 55.08,176 142.88,235.93" fill="#F39200"/><polygon points="136.11,252.63 64.75,240.75 132.48,266.15" fill="#F6B93B"/></g><g><path d="M144 292A112 112 0 0 1 368 292Z" fill="#E0571B"/><path d="M168 292A88 88 0 0 1 344 292Z" fill="#F39200"/><path d="M192 292A64 64 0 0 1 320 292Z" fill="#F6B93B"/></g><g><polygon points="40,308 472,308 446.29,328 65.71,328" fill="#5AB4E5"/><polygon points="81.14,340 430.86,340 405.14,360 106.86,360" fill="#4790DD"/><polygon points="122.29,372 389.71,372 364,392 148,392" fill="#3454D1"/><polygon points="163.43,404 348.57,404 322.86,424 189.14,424" fill="#2840A8"/><polygon points="204.57,436 307.43,436 281.71,456 230.29,456" fill="#1B2B5E"/></g></svg><span data-ed>Inderjot Singh</span></a>
+  <nav aria-label="Sections"><a href="#framework">Framework</a><a href="#model">The idea</a><a href="#work">Work</a><a href="#name">The name</a><a href="#about">About</a></nav>
   <a class="btn" href="#contact">Get in touch</a>
 </div></header>
 
-<style>
-.hero{position:relative;overflow:hidden;background:radial-gradient(90% 60% at 78% 100%,rgba(243,146,0,.30),rgba(224,87,27,.10) 45%,transparent 70%)}
-.hero .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 40px;align-items:center;padding-block:64px 72px}
-.who{font-size:15px;color:var(--mute)}
-.who b{color:var(--ink);font-weight:600}
-.hero h1{font-size:clamp(40px,5.6vw,72px);margin-top:18px;max-width:13ch}
-.hero h1 i{color:var(--acc)}
-.hero .lede{margin-top:24px;font-size:clamp(18px,1.6vw,20px);max-width:52ch;color:var(--mute)}
-.hero .lede b{color:var(--ink);font-weight:600}
-.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
-.mark{width:100%;max-width:560px;justify-self:center;aspect-ratio:1}
-.mark svg{width:100%;height:100%;display:block;overflow:visible}
-.spin{transform-box:view-box;transform-origin:320px 320px;animation:spin 90s linear infinite}
-.spin-rev{transform-box:view-box;transform-origin:320px 320px;animation:spin 64s linear infinite reverse}
-@keyframes spin{to{transform:rotate(360deg)}}
-.bloom{transform-box:view-box;transform-origin:320px 320px;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
-.mark:hover .bloom{transform:rotate(17.14deg)}
-.facts{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.facts .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.facts .w>div{padding:18px 20px 18px 0;font-size:15px;color:var(--mute)}
-.facts .w>div+div{padding-left:20px;border-left:1px solid var(--line)}
-.facts b{display:block;color:var(--ink);font-weight:600;font-size:16px}
-@media(max-width:860px){.hero .w{grid-template-columns:minmax(0,1fr);padding-top:32px}.mark{max-width:360px;order:-1}.facts .w{grid-template-columns:repeat(2,minmax(0,1fr))}.facts .w>div:nth-child(3){padding-left:0;border-left:0}.facts .w>div{border-top:1px solid var(--line)}}
-</style>
-<section class="hero" id="top"><div class="w">
-  <div>
-    <p class="who"><b>Brown University ’29</b> · Olathe, KS → Providence, RI</p>
-    <h1>Technology is supposed to bridge the gap. <i>My work is to make sure it does.</i></h1>
-    <p class="lede">I study <b>Computational Justice</b>: how algorithms, data, and the infrastructure behind them shape who gets opportunity and power—and how to govern them so where you start in life doesn't lock in where you end up.</p>
-    <div class="ctas"><a class="btn p" href="#framework">Read the framework</a><a class="btn" href="#work">See the work</a></div>
+<main>
+<section class="hero" id="top">
+  <div class="stick">
+    <img class="poster" src="media/sunrise.jpg" alt="" id="hposter">
+    <video id="vh" muted playsinline preload="auto" aria-hidden="true"></video>
+    <div class="scrim"></div>
+    <div class="w" id="hcopy">
+      <p class="who" data-ed><b>Brown University ’29</b> · Olathe, Kansas to Providence, Rhode Island</p>
+      <h1 data-ed>Technology is supposed to bridge the gap. <i>My work is to make sure it does.</i></h1>
+      <p class="lede" data-ed>I study <b>Computational Justice</b>: how algorithms, data, and the infrastructure behind them shape who gets opportunity and power, and how to govern them so where you start in life doesn't lock in where you end up.</p>
+      <div class="ctas"><a class="btn p" href="#framework">Read the framework</a><a class="btn" href="#work">See the work</a></div>
+    </div>
+    <p class="cue" id="cue">Scroll for first light</p>
   </div>
-  <div class="mark" aria-hidden="true">
-    <svg viewBox="0 0 640 640">
-      <circle cx="320" cy="320" r="292" fill="none" stroke="#5AB4E5" stroke-opacity=".45" stroke-width="1.5"/>
-      <circle cx="320" cy="320" r="222" fill="none" stroke="#3454D1" stroke-opacity=".75" stroke-width="2"/>
-      <g class="spin"><circle cx="67.12" cy="466.00" r="8" fill="#5AB4E5"/></g>
-      <g class="spin-rev"><circle cx="542" cy="320" r="12" fill="#F6B93B"/></g>
-      <g class="bloom"><g transform="translate(153.6 153.6) scale(0.65)">
-  <defs>
-    <radialGradient id="petalGlow" cx="256" cy="256" r="232" gradientUnits="userSpaceOnUse">
-      <stop offset="0.45" stop-color="#F6B93B"/>
-      <stop offset="1" stop-color="#F39200"/>
-    </radialGradient>
-  </defs>
-  <g id="petals-back">
-    <path d="M271.5 153.16A97.47 97.47 0 0 1 287.9 44.39A97.47 97.47 0 0 1 271.5 153.16Z" fill="#E0571B"/>
-    <path d="M301.12 162.3A97.47 97.47 0 0 1 348.85 63.19A97.47 97.47 0 0 1 301.12 162.3Z" fill="#E0571B"/>
-    <path d="M326.74 179.76A97.47 97.47 0 0 1 401.56 99.13A97.47 97.47 0 0 1 326.74 179.76Z" fill="#E0571B"/>
-    <path d="M346.07 204A97.47 97.47 0 0 1 441.33 149A97.47 97.47 0 0 1 346.07 204Z" fill="#E0571B"/>
-    <path d="M357.39 232.86A97.47 97.47 0 0 1 464.63 208.38A97.47 97.47 0 0 1 357.39 232.86Z" fill="#E0571B"/>
-    <path d="M359.71 263.77A97.47 97.47 0 0 1 469.4 271.99A97.47 97.47 0 0 1 359.71 263.77Z" fill="#E0571B"/>
-    <path d="M352.81 294A97.47 97.47 0 0 1 455.21 334.18A97.47 97.47 0 0 1 352.81 294Z" fill="#E0571B"/>
-    <path d="M337.31 320.84A97.47 97.47 0 0 1 423.31 389.43A97.47 97.47 0 0 1 337.31 320.84Z" fill="#E0571B"/>
-    <path d="M314.59 341.93A97.47 97.47 0 0 1 376.55 432.82A97.47 97.47 0 0 1 314.59 341.93Z" fill="#E0571B"/>
-    <path d="M286.65 355.38A97.47 97.47 0 0 1 319.08 460.49A97.47 97.47 0 0 1 286.65 355.38Z" fill="#E0571B"/>
-    <path d="M256 360A97.47 97.47 0 0 1 256 470A97.47 97.47 0 0 1 256 360Z" fill="#E0571B"/>
-    <path d="M225.35 355.38A97.47 97.47 0 0 1 192.92 460.49A97.47 97.47 0 0 1 225.35 355.38Z" fill="#E0571B"/>
-    <path d="M197.41 341.93A97.47 97.47 0 0 1 135.45 432.82A97.47 97.47 0 0 1 197.41 341.93Z" fill="#E0571B"/>
-    <path d="M174.69 320.84A97.47 97.47 0 0 1 88.69 389.43A97.47 97.47 0 0 1 174.69 320.84Z" fill="#E0571B"/>
-    <path d="M159.19 294A97.47 97.47 0 0 1 56.79 334.18A97.47 97.47 0 0 1 159.19 294Z" fill="#E0571B"/>
-    <path d="M152.29 263.77A97.47 97.47 0 0 1 42.6 271.99A97.47 97.47 0 0 1 152.29 263.77Z" fill="#E0571B"/>
-    <path d="M154.61 232.86A97.47 97.47 0 0 1 47.37 208.38A97.47 97.47 0 0 1 154.61 232.86Z" fill="#E0571B"/>
-    <path d="M165.93 204A97.47 97.47 0 0 1 70.67 149A97.47 97.47 0 0 1 165.93 204Z" fill="#E0571B"/>
-    <path d="M185.26 179.76A97.47 97.47 0 0 1 110.44 99.13A97.47 97.47 0 0 1 185.26 179.76Z" fill="#E0571B"/>
-    <path d="M210.88 162.3A97.47 97.47 0 0 1 163.15 63.19A97.47 97.47 0 0 1 210.88 162.3Z" fill="#E0571B"/>
-    <path d="M240.5 153.16A97.47 97.47 0 0 1 224.1 44.39A97.47 97.47 0 0 1 240.5 153.16Z" fill="#E0571B"/>
-  </g>
-  <g id="petals-front">
-    <path d="M256 152A122.78 122.78 0 0 1 256 24A122.78 122.78 0 0 1 256 152Z" fill="url(#petalGlow)"/>
-    <path d="M286.65 156.62A122.78 122.78 0 0 1 324.38 34.31A122.78 122.78 0 0 1 286.65 156.62Z" fill="url(#petalGlow)"/>
-    <path d="M314.59 170.07A122.78 122.78 0 0 1 386.69 64.31A122.78 122.78 0 0 1 314.59 170.07Z" fill="url(#petalGlow)"/>
-    <path d="M337.31 191.16A122.78 122.78 0 0 1 437.38 111.35A122.78 122.78 0 0 1 337.31 191.16Z" fill="url(#petalGlow)"/>
-    <path d="M352.81 218A122.78 122.78 0 0 1 471.96 171.24A122.78 122.78 0 0 1 352.81 218Z" fill="url(#petalGlow)"/>
-    <path d="M359.71 248.23A122.78 122.78 0 0 1 487.35 238.66A122.78 122.78 0 0 1 359.71 248.23Z" fill="url(#petalGlow)"/>
-    <path d="M357.39 279.14A122.78 122.78 0 0 1 482.18 307.62A122.78 122.78 0 0 1 357.39 279.14Z" fill="url(#petalGlow)"/>
-    <path d="M346.07 308A122.78 122.78 0 0 1 456.92 372A122.78 122.78 0 0 1 346.07 308Z" fill="url(#petalGlow)"/>
-    <path d="M326.74 332.24A122.78 122.78 0 0 1 413.8 426.07A122.78 122.78 0 0 1 326.74 332.24Z" fill="url(#petalGlow)"/>
-    <path d="M301.12 349.7A122.78 122.78 0 0 1 356.66 465.02A122.78 122.78 0 0 1 301.12 349.7Z" fill="url(#petalGlow)"/>
-    <path d="M271.5 358.84A122.78 122.78 0 0 1 290.58 485.41A122.78 122.78 0 0 1 271.5 358.84Z" fill="url(#petalGlow)"/>
-    <path d="M240.5 358.84A122.78 122.78 0 0 1 221.42 485.41A122.78 122.78 0 0 1 240.5 358.84Z" fill="url(#petalGlow)"/>
-    <path d="M210.88 349.7A122.78 122.78 0 0 1 155.34 465.02A122.78 122.78 0 0 1 210.88 349.7Z" fill="url(#petalGlow)"/>
-    <path d="M185.26 332.24A122.78 122.78 0 0 1 98.2 426.07A122.78 122.78 0 0 1 185.26 332.24Z" fill="url(#petalGlow)"/>
-    <path d="M165.93 308A122.78 122.78 0 0 1 55.08 372A122.78 122.78 0 0 1 165.93 308Z" fill="url(#petalGlow)"/>
-    <path d="M154.61 279.14A122.78 122.78 0 0 1 29.82 307.62A122.78 122.78 0 0 1 154.61 279.14Z" fill="url(#petalGlow)"/>
-    <path d="M152.29 248.23A122.78 122.78 0 0 1 24.65 238.66A122.78 122.78 0 0 1 152.29 248.23Z" fill="url(#petalGlow)"/>
-    <path d="M159.19 218A122.78 122.78 0 0 1 40.04 171.24A122.78 122.78 0 0 1 159.19 218Z" fill="url(#petalGlow)"/>
-    <path d="M174.69 191.16A122.78 122.78 0 0 1 74.62 111.35A122.78 122.78 0 0 1 174.69 191.16Z" fill="url(#petalGlow)"/>
-    <path d="M197.41 170.07A122.78 122.78 0 0 1 125.31 64.31A122.78 122.78 0 0 1 197.41 170.07Z" fill="url(#petalGlow)"/>
-    <path d="M225.35 156.62A122.78 122.78 0 0 1 187.62 34.31A122.78 122.78 0 0 1 225.35 156.62Z" fill="url(#petalGlow)"/>
-  </g>
-  <g id="center-disk">
-    <circle cx="256" cy="256" r="112" fill="#4A2C1D"/>
-  </g>
-  <g id="seeds-vogel-144">
-    <circle cx="249.86" cy="261.63" r="2.02" fill="#C98A2E"/>
-    <circle cx="257.03" cy="244.26" r="2.03" fill="#C98A2E"/>
-    <circle cx="264.78" cy="267.45" r="2.05" fill="#C98A2E"/>
-    <circle cx="239.59" cy="253.1" r="2.06" fill="#C98A2E"/>
-    <circle cx="271.72" cy="246" r="2.08" fill="#C98A2E"/>
-    <circle cx="250.7" cy="275.71" r="2.09" fill="#C98A2E"/>
-    <circle cx="245.84" cy="236.43" r="2.11" fill="#C98A2E"/>
-    <circle cx="278.14" cy="264.09" r="2.12" fill="#C98A2E"/>
-    <circle cx="232.89" cy="265.54" r="2.14" fill="#C98A2E"/>
-    <circle cx="267.17" cy="232.13" r="2.15" fill="#C98A2E"/>
-    <circle cx="264.27" cy="282.37" r="2.17" fill="#C98A2E"/>
-    <circle cx="231.02" cy="241.53" r="2.18" fill="#C98A2E"/>
-    <circle cx="285.35" cy="249.55" r="2.2" fill="#C98A2E"/>
-    <circle cx="238.07" cy="281.51" r="2.21" fill="#C98A2E"/>
-    <circle cx="251.85" cy="223.99" r="2.23" fill="#C98A2E"/>
-    <circle cx="281.49" cy="277.48" r="2.24" fill="#C98A2E"/>
-    <circle cx="221.67" cy="257.42" r="2.26" fill="#C98A2E"/>
-    <circle cx="281.06" cy="231.06" r="2.27" fill="#C98A2E"/>
-    <circle cx="254.32" cy="292.29" r="2.29" fill="#C98A2E"/>
-    <circle cx="232.12" cy="227.39" r="2.31" fill="#C98A2E"/>
-    <circle cx="293.85" cy="261.09" r="2.32" fill="#C98A2E"/>
-    <circle cx="223.92" cy="278.32" r="2.34" fill="#C98A2E"/>
-    <circle cx="264.77" cy="217.01" r="2.35" fill="#C98A2E"/>
-    <circle cx="276.3" cy="291.42" r="2.37" fill="#C98A2E"/>
-    <circle cx="216.3" cy="243.34" r="2.38" fill="#C98A2E"/>
-    <circle cx="294.57" cy="238.18" r="2.4" fill="#C98A2E"/>
-    <circle cx="239.28" cy="295.94" r="2.41" fill="#C98A2E"/>
-    <circle cx="241.08" cy="214.51" r="2.43" fill="#C98A2E"/>
-    <circle cx="295.72" cy="276.88" r="2.44" fill="#C98A2E"/>
-    <circle cx="211.86" cy="267.63" r="2.46" fill="#C98A2E"/>
-    <circle cx="281.09" cy="216.97" r="2.47" fill="#C98A2E"/>
-    <circle cx="263.98" cy="302.46" r="2.49" fill="#C98A2E"/>
-    <circle cx="218.15" cy="226.69" r="2.5" fill="#C98A2E"/>
-    <circle cx="304.43" cy="251.99" r="2.52" fill="#C98A2E"/>
-    <circle cx="222.52" cy="292.19" r="2.53" fill="#C98A2E"/>
-    <circle cx="256.24" cy="206" r="2.55" fill="#C98A2E"/>
-    <circle cx="290.06" cy="293.54" r="2.57" fill="#C98A2E"/>
-    <circle cx="204.85" cy="251.26" r="2.58" fill="#C98A2E"/>
-    <circle cx="297.45" cy="224.54" r="2.6" fill="#C98A2E"/>
-    <circle cx="246.57" cy="307.85" r="2.61" fill="#C98A2E"/>
-    <circle cx="227.58" cy="210.84" r="2.63" fill="#C98A2E"/>
-    <circle cx="308.09" cy="270.27" r="2.64" fill="#C98A2E"/>
-    <circle cx="207.38" cy="280.95" r="2.66" fill="#C98A2E"/>
-    <circle cx="275.22" cy="204.17" r="2.67" fill="#C98A2E"/>
-    <circle cx="277.08" cy="307.78" r="2.69" fill="#C98A2E"/>
-    <circle cx="204.93" cy="231.8" r="2.7" fill="#C98A2E"/>
-    <circle cx="310.59" cy="239.17" r="2.72" fill="#C98A2E"/>
-    <circle cx="226.81" cy="305.81" r="2.73" fill="#C98A2E"/>
-    <circle cx="243.75" cy="198.97" r="2.75" fill="#C98A2E"/>
-    <circle cx="304.04" cy="290.12" r="2.76" fill="#C98A2E"/>
-    <circle cx="196.94" cy="263.36" r="2.78" fill="#C98A2E"/>
-    <circle cx="294.95" cy="210.24" r="2.79" fill="#C98A2E"/>
-    <circle cx="258.21" cy="316.63" r="2.81" fill="#C98A2E"/>
-    <circle cx="213.02" cy="212.38" r="2.83" fill="#C98A2E"/>
-    <circle cx="317.72" cy="259.16" r="2.84" fill="#C98A2E"/>
-    <circle cx="207.93" cy="295.72" r="2.86" fill="#C98A2E"/>
-    <circle cx="264.69" cy="193.69" r="2.87" fill="#C98A2E"/>
-    <circle cx="291.99" cy="308.27" r="2.89" fill="#C98A2E"/>
-    <circle cx="193.62" cy="241.65" r="2.9" fill="#C98A2E"/>
-    <circle cx="312.16" cy="224.18" r="2.92" fill="#C98A2E"/>
-    <circle cx="235.92" cy="317.91" r="2.93" fill="#C98A2E"/>
-    <circle cx="228.77" cy="196.3" r="2.95" fill="#C98A2E"/>
-    <circle cx="316.89" cy="281.83" r="2.96" fill="#C98A2E"/>
-    <circle cx="193.16" cy="278.26" r="2.98" fill="#C98A2E"/>
-    <circle cx="287.55" cy="196.68" r="2.99" fill="#C98A2E"/>
-    <circle cx="272.94" cy="321.55" r="3.01" fill="#C98A2E"/>
-    <circle cx="198.81" cy="218.83" r="3.02" fill="#C98A2E"/>
-    <circle cx="323.78" cy="244.69" r="3.04" fill="#C98A2E"/>
-    <circle cx="213.35" cy="310.52" r="3.05" fill="#C98A2E"/>
-    <circle cx="250.58" cy="186.49" r="3.07" fill="#C98A2E"/>
-    <circle cx="307.31" cy="303.93" r="3.08" fill="#C98A2E"/>
-    <circle cx="185.29" cy="255.31" r="3.1" fill="#C98A2E"/>
-    <circle cx="308.97" cy="208.42" r="3.12" fill="#C98A2E"/>
-    <circle cx="249.04" cy="327.35" r="3.13" fill="#C98A2E"/>
-    <circle cx="212.65" cy="198.3" r="3.15" fill="#C98A2E"/>
-    <circle cx="327.41" cy="269.35" r="3.16" fill="#C98A2E"/>
-    <circle cx="193.92" cy="294.64" r="3.18" fill="#C98A2E"/>
-    <circle cx="275.8" cy="185.12" r="3.19" fill="#C98A2E"/>
-    <circle cx="289.5" cy="322.06" r="3.21" fill="#C98A2E"/>
-    <circle cx="186.24" cy="229.75" r="3.22" fill="#C98A2E"/>
-    <circle cx="325.6" cy="228.06" r="3.24" fill="#C98A2E"/>
-    <circle cx="223.35" cy="324.03" r="3.25" fill="#C98A2E"/>
-    <circle cx="233.99" cy="183.34" r="3.27" fill="#C98A2E"/>
-    <circle cx="321.7" cy="294.94" r="3.28" fill="#C98A2E"/>
-    <circle cx="180.81" cy="271.76" r="3.3" fill="#C98A2E"/>
-    <circle cx="301.06" cy="193.22" r="3.31" fill="#C98A2E"/>
-    <circle cx="265.24" cy="333.18" r="3.33" fill="#C98A2E"/>
-    <circle cx="196.72" cy="205.04" r="3.34" fill="#C98A2E"/>
-    <circle cx="334.58" cy="253.52" r="3.36" fill="#C98A2E"/>
-    <circle cx="199.42" cy="311.22" r="3.38" fill="#C98A2E"/>
-    <circle cx="260.45" cy="176.63" r="3.39" fill="#C98A2E"/>
-    <circle cx="306.61" cy="317.87" r="3.41" fill="#C98A2E"/>
-    <circle cx="176.46" cy="244.51" r="3.42" fill="#C98A2E"/>
-    <circle cx="322.77" cy="210.5" r="3.44" fill="#C98A2E"/>
-    <circle cx="237.4" cy="335.07" r="3.45" fill="#C98A2E"/>
-    <circle cx="216.1" cy="184.76" r="3.47" fill="#C98A2E"/>
-    <circle cx="333.94" cy="281.71" r="3.48" fill="#C98A2E"/>
-    <circle cx="180.78" cy="289.87" r="3.5" fill="#C98A2E"/>
-    <circle cx="288.76" cy="179.83" r="3.51" fill="#C98A2E"/>
-    <circle cx="283.44" cy="334.69" r="3.53" fill="#C98A2E"/>
-    <circle cx="182.25" cy="216.32" r="3.54" fill="#C98A2E"/>
-    <circle cx="337.59" cy="235.34" r="3.56" fill="#C98A2E"/>
-    <circle cx="209.57" cy="326.69" r="3.57" fill="#C98A2E"/>
-    <circle cx="242.42" cy="172.11" r="3.59" fill="#C98A2E"/>
-    <circle cx="323" cy="308.94" r="3.6" fill="#C98A2E"/>
-    <circle cx="170.43" cy="262.25" r="3.62" fill="#C98A2E"/>
-    <circle cx="315.15" cy="193.3" r="3.63" fill="#C98A2E"/>
-    <circle cx="254.73" cy="342.59" r="3.65" fill="#C98A2E"/>
-    <circle cx="198.18" cy="190.99" r="3.67" fill="#C98A2E"/>
-    <circle cx="342.94" cy="264.91" r="3.68" fill="#C98A2E"/>
-    <circle cx="185.55" cy="308.39" r="3.7" fill="#C98A2E"/>
-    <circle cx="272.63" cy="169.39" r="3.71" fill="#C98A2E"/>
-    <circle cx="302.45" cy="331.43" r="3.73" fill="#C98A2E"/>
-    <circle cx="170.42" cy="231.65" r="3.74" fill="#C98A2E"/>
-    <circle cx="335.9" cy="215.98" r="3.76" fill="#C98A2E"/>
-    <circle cx="223.98" cy="339.85" r="3.77" fill="#C98A2E"/>
-    <circle cx="222.83" cy="172.19" r="3.79" fill="#C98A2E"/>
-    <circle cx="337.42" cy="295.56" r="3.8" fill="#C98A2E"/>
-    <circle cx="168.87" cy="281.93" r="3.82" fill="#C98A2E"/>
-    <circle cx="302.92" cy="177.7" r="3.83" fill="#C98A2E"/>
-    <circle cx="274.37" cy="345.81" r="3.85" fill="#C98A2E"/>
-    <circle cx="181.48" cy="201.97" r="3.86" fill="#C98A2E"/>
-    <circle cx="347.82" cy="245.47" r="3.88" fill="#C98A2E"/>
-    <circle cx="195.17" cy="326.07" r="3.89" fill="#C98A2E"/>
-    <circle cx="253.51" cy="162.86" r="3.91" fill="#C98A2E"/>
-    <circle cx="321" cy="323.26" r="3.93" fill="#C98A2E"/>
-    <circle cx="162.26" cy="250.29" r="3.94" fill="#C98A2E"/>
-    <circle cx="329.26" cy="196.66" r="3.96" fill="#C98A2E"/>
-    <circle cx="242.01" cy="349.61" r="3.97" fill="#C98A2E"/>
-    <circle cx="202.88" cy="177.22" r="3.99" fill="#C98A2E"/>
-    <circle cx="348.74" cy="278.29" r="4" fill="#C98A2E"/>
-    <circle cx="172.24" cy="302.38" r="4.02" fill="#C98A2E"/>
-    <circle cx="286.55" cy="164.88" r="4.03" fill="#C98A2E"/>
-    <circle cx="295.17" cy="344.15" r="4.05" fill="#C98A2E"/>
-    <circle cx="167.24" cy="217.32" r="4.06" fill="#C98A2E"/>
-    <circle cx="347.92" cy="224.45" r="4.08" fill="#C98A2E"/>
-    <circle cx="209.36" cy="341.67" r="4.09" fill="#C98A2E"/>
-    <circle cx="232.44" cy="160.98" r="4.11" fill="#C98A2E"/>
-    <circle cx="337.85" cy="310.34" r="4.12" fill="#C98A2E"/>
-    <circle cx="158.59" cy="271.28" r="4.14" fill="#C98A2E"/>
-    <circle cx="317.73" cy="178.66" r="4.15" fill="#C98A2E"/>
-    <circle cx="262.75" cy="355.07" r="4.17" fill="#C98A2E"/>
-    <circle cx="183.85" cy="187.26" r="4.18" fill="#C98A2E"/>
-    <circle cx="355.98" cy="257.95" r="4.2" fill="#C98A2E"/>
-  </g>
-</g></g>
-    </svg>
-  </div>
-</div></section>
+</section>
 <div class="facts"><div class="w">
-  <div><b>Brown University</b>Class of 2029</div>
-  <div><b>International &amp; Public Affairs</b>+ Computational Justice (proposed independent concentration)</div>
-  <div><b>QuestBridge Scholar</b>How I got to Brown</div>
-  <div><b>Olathe, Kansas</b>to Providence, Rhode Island</div>
+  <div data-ed><b>Brown University</b>Class of 2029</div>
+  <div data-ed><b>International &amp; Public Affairs</b>+ Computational Justice (proposed independent concentration)</div>
+  <div data-ed><b>QuestBridge Scholar</b>How I got to Brown</div>
+  <div data-ed><b>Olathe, Kansas</b>to Providence, Rhode Island</div>
 </div></div>
 
-<style>
-.sec{padding:96px 0}
-.sec+.sec{border-top:1px solid var(--line)}
-.kick{font-size:15px;color:var(--acc);font-weight:600;margin-bottom:14px}
-.sec h2{font-size:clamp(34px,4.6vw,56px);max-width:18ch}
-.intro{margin-top:18px;font-size:19px;max-width:60ch;color:var(--mute)}
-.fw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:56px;align-items:start}
-.quote{font-family:var(--serif);font-size:clamp(21px,2.2vw,27px);line-height:1.38;border-left:3px solid var(--saffron);padding-left:24px}
-.quote small{display:block;font:15px "Host Grotesk",sans-serif;color:var(--mute);margin-top:14px}
-.fwtext p+p{margin-top:16px}
-.fwtext .def{margin-top:32px;font-size:18px}
-.nest{width:100%;max-width:460px;display:block;margin:0 auto}
-.nest g[tabindex]{cursor:pointer}
-.nest g[tabindex] circle{transition:fill .2s,stroke .2s}
-.nest text{font-family:"Host Grotesk",sans-serif;pointer-events:none}
-.npanel{margin-top:20px;border-top:1px solid var(--line);padding-top:20px;min-height:220px}
-.npanel h3{font-size:26px}
-.npanel .role{font-size:14px;color:var(--acc);font-weight:600;margin-top:6px}
-.npanel p{margin-top:10px}
-.npanel ul{margin:14px 0 0;padding-left:18px;color:var(--mute);font-size:16px}
-.lenses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:72px;border-top:1px solid var(--line)}
-.lenses div{padding:24px 20px 0 0}
-.lenses div+div{padding-left:20px;border-left:1px solid var(--line)}
-.lenses b{font-family:var(--serif);font-size:24px;font-weight:500;display:block}
-.lenses p{color:var(--mute);font-size:16px;margin-top:6px}
-.lenses-more{margin-top:20px;font-size:15px}.lenses-more a{color:var(--acc);font-weight:600}
-.qs{margin-top:72px}
-.qs h3{font-size:30px}
-.qs>p{color:var(--mute);margin-top:8px;max-width:60ch}
-.qs ol{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
-.qs li{padding:18px 0;border-top:1px solid var(--line)}
-.qs li b{display:block;font-weight:600}
-.qs li span{color:var(--mute);font-size:16px}
-.qs li .qlink{display:table;margin-top:8px;font-size:15px;color:var(--acc)}
-@media(max-width:900px){.fw{grid-template-columns:minmax(0,1fr)}.lenses{grid-template-columns:repeat(2,minmax(0,1fr))}.lenses div:nth-child(3){padding-left:0;border-left:0}.qs ol{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="sec" id="framework"><div class="w">
-  <p class="kick">The framework</p>
-  <h2>Computational Justice</h2>
-  <p class="intro">This is the lens I'm building my degree, research, and career around: studying how computing concentrates power, and working in policy and governance so the people affected actually get a say.</p>
+<section id="framework"><div class="w">
+  <h2 data-ed>Computational Justice is the lens I'm building everything around.</h2>
+  <p class="lede" style="margin-top:18px;color:var(--mute)" data-ed>My degree, research, and career all run through one question: how computing concentrates power, and how policy and governance can give the people affected a real say.</p>
   <div class="fw">
     <div class="fwtext">
-      <p class="quote">“From birth, we are dealt a set of cards. Some start with a royal flush; others get an unwinnable hand. There's no option to fold—only the hope that the river, the last card on the table, might somehow turn things around. Yet no matter how hard some people swim against that current, a stacked deck decides the game before it begins. My goal is to reshuffle the deck so anyone can build the life they dream of, regardless of the hand they were born into.”<small>Adapted from an essay I wrote in high school, before I had a name for any of this</small></p>
-      <p class="def">Every life is shaped in part by forces outside our control, but that determinism isn't distributed evenly. Historical patterns of discrimination and disenfranchisement narrow people's choices, autonomy, and outcomes long before individual effort comes into play.</p>
-      <p>Poverty is not a law of nature. It is produced by manmade systems, which means it is preventable—and leaving it in place when we have the tools to change it is unjust. Computation is the strongest tool we have ever built, yet right now it mostly concentrates wealth and power in a few hands. Computational Justice is my effort to steer how these systems are built and governed so they widen human freedom instead of locking in people's starting hands.</p>
+      <p class="quote" data-ed>“From birth, we are dealt a set of cards. Some start with a royal flush; others get an unwinnable hand. There's no option to fold, only the hope that the river, the last card on the table, might somehow turn things around. Yet no matter how hard some people swim against that current, a stacked deck decides the game before it begins. My goal is to reshuffle the deck so anyone can build the life they dream of, regardless of the hand they were born into.”<small>Adapted from an essay I wrote in high school, before I had a name for any of this</small></p>
+      <p style="margin-top:26px" data-ed>Every life is shaped in part by forces outside our control, but that determinism isn't distributed evenly. Historical patterns of discrimination and disenfranchisement narrow people's choices, autonomy, and outcomes long before individual effort comes into play.</p>
+      <p data-ed>Poverty is not a law of nature. It is produced by manmade systems, which means it is preventable, and leaving it in place when we have the tools to change it is unjust. Computation is the strongest tool we have ever built, yet right now it mostly concentrates wealth and power in a few hands. Computational Justice is my effort to steer how these systems are built and governed so they widen human freedom instead of locking in people's starting hands.</p>
     </div>
-    <div>
-      <svg class="nest" viewBox="0 0 440 440" role="group" aria-label="How the framework fits together">
-        <g tabindex="0" role="button" data-k="cj" aria-label="Computational Justice">
-          <circle cx="220" cy="220" r="212" fill="rgba(74,44,29,.35)" stroke="#F39200" stroke-width="2"/>
-          <text x="220" y="66" text-anchor="middle" font-size="19" font-weight="600" fill="currentColor">Computational Justice</text>
-          <text x="220" y="88" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">the framework</text>
-        </g>
-        <g tabindex="0" role="button" data-k="tp" aria-label="Tech policy">
-          <circle cx="116" cy="252" r="70" fill="rgba(90,180,229,.14)" stroke="#5AB4E5" stroke-width="2"/>
-          <text x="116" y="248" text-anchor="middle" font-size="15.5" font-weight="600" fill="currentColor">Tech policy</text>
-          <text x="116" y="268" text-anchor="middle" font-size="12.5" fill="currentColor" opacity=".7">the means</text>
-        </g>
-        <path d="M190 252 L206 252" stroke="#F6B93B" stroke-width="2.5"/>
-        <polygon points="214,252 204,246 204,258" fill="#F6B93B"/>
-        <g tabindex="0" role="button" data-k="gv" aria-label="Governance">
-          <circle cx="316" cy="248" r="102" fill="rgba(52,84,209,.16)" stroke="#3454D1" stroke-width="2"/>
-          <text x="316" y="182" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Governance</text>
-          <text x="316" y="200" text-anchor="middle" font-size="12.5" fill="currentColor" opacity=".7">the arena</text>
-        </g>
-        <g tabindex="0" role="button" data-k="rp" aria-label="Representation">
-          <circle cx="316" cy="278" r="64" fill="rgba(246,185,59,.18)" stroke="#F6B93B" stroke-width="2"/>
-          <text x="316" y="276" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Representation</text>
-          <text x="316" y="294" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">the requirement</text>
-        </g>
-      </svg>
-      <div class="npanel" id="npanel" aria-live="polite"></div>
-    </div>
+    <ul class="parts4">
+      <li><b>Computational Justice<span class="r" data-ed>The framework</span></b><p data-ed>How computational systems distribute opportunity, resources, and power, and how to design, evaluate, and govern them so the circumstances of a person's birth don't decide their outcomes.</p></li>
+      <li><b>Tech policy<span class="r" data-ed>The means</span></b><p data-ed>Rules for AI, chips, data, and the energy that runs all of it. A tool for getting there, not the goal itself.</p></li>
+      <li><b>Governance<span class="r" data-ed>The arena</span></b><p data-ed>Where decisions about technology actually get made: legislatures, agencies, courts, utility commissions, and the institutions people already belong to.</p></li>
+      <li><b>Representation<span class="r" data-ed>The requirement</span></b><p data-ed>Governance only counts as just when the people bound by a decision have a real say in it. Power should answer to people.</p></li>
+    </ul>
   </div>
-  <div class="lenses">
-    <div><b>Computer science</b><p>How the systems are built, and where they fail.</p></div>
-    <div><b>Economics</b><p>Who gains from computation, and who pays for it.</p></div>
-    <div><b>Law &amp; policy</b><p>How the systems are held to account.</p></div>
-    <div><b>Philosophy</b><p>What justice actually requires of them.</p></div>
+  <div class="grid3" style="margin-top:40px">
+    <div><b>Computer science</b><span data-ed>How the systems are built, and where they fail.</span></div>
+    <div><b>Economics</b><span data-ed>Who gains from computation, and who pays for it.</span></div>
+    <div><b>Law &amp; policy</b><span data-ed>How the systems are held to account.</span></div>
+    <div><b>Philosophy</b><span data-ed>What justice actually requires of them.</span></div>
   </div>
-  <p class="lenses-more"><a href="courses/">See the coursework &rarr;</a></p>
-  <div class="qs">
-    <h3>Questions I'm working through</h3>
-    <p>I don't have these figured out yet. They're the five questions I keep coming back to in my classes and research, and I expect my senior thesis to take on at least one of them.</p>
-    <ol id="qs"></ol>
-  </div>
+  <p style="margin-top:16px"><a href="courses/">See the coursework &rarr;</a></p>
 </div></section>
 
-<style>
-.feat{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;margin-top:48px;padding:40px;background:var(--s1);border:1px solid var(--line)}
-.feat h3{font-size:clamp(28px,3vw,38px)}
-.feat .meta{font-size:15px;color:var(--mute);margin-top:10px}
-.feat p.d{margin-top:18px}
-.bars{align-self:center}
-.bars-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.bars h4{margin:0;font-size:16px;font-weight:600}
-.ctabs{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.ctabs button{font:500 13px "Host Grotesk",sans-serif;padding:6px 11px;border:0;background:transparent;color:var(--mute);cursor:pointer}
-.ctabs button+button{border-left:1px solid var(--line)}
-.ctabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.barbtn{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:4px;padding:8px 10px;margin:0 -10px 6px;cursor:pointer;color:inherit;font:inherit;transition:background .15s,border-color .15s}
-.barbtn:hover{background:color-mix(in srgb,var(--s2) 60%,transparent)}
-.barbtn[aria-pressed=true]{background:var(--bg);border-color:var(--acc)}
-.barbtn .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14.5px;margin-bottom:6px}
-.barbtn .row b{font-family:var(--serif);font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
-.track{height:12px;background:var(--s2);position:relative;border-radius:2px;overflow:hidden}
-.fill{position:absolute;inset:0 auto 0 0;background:var(--saffron);transition:width .35s ease}
-.barbtn[aria-pressed=true] .fill{background:var(--gold)}
-.range{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--saffron) 0 5px,transparent 5px 9px);border:1px solid var(--saffron)}
-.creadout{margin-top:12px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--saffron);font-size:14.5px;line-height:1.45}
-.creadout b{color:var(--ink);font-weight:600}
-.creadout span{color:var(--mute)}
-.bars small{display:block;color:var(--mute);font-size:12.5px;margin-top:10px;line-height:1.45}
-.feat.build{margin-top:20px;border-top:3px solid var(--royal)}
-.eng{list-style:none;margin:20px 0 0;padding:0}
-.eng li{padding:12px 0;border-top:1px solid var(--line);font-size:16px;color:var(--mute)}
-.eng b{color:var(--ink);font-weight:600}
-.stack{margin-top:16px;font-size:14px;color:var(--acc)}
-.life{align-self:center}
-.life h4{margin:0 0 16px;font-size:16px;font-weight:600}
-.st{border:1px solid var(--line);border-left:3px solid var(--sky);padding:14px 16px;background:var(--bg)}
-.st b{font-family:var(--serif);font-size:22px;font-weight:500;display:block}
-.st span{font-size:15px;color:var(--mute)}
-.ar{text-align:center;color:var(--sky);font-size:20px;line-height:1.6}
-.filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:56px}
-.filters button{font:500 15px "Host Grotesk",sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:4px;cursor:pointer}
-.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.rows{list-style:none;margin:20px 0 0;padding:0}
-.rows li{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,.9fr);gap:8px 32px;padding:22px 0;border-top:1px solid var(--line)}
-.rows .yr{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
-.rows h3{font-size:23px;line-height:1.2}
-.rows .org{font-size:15px;color:var(--acc);margin-top:4px}
-.rows p{color:var(--mute);font-size:16px}
-.rows li[hidden]{display:none}
-.rows .status{display:block;width:max-content;margin-top:8px;font-size:13px;font-weight:600;color:var(--acc);border:1px solid currentColor;border-radius:999px;padding:1px 9px}
-.more{margin-top:24px}
-@media(max-width:860px){.feat{grid-template-columns:minmax(0,1fr);padding:28px}.rows li{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="sec" id="work"><div class="w">
-  <p class="kick">Work</p>
-  <h2>What I’ve been working on</h2>
+<section class="closer" id="closer" aria-label="A field of sunflowers narrowing to one flower">
+  <div class="stick">
+    <span class="side l" aria-hidden="true">one</span>
+    <div class="cap" id="cap"><img src="media/bloom.jpg" alt=""><video id="vb" muted playsinline preload="auto" aria-hidden="true" poster="media/bloom.jpg"></video></div>
+    <span class="side r" aria-hidden="true">field</span>
+    <p class="say" id="say" data-ed>Look closer, and every flower is hundreds of seeds. <i>Picture each one as a person.</i></p>
+  </div>
+</section>
+
+<section class="model" id="model"><div class="w">
+  <div>
+    <h2 data-ed>The same tool can close the gap or widen it. The rules decide which.</h2>
+    <p class="lede" data-ed>Each seed in this sunflower is one person, and its size is what they start with. Add a powerful new technology, then choose who it answers to.</p>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Who controls the technology" id="rule">
+        <button type="button" data-r="few" aria-pressed="true">Owned by a few</button>
+        <button type="button" data-r="pub" aria-pressed="false">Governed in public</button>
+      </div>
+      <div><label for="pw"><span>How powerful the technology is</span><span id="pwv">60%</span></label><input type="range" id="pw" min="0" max="100" value="60"></div>
+      <div class="read" aria-live="polite">
+        <div><b id="top10">0%</b><span>of everything held by the top tenth</span></div>
+        <div><b id="gap">0×</b><span>how much more the top half holds than the bottom half</span></div>
+      </div>
+    </div>
+    <p class="note" data-ed>A toy model to show the idea, not data.</p>
+  </div>
+  <div class="head"><svg id="seeds" viewBox="-210 -210 420 420" role="img" aria-label="Sunflower of 233 seeds sized by what each person holds"></svg></div>
+</div></section>
+
+<section style="padding-top:clamp(56px,7vw,88px)"><div class="w qs">
+  <h2 data-ed>Five questions I keep coming back to</h2>
+  <p data-ed>I don't have these figured out yet. They come up in my classes and research, and I expect my senior thesis to take on at least one of them.</p>
+  <ol>
+    <li><b data-ed>Lords or capitalists?</b><span data-ed>Do the owners of AI infrastructure earn rent from control, or profits that competition can wear down?</span></li>
+    <li><b data-ed>Concentration or safety?</b><span data-ed>Can you oppose concentrated compute and still support AI safety, which favors fewer, accountable labs?</span><a href="ai-governance/">My test case: AI governance &rarr;</a></li>
+    <li><b data-ed>The firm or the state?</b><span data-ed>If governments co-build and co-profit from computing power, is more governance a cure or part of the problem?</span><a href="us-china/">My test case: US–China compute &rarr;</a></li>
+    <li><b data-ed>Ownership or design?</b><span data-ed>Does computational injustice come from who owns the systems, or from how they are built and deployed?</span></li>
+    <li><b data-ed>Outcomes or voice?</b><span data-ed>Is justice measured by who ends up better off or by who gets a say, and for whom: Wisconsin households or the global poor?</span></li>
+  </ol>
+</div></section>
+
+<section id="work" style="padding-top:clamp(40px,5vw,64px)"><div class="w">
+  <h2 data-ed>What I’ve been working on</h2>
   <div class="feat">
     <div>
-      <p class="kick" style="margin:0 0 10px">Featured research</p>
-      <h3>Who pays for the cloud?</h3>
-      <p class="meta">Independent research, Jan–May 2026 · continuing in Prof. John Eason's Justice Policy Lab</p>
-      <p class="d">AI runs on electricity, and someone has to pay for the new power plants and grid upgrades. Using utility commission filings, EIA and IPUMS data, and Stata, I traced what happened to residential electricity rates in Southeast Wisconsin after Microsoft's AI infrastructure buildout. This is where Computational Justice stops being abstract for me. The gains from computing go to one place, and I wanted to see where the costs end up.</p>
+      <h3 data-ed>Who pays for the cloud?</h3>
+      <p class="meta" data-ed>Independent research, Jan–May 2026 · continuing in Prof. John Eason's Justice Policy Lab</p>
+      <p class="d" data-ed>AI runs on electricity, and someone has to pay for the new power plants and grid upgrades. Using utility commission filings, EIA and IPUMS data, and Stata, I traced what happened to residential electricity rates in Southeast Wisconsin after Microsoft's AI infrastructure buildout. This is where Computational Justice stops being abstract for me. The gains from computing go to one place, and I wanted to see where the costs end up.</p>
     </div>
-    <div class="bars" aria-label="Interactive chart of US data center electricity demand">
-      <div class="bars-head">
-        <h4>U.S. data center electricity demand</h4>
-        <div class="ctabs" role="group" aria-label="Chart view" id="ctabs"></div>
-      </div>
-      <div id="cbars"></div>
-      <div class="creadout" id="creadout" aria-live="polite"></div>
-      <small>Sources: Lawrence Berkeley National Laboratory — Shehabi et al. (Dec 2024) &amp; Smith et al. (<em>2025 Update</em>, June 2026). Click any bar to inspect; bars scaled to 843 TWh.</small>
+    <div class="bars">
+      <h4>U.S. data center electricity demand</h4>
+      <div class="tabs" role="group" aria-label="Chart view" id="ctabs"></div>
+      <div id="cbars" data-gen></div>
+      <p class="readout" id="cread" aria-live="polite" data-gen></p>
+      <small>Sources: Lawrence Berkeley National Laboratory, Shehabi et al. (Dec 2024) and Smith et al. (<em>2025 Update</em>, June 2026). Tap a bar to read it. Bars scaled to 843 TWh.</small>
     </div>
   </div>
-  <div class="feat build">
+  <div class="feat">
     <div>
-      <p class="kick" style="margin:0 0 10px">Featured build</p>
-      <h3>Lectern</h3>
-      <p class="meta">Full-stack reading app · sole developer · December 2025</p>
-      <p class="d">I read a lot for class, so I built a tool that turns course readings into audio I can listen to on a walk. It's an installable, offline-capable web app with summaries, highlights, notes, and export to Markdown and NotebookLM, running on Cloudflare Workers, D1, R2, and Queues.</p>
+      <h3 data-ed>Lectern</h3>
+      <p class="meta" data-ed>Full-stack reading app · sole developer · December 2025</p>
+      <p class="d" data-ed>I read a lot for class, so I built a tool that turns course readings into audio I can listen to on a walk. It's an installable, offline-capable web app with summaries, highlights, notes, and export to Markdown and NotebookLM, running on Cloudflare Workers, D1, R2, and Queues.</p>
       <ul class="eng">
-        <li><b>Built around Workers' compute limits.</b> Long text-to-speech jobs are chunked through a TypeScript job queue so each request stays under Workers' 10 ms CPU budget, with scheduled cleanup jobs.</li>
-        <li><b>Self-managing storage.</b> Enforces a 9.5 GB cap and offloads audio at the end of each semester while keeping full text, notes, and highlights searchable.</li>
-        <li><b>99-check integration suite.</b> Caught and fixed a race condition where cancelling a job mid-write left orphaned records behind.</li>
+        <li data-ed><b>Built around Workers' compute limits.</b> Long text-to-speech jobs are chunked through a TypeScript job queue so each request stays under Workers' 10 ms CPU budget, with scheduled cleanup jobs.</li>
+        <li data-ed><b>Self-managing storage.</b> Enforces a 9.5 GB cap and offloads audio at the end of each semester while keeping full text, notes, and highlights searchable.</li>
+        <li data-ed><b>99-check integration suite.</b> Caught and fixed a race condition where cancelling a job mid-write left orphaned records behind.</li>
       </ul>
-      <p class="stack">TypeScript · Cloudflare Workers · D1 (SQL) · R2 · Queues · service worker / PWA</p>
+      <p class="stack" data-ed>TypeScript · Cloudflare Workers · D1 (SQL) · R2 · Queues · service worker / PWA</p>
     </div>
-    <div class="life" aria-label="Lectern storage lifecycle">
+    <div class="life">
       <h4>Every reading moves through three states</h4>
-      <div class="st"><b>Active</b><span>Audio, text, notes, and highlights on hand while the course runs.</span></div>
-      <div class="ar" aria-hidden="true">↓</div>
-      <div class="st"><b>Queued</b><span>Flagged at semester's end, or when storage nears the 9.5 GB guard.</span></div>
-      <div class="ar" aria-hidden="true">↓</div>
-      <div class="st"><b>Offloaded</b><span>Audio leaves storage; text, notes, and highlights stay searchable.</span></div>
+      <div class="st"><b>Active</b><span data-ed>Audio, text, notes, and highlights on hand while the course runs.</span></div>
+      <div class="st"><b>Queued</b><span data-ed>Flagged at semester's end, or when storage nears the 9.5 GB guard.</span></div>
+      <div class="st"><b>Offloaded</b><span data-ed>Audio leaves storage; text, notes, and highlights stay searchable.</span></div>
     </div>
   </div>
-  <div class="filters" role="group" aria-label="Filter work" id="filters"></div>
-  <ul class="rows" id="rows"></ul>
-  <button type="button" class="btn more" id="more" aria-controls="rows" aria-expanded="false" hidden></button>
+
+  <div class="filters" role="group" aria-label="Filter work" id="filters">
+    <button type="button" data-c="All" aria-pressed="true">All</button><button type="button" data-c="Research" aria-pressed="false">Research</button><button type="button" data-c="Writing" aria-pressed="false">Writing</button><button type="button" data-c="Building" aria-pressed="false">Building</button><button type="button" data-c="Organizing" aria-pressed="false">Organizing &amp; leadership</button>
+  </div>
+  <ul class="rows" id="rows">
+    <li data-c="Research"><div class="yr" data-ed>Spring 2027<br><span class="st2">Upcoming</span></div><div><h3 data-ed>Data center growth and the communities around it</h3><p class="org" data-ed>Justice Policy Lab, Prof. John Eason · Undergraduate Teaching &amp; Research Award</p></div><p data-ed>Quantitative analysis for the lab's new project on data center growth, building on its work on where prisons get built and shut down.</p></li>
+    <li data-c="Research"><div class="yr" data-ed>Fall 2026</div><div><h3 data-ed>Energy-use primer for a tech ethics handbook</h3><p class="org" data-ed>Socially Responsible Computing Handbook (SRCH), Center for Technological Responsibility</p></div><p data-ed>Wrote the energy primer for the handbook's sustainability team. SRCH is directed by Prof. Suresh Venkatasubramanian and Julia Netter; Prof. Stephen Porder leads the sustainability team and was my faculty lead.</p></li>
+    <li data-c="Research"><div class="yr" data-ed>2026–present</div><div><h3><a href="us-china/" data-ed>The US–China race to be the world's AI default &rarr;</a></h3><p class="org" data-ed>Brown Foreign Policy Initiative · Analyst</p></div><p data-ed>Policy memos on chips, models, and which country's AI systems the rest of the world ends up running on.</p></li>
+    <li data-c="Research"><div class="yr" data-ed>Fall 2026</div><div><h3><a href="ai-governance/" data-ed>AI governance and the geopolitics of risk &rarr;</a></h3><p class="org" data-ed>Brown AI Safety Team · Governance Fellow</p></div><p data-ed>Comparing governance approaches to frontier AI. Next up: replicating the COMPAS fairness analysis.</p></li>
+    <li data-c="Writing"><div class="yr" data-ed>2026<br><span class="st2">In progress</span></div><div><h3 data-ed>Computational Justice: A Working Draft</h3><p class="org" data-ed>Theory paper</p></div><p data-ed>Argues that once we have tools that can weaken the link between birth and outcome, failing to use them that way becomes an injustice of its own.</p></li>
+    <li data-c="Writing"><div class="yr" data-ed>2025</div><div><h3><a href="writing/sunless-space/" data-ed>The Sunless Space &rarr;</a></h3><p class="org" data-ed>POLS 1085, Injustice</p></div><p data-ed>How Young, Weber, and Shelby, read alongside Andor, changed my answer to who is responsible for structural injustice and how they should respond.</p></li>
+    <li data-c="Writing"><div class="yr" data-ed>2026<br><span class="st2">In progress</span></div><div><h3 data-ed>What Is Computational Justice?</h3><p class="org" data-ed>Essay</p></div><p data-ed>Argues for democratic authority over computing infrastructure.</p></li>
+    <li data-c="Writing"><div class="yr" data-ed>2026<br><span class="st2">In progress</span></div><div><h3 data-ed>The Sunflower Model</h3><p class="org" data-ed>Essay</p></div><p data-ed>On absorbing widely and committing narrowly, in a life and in a representative.</p></li>
+    <li data-c="Building"><div class="yr" data-ed>2025</div><div><h3 data-ed>Lectern, a reading app that talks</h3><p class="org" data-ed>TypeScript · Cloudflare Workers, D1, R2, Queues · solo</p></div><p data-ed>Turns course readings into audio, with summaries, highlights, and export. Offline-capable and installable on desktop and phone. Details above.</p></li>
+    <li data-c="Building"><div class="yr" data-ed>2026<br><span class="st2">In progress</span></div><div><h3 data-ed>The Anomaly, an open-world 3D RPG</h3><p class="org" data-ed>Luau · Roblox Studio · solo</p></div><p data-ed>A playable open-world core engine with modular gameplay systems and mechanics.</p></li>
+    <li data-c="Building"><div class="yr" data-ed>2026–present</div><div><h3 data-ed>Brown Dining Planner</h3><p class="org" data-ed>Python · solo</p></div><p data-ed>Parses Brown's daily dining hall menus and builds personalized, calorie-targeted meal plans.</p></li>
+    <li data-c="Building"><div class="yr" data-ed>2026–present</div><div><h3 data-ed>inderjot.org</h3><p class="org" data-ed>HTML, CSS, JavaScript · solo</p></div><p data-ed>This site, including the sunflower and sunrise, which are drawn from geometry so every path is exact.</p></li>
+    <li data-c="Building"><div class="yr" data-ed>2025</div><div><h3 data-ed>Indy, a 2D game built from scratch</h3><p class="org" data-ed>Java and JavaFX · solo</p></div><p data-ed>A top-down game with no engine: my own physics for collisions and projectiles at 60 frames per second, plus state management, events, and rendering.</p></li>
+    <li data-c="Organizing"><div class="yr" data-ed>2026</div><div><h3 data-ed>Alex Bores for Congress</h3><p class="org" data-ed>Fellow and Events Officer · New York</p></div><p data-ed>Phonebanking, canvassing, and events for the NY-12 Democratic primary.</p></li>
+    <li data-c="Organizing"><div class="yr" data-ed>2026</div><div><h3 data-ed>Training student organizers</h3><p class="org" data-ed>QuitGPT · Organizing Trainer · Washington, DC</p></div><p data-ed>Led a training for 150+ students on building campus power and running campaigns.</p></li>
+    <li data-c="Organizing"><div class="yr" data-ed>2026</div><div><h3 data-ed>Canvassing trips to Michigan and Maine</h3><p class="org" data-ed>Brown College Democrats · Speakers and Events Director</p></div><p data-ed>Organized trips with 20+ students to key House and Senate races, plus speaker events and debates on campus.</p></li>
+    <li data-c="Organizing"><div class="yr" data-ed>2026–2027</div><div><h3 data-ed>Chair of Student Activities</h3><p class="org" data-ed>Undergraduate Council of Students · elected</p></div><p data-ed>Represented 450+ student organizations to the administration and worked on overhauling how clubs get recognized and funded.</p></li>
+    <li data-c="Organizing"><div class="yr" data-ed>2023–2025</div><div><h3 data-ed>Founder, DECA chapter</h3><p class="org" data-ed>Olathe Northwest High School</p></div><p data-ed>Started the chapter and grew it to 60+ members who placed consistently at competitions.</p></li>
+    <li data-c="Organizing"><div class="yr" data-ed>2021–2025</div><div><h3 data-ed>Policy debate</h3><p class="org" data-ed>Olathe Northwest High School · State qualifier</p></div><p data-ed>Where I picked up my research habits.</p></li>
+  </ul>
+  <button type="button" class="btn more" id="more" aria-controls="rows" aria-expanded="false">Show more</button>
 </div></section>
 
-<style>
-.name{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--navy) 22%,transparent))}
-.parts{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.1fr);gap:24px;align-items:stretch;margin-top:56px}
-.part{border-top:3px solid var(--sky);padding-top:20px}
-.part.j{border-color:var(--gold)}.part.r{border-color:var(--saffron)}
-.part .w1{font-family:var(--serif);font-size:clamp(48px,6vw,80px);line-height:1}
-.part .g{font-size:15px;color:var(--mute);margin-top:10px}
-.part p{margin-top:14px;font-size:17px}
-.op{font-family:var(--serif);font-size:48px;color:var(--mute);align-self:center}
-.nick{margin-top:64px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px;align-items:start}
-.nick p{font-size:18px}
-.nick .big{font-family:var(--serif);font-size:clamp(28px,3vw,38px);line-height:1.25}
-@media(max-width:900px){.parts{grid-template-columns:minmax(0,1fr)}.op{display:none}.nick{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="sec name" id="name"><div class="w">
-  <p class="kick">The name</p>
-  <h2>Inderjot means God's light. I also read it as rain's light.</h2>
-  <div class="parts">
-    <div class="part"><div class="w1">Inder</div><div class="g">ਇੰਦਰ · from Sanskrit Indra</div><p>In Sikh and Punjabi naming tradition, a title for God or the Lord. Its Vedic root is Indra—king of the heavens and god of rain, thunder, and lightning.</p></div>
+<section class="name" id="name"><div class="w">
+  <h2 data-ed>In Punjabi, I read my name as rain's light.</h2>
+  <div class="eq">
+    <div class="part"><div class="w1">Inder</div><div class="g" data-ed>ਇੰਦਰ · from Sanskrit Indra</div><p data-ed>In Sikh and Punjabi naming tradition, a title for God or the Lord. Its Vedic root is Indra, king of the heavens and god of rain, thunder, and lightning.</p></div>
     <div class="op" aria-hidden="true">+</div>
-    <div class="part j"><div class="w1">jot</div><div class="g">ਜੋਤ · from Sanskrit jyoti</div><p>Light, or a flame. Together, Inderjot is usually translated as “God's light” or “divine light.”</p></div>
+    <div class="part"><div class="w1">jot</div><div class="g" data-ed>ਜੋਤ · from Sanskrit jyoti</div><p data-ed>Light, or a flame. Put together, the name is usually translated as “God's light.”</p></div>
     <div class="op" aria-hidden="true">=</div>
-    <div class="part r"><div class="w1" style="font-style:italic">rain's light</div><div class="g">how I also read it</div><p>Rain and light are the two things a sunflower needs to grow. That's why the sunflower is my mark—paired with Kansas and Punjab, the two places that shaped me.</p></div>
+    <div class="part"><div class="w1" style="font-style:italic">rain's light</div><div class="g" data-ed>how I also read it</div><p data-ed>Rain and light are the two things a sunflower needs to grow. That's why the sunflower is my mark, paired with Kansas and Punjab, the two places that shaped me.</p></div>
   </div>
   <div class="nick">
-    <p>That's also how I think about my work. Good policy and governance are a lot like the weather: you mostly notice them when they fail, and when they work, other people get room to grow. I'd rather help make those conditions than be the flower.</p>
-    <p>Most people just call me <b>Indy</b>, and yes, I lean into the Indiana Jones of it.</p>
+    <p data-ed>That's also how I think about my work. Good policy and governance are a lot like the weather: you mostly notice them when they fail, and when they work, other people get room to grow. I'd rather help make those conditions than be the flower.</p>
+    <p data-ed>Most people just call me <b>Indy</b>. Yes, like Indiana Jones.</p>
   </div>
 </div></section>
 
-<style>
-.about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;margin-top:48px}
-.about .story p+p{margin-top:16px}
-.about .story p{font-size:18px}
-.vals{list-style:none;margin:0;padding:0}
-.vals li{padding:16px 0;border-top:1px solid var(--line)}
-.vals b{font-family:var(--serif);font-size:22px;font-weight:500}
-.vals span{display:block;color:var(--mute);font-size:16px}
-.off{margin-top:72px}
-.off h3{font-size:30px}
-.offgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:24px}
-.offgrid div{border-top:1px solid var(--line);padding-top:16px}
-.offgrid b{display:block;font-weight:600}
-.offgrid span{color:var(--mute);font-size:16px}
-.infl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:24px}
-.infl div{border-top:3px solid var(--saffron);padding-top:16px}
-.infl b{font-family:var(--serif);font-size:26px;font-weight:500;display:block;font-style:italic}
-.infl span{color:var(--mute);font-size:16px;display:block;margin-top:6px}
-@media(max-width:900px){.about{grid-template-columns:minmax(0,1fr)}.offgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.infl{grid-template-columns:minmax(0,1fr);gap:20px}}
-</style>
-<section class="sec" id="about"><div class="w">
-  <p class="kick">About</p>
-  <h2>From the Sunflower State to Providence</h2>
+<section id="about"><div class="w">
+  <h2 data-ed>From the Sunflower State to Providence</h2>
   <div class="about">
     <div class="story">
-      <p>I grew up in Olathe, Kansas. I went to a middle school where most kids got free lunch, then transferred into the most affluent high school in the city. Living in both worlds showed me early how much of a person's life gets narrowed before they ever get to choose.</p>
-      <p>I care a lot—probably more than is convenient sometimes—about people stuck carrying weight they never asked for. That's what pushed me toward public policy and law: empathy matters, but if a handful of institutions control the systems everyone else relies on, individual goodwill isn't enough. The rules themselves have to change.</p>
-      <p>I also like making things, not just writing papers about them—whether that's a framework for my concentration, a reading app I use for class every day, or games coded from scratch. QuestBridge brought me to Brown. I speak English, Punjabi, Hindi, and Spanish, I'm learning Mandarin, and I plan to work in or near government, likely through law school.</p>
+      <p data-ed>I grew up in Olathe, Kansas. I went to a middle school where most kids got free lunch, then transferred into the most affluent high school in the city. Living in both worlds showed me early how much of a person's life gets narrowed before they ever get to choose.</p>
+      <p data-ed>I care a lot, probably more than is convenient sometimes, about people stuck carrying weight they never asked for. That's what pushed me toward public policy and law: empathy matters, but if a handful of institutions control the systems everyone else relies on, individual goodwill isn't enough. The rules themselves have to change.</p>
+      <p data-ed>I also like making things, not just writing papers about them, whether that's a framework for my concentration, a reading app I use for class every day, or games coded from scratch. QuestBridge brought me to Brown. I speak English, Punjabi, Hindi, and Spanish, I'm learning Mandarin, and I plan to work in or near government, likely through law school.</p>
     </div>
-    <div>
-      <ul class="vals" id="vals"></ul>
-    </div>
+    <ul class="vals">
+      <li><b data-ed>Dignity</b><span data-ed>Everyone deserves respect just for being a person.</span></li>
+      <li><b data-ed>Fix the cause</b><span data-ed>Direct relief eases suffering now, and it matters. My own work is on the economic and technological structures that keep producing that suffering.</span></li>
+      <li><b data-ed>Accountability</b><span data-ed>People who hold power over others should have to answer to them.</span></li>
+      <li><b data-ed>Honesty</b><span data-ed>I'd rather say the true thing than the convenient one, and politics is where that's hardest.</span></li>
+      <li><b data-ed>Curiosity</b><span data-ed>Most things are more complicated than they first look. I try to stay interested in why.</span></li>
+    </ul>
   </div>
   <div class="off">
     <h3>Off the clock</h3>
-    <div class="offgrid" id="off"></div>
+    <div class="grid3">
+      <div><b data-ed>Boxing and bodybuilding</b><span data-ed>They keep me disciplined.</span></div>
+      <div><b data-ed>Making and playing games</b><span data-ed>The Anomaly, Indy, and more hours of Brawl Stars than I'd like to admit.</span></div>
+      <div><b data-ed>Lego, comics, and Star Wars figures</b><span data-ed>Marvel and DC comics, Lego sets, and Star Wars figures on the shelf.</span></div>
+      <div><b data-ed>Music</b><span data-ed>I sing and I'm always listening to something. Piano and guitar are next.</span></div>
+    </div>
   </div>
   <div class="off">
-    <h3>Shows that stuck with me</h3>
-    <div class="infl" id="infl"></div>
+    <h3>Shows I keep coming back to</h3>
+    <div class="grid3">
+      <div><b data-ed>Andor</b><span data-ed>The best political writing in Star Wars. I built a political theory paper around it.</span></div>
+      <div><b data-ed>Mr. Robot</b><span data-ed>One company owns the systems everyone depends on. The show is about what it costs to fight that.</span></div>
+      <div><b data-ed>Vinland Saga</b><span data-ed>Thorfinn goes from revenge to a kind of strength that lets him be gentle. That arc has stuck with me.</span></div>
+    </div>
   </div>
 </div></section>
 
-<style>
-.contact{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:end}
-.links{display:grid;gap:0;border-bottom:1px solid var(--line)}
-.links a{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid var(--line);text-decoration:none;font-size:20px;font-family:var(--serif)}
-.links a span{font:15px "Host Grotesk",sans-serif;color:var(--mute)}
-.links a:hover{color:var(--acc)}
-.note{font-size:14px;color:var(--mute);margin-top:12px}
-footer{border-top:1px solid var(--line);padding:56px 0 48px;background:radial-gradient(70% 90% at 50% 120%,rgba(243,146,0,.22),transparent 70%)}
-footer .w{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:32px;align-items:center}
-footer svg{width:120px;height:120px;display:block}
-footer blockquote{margin:0;font-family:var(--serif);font-size:clamp(20px,2.2vw,25px);line-height:1.32}
-footer blockquote small{display:block;font:14px "Host Grotesk",sans-serif;color:var(--mute);margin-top:10px}
-footer .c{font-size:14px;color:var(--mute);text-align:right}
-@media(max-width:820px){.contact{grid-template-columns:minmax(0,1fr)}footer .w{grid-template-columns:minmax(0,1fr)}footer .c{text-align:left}}
-</style>
-<section class="sec" id="contact"><div class="w contact">
+<section class="contact" id="contact"><div class="w">
   <div>
-    <p class="kick">Contact</p>
-    <h2>If you're working on any of this, I'd like to hear from you.</h2>
-    <p class="intro">That includes research, policy work, campaigns, or a part of this page you think I got wrong. Email is the best way to reach me.</p>
+    <h2 data-ed>If you're working on any of this, I'd like to hear from you.</h2>
+    <p class="lede" data-ed>That includes research, policy work, campaigns, or a part of this page you think I got wrong. Email is the best way to reach me.</p>
   </div>
   <div>
     <div class="links">
@@ -623,178 +449,214 @@ footer .c{font-size:14px;color:var(--mute);text-align:right}
       <a href="https://github.com/inderjotnijjar">GitHub<span>github.com/inderjotnijjar</span></a>
       <a href="resume/">Résumé<span>Read online or save as PDF</span></a>
     </div>
-    <p class="note">Inderjot Singh is the name I go by. My legal name, on transcripts and official documents, is Inderjot Nijjar.</p>
+    <p class="fine" data-ed>Inderjot Singh is the name I go by. My legal name, on transcripts and official documents, is Inderjot Nijjar.</p>
   </div>
 </div></section>
-<footer><div class="w">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!--Inderjot Singh – Five Waters Sunrise (primary)-->
-  <g id="rays">
-    <polygon points="379.52,266.15 447.25,240.75 375.89,252.63" fill="#F6B93B"/>
-    <polygon points="369.12,235.93 456.92,176 361.12,222.07" fill="#F39200"/>
-    <polygon points="350.05,207.85 396.01,151.99 340.15,197.95" fill="#F6B93B"/>
-    <polygon points="325.93,186.88 372,91.08 312.07,178.88" fill="#F39200"/>
-    <polygon points="295.37,172.11 307.25,100.75 281.85,168.48" fill="#F6B93B"/>
-    <polygon points="264,166 256,60 248,166" fill="#F39200"/>
-    <polygon points="230.15,168.48 204.75,100.75 216.63,172.11" fill="#F6B93B"/>
-    <polygon points="199.93,178.88 140,91.08 186.07,186.88" fill="#F39200"/>
-    <polygon points="171.85,197.95 115.99,151.99 161.95,207.85" fill="#F6B93B"/>
-    <polygon points="150.88,222.07 55.08,176 142.88,235.93" fill="#F39200"/>
-    <polygon points="136.11,252.63 64.75,240.75 132.48,266.15" fill="#F6B93B"/>
-  </g>
-  <g id="sun-layers">
-    <path d="M144 292A112 112 0 0 1 368 292Z" fill="#E0571B"/>
-    <path d="M168 292A88 88 0 0 1 344 292Z" fill="#F39200"/>
-    <path d="M192 292A64 64 0 0 1 320 292Z" fill="#F6B93B"/>
-  </g>
-  <g id="five-waters">
-    <polygon points="40,308 472,308 446.29,328 65.71,328" fill="#5AB4E5"/>
-    <polygon points="81.14,340 430.86,340 405.14,360 106.86,360" fill="#4790DD"/>
-    <polygon points="122.29,372 389.71,372 364,392 148,392" fill="#3454D1"/>
-    <polygon points="163.43,404 348.57,404 322.86,424 189.14,424" fill="#2840A8"/>
-    <polygon points="204.57,436 307.43,436 281.71,456 230.29,456" fill="#1B2B5E"/>
-  </g>
-</svg>
+</main>
 
-  <blockquote>“To wake up is to accept the burden of the fight—knowing that whether or not we see the sunrise, refusing to sleep is the only thing that guarantees it will come.”<small>From “<a href="writing/sunless-space/">The Sunless Space</a>,” a paper I wrote for POLS 1085 (2025)</small></blockquote>
+<footer><video id="vd" muted playsinline loop preload="metadata" poster="media/dusk.jpg" aria-hidden="true" src="media/dusk.mp4"></video><div class="w">
+  <svg viewBox="0 0 512 512" aria-hidden="true"><g><polygon points="379.52,266.15 447.25,240.75 375.89,252.63" fill="#F6B93B"/><polygon points="369.12,235.93 456.92,176 361.12,222.07" fill="#F39200"/><polygon points="350.05,207.85 396.01,151.99 340.15,197.95" fill="#F6B93B"/><polygon points="325.93,186.88 372,91.08 312.07,178.88" fill="#F39200"/><polygon points="295.37,172.11 307.25,100.75 281.85,168.48" fill="#F6B93B"/><polygon points="264,166 256,60 248,166" fill="#F39200"/><polygon points="230.15,168.48 204.75,100.75 216.63,172.11" fill="#F6B93B"/><polygon points="199.93,178.88 140,91.08 186.07,186.88" fill="#F39200"/><polygon points="171.85,197.95 115.99,151.99 161.95,207.85" fill="#F6B93B"/><polygon points="150.88,222.07 55.08,176 142.88,235.93" fill="#F39200"/><polygon points="136.11,252.63 64.75,240.75 132.48,266.15" fill="#F6B93B"/></g><g><path d="M144 292A112 112 0 0 1 368 292Z" fill="#E0571B"/><path d="M168 292A88 88 0 0 1 344 292Z" fill="#F39200"/><path d="M192 292A64 64 0 0 1 320 292Z" fill="#F6B93B"/></g><g><polygon points="40,308 472,308 446.29,328 65.71,328" fill="#5AB4E5"/><polygon points="81.14,340 430.86,340 405.14,360 106.86,360" fill="#4790DD"/><polygon points="122.29,372 389.71,372 364,392 148,392" fill="#3454D1"/><polygon points="163.43,404 348.57,404 322.86,424 189.14,424" fill="#2840A8"/><polygon points="204.57,436 307.43,436 281.71,456 230.29,456" fill="#1B2B5E"/></g></svg>
+  <blockquote data-ed>“To wake up is to accept the burden of the fight, knowing that whether or not we see the sunrise, refusing to sleep is the only thing that guarantees it will come.”<small>From “<a href="writing/sunless-space/">The Sunless Space</a>,” a paper I wrote for POLS 1085 (2025)</small></blockquote>
   <p class="c">© 2026 Inderjot Singh<br>inderjot.org</p>
 </div></footer>
 
+<div id="edbar" hidden role="toolbar" aria-label="Edit text">
+  <span id="edmsg">Double-click any text to edit it</span>
+  <button type="button" class="p" id="edsave">Save</button>
+  <button type="button" id="edcopy">Copy page HTML</button>
+  <button type="button" id="eddone">Done</button>
+</div>
+<div id="edtok" hidden role="dialog" aria-modal="true" aria-labelledby="edtokh"><div>
+  <h3 id="edtokh">Connect to GitHub once</h3>
+  <p style="font-size:15px">Paste a fine-grained GitHub token that can only write to the inderjot.org repository. It stays in this browser and is never part of the site.</p>
+  <input id="edtokin" type="password" autocomplete="off" aria-label="GitHub token">
+  <div style="display:flex;gap:8px;padding:0;background:none"><button type="button" class="btn p" id="edtokok">Save and publish</button><button type="button" class="btn" id="edtokno">Cancel</button></div>
+</div></div>
+
 <script>
 {
-const nodes = {
-  cj:{t:"Computational Justice", r:"The framework", p:"The study of how computational systems distribute opportunity, resources, and power, and how to design, evaluate, and govern them so that the circumstances of a person's birth do not determine their outcomes.", w:["Computational Justice: A Working Draft (theory paper, 2026)","Proposed independent concentration at Brown"]},
-  tp:{t:"Tech policy", r:"The means", p:"Policy is how the framework reaches the real world: rules for AI, chips, data, and the energy that runs all of it. It's a tool for getting there, not the goal itself.", w:["US–China AI competition, Brown Foreign Policy Initiative","Data center energy research","Brown AI Safety Team governance fellowship"]},
-  gv:{t:"Governance", r:"The arena", p:"Where decisions about technology actually get made: legislatures, agencies, courts, utility commissions, and the institutions people already belong to.", w:["Justice Policy Lab research on data center growth","Elected to Brown's Undergraduate Council of Students"]},
-  rp:{t:"Representation", r:"The requirement", p:"Governance only counts as just when the people bound by a decision have a real say in it. Power should answer to people, which means strong public institutions and leaders who show up.", w:["Campaign fellowship and organizing training","Canvassing trips to Michigan and Maine"]}
-};
-const np = document.getElementById("npanel");
-const nest = document.querySelector(".nest");
-const showN = k => {
-  const n = nodes[k];
-  np.innerHTML = `<h3>${n.t}</h3><p class="role">${n.r}</p><p>${n.p}</p><ul>${n.w.map(x => `<li>${x}</li>`).join("")}</ul>`;
-  nest.querySelectorAll("g[tabindex]").forEach(g => g.querySelector("circle").setAttribute("stroke-width", g.dataset.k === k ? 4 : 2));
-};
-nest.addEventListener("click", e => { const g = e.target.closest("g[tabindex]"); if (g) { e.stopPropagation(); showN(g.dataset.k); } });
-nest.addEventListener("keydown", e => { const g = e.target.closest("g[tabindex]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showN(g.dataset.k); } });
-showN("cj");
+const NS = "http://www.w3.org/2000/svg";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const GA = Math.PI * (3 - Math.sqrt(5));
 
-const qs = [
-  ["Lords or capitalists?","Do the owners of AI infrastructure earn rent from control, or profits that competition can wear down?"],
-  ["Concentration or safety?","Can you oppose concentrated compute and still support AI safety, which favors fewer, accountable labs?","ai-governance/","My test case: AI governance and risk"],
-  ["The firm or the state?","If governments co-build and co-profit from computing power, is more governance a cure or part of the problem?","us-china/","My test case: US–China chips and compute"],
-  ["Ownership or design?","Does computational injustice come from who owns the systems, or from how they are built and deployed?"],
-  ["Outcomes or voice?","Is justice measured by who ends up better off or by who gets a say, and for whom: Wisconsin households or the global poor?"]
-];
-document.getElementById("qs").innerHTML = qs.map(([b,s,h,l]) => `<li><b>${b}</b><span>${s}</span>${h ? `<a class="qlink" href="${h}">${l} &rarr;</a>` : ""}</li>`).join("");
-
-const MAX_TWH = 843;
-const cloudData = {
-  timeline: {
-    label: "Over time",
-    items: [
-      {id:"2014", lbl:"2014", val:"58 TWh", twh:58, note:"Pre-AI baseline: U.S. data center demand stayed relatively flat for years as efficiency gains offset cloud growth (Shehabi et al., 2024)."},
-      {id:"2023", lbl:"2023", val:"176 TWh · 4.4%", twh:176, note:"Demand tripled over the decade as GPU-heavy AI servers scaled up, reaching 4.4% of total U.S. electricity (Shehabi et al., 2024)."},
-      {id:"2024", lbl:"2024", val:"192 TWh · 4.7%", twh:192, note:"Latest historical year in LBNL's 2025 Update: electricity use jumped 14% year-over-year, reaching 4.7% of U.S. electricity (Smith et al., 2026)."},
-      {id:"2028", lbl:"2028 (proj.)", val:"464 TWh", twh:464, lo:325, hi:580, note:"LBNL's 2025 Update Reference Case puts 2028 at 464 TWh—right in the middle of the 2024 report's 325–580 TWh (6.7–12.0%) range."},
-      {id:"2030", lbl:"2030 (proj.)", val:"649 TWh · 11.8%", twh:649, lo:521, hi:843, note:"Reference Case reaches 11.8% of U.S. electricity (range: 9.5–15.3%), making data centers responsible for 33% of all U.S. load growth from 2024–2030."}
-    ]
-  },
-  scenarios: {
-    label: "2030 scenarios",
-    items: [
-      {id:"low", lbl:"Low uncertainty bound", val:"521 TWh · 9.5%", twh:521, note:"Compounded low-end scenario (-19.6% vs. Reference Case) combining slower shipments, shorter accelerator lifetimes, and consolidated deployment."},
-      {id:"cons", lbl:"Consolidated deployment", val:"578 TWh · 10.5%", twh:578, note:"Shifting more workloads into hyperscale facilities with lower cooling overhead cuts 2030 demand by 10.8% relative to the Reference Case."},
-      {id:"ref", lbl:"Reference Case", val:"649 TWh · 11.8%", twh:649, note:"LBNL's central 2030 estimate based on tracked GPU/ASIC shipments and equipment power—driving one-third of projected U.S. load growth."},
-      {id:"inf", lbl:"High inference energy", val:"782 TWh · 14.2%", twh:782, note:"The single largest upside driver (+20.6%): higher AI inference utilization and idle server power push data centers past 14% of U.S. electricity."},
-      {id:"high", lbl:"High uncertainty bound", val:"843 TWh · 15.3%", twh:843, note:"Compounded upper bound (+29.9% vs. Reference Case)—where aggressive utility buildouts pose the sharpest cost-shifting risk for residential ratepayers."}
-    ]
+/* footage that plays as you scroll */
+const clamp = x => Math.max(0, Math.min(1, x));
+const vh = document.getElementById("vh"), vb = document.getElementById("vb"), vd = document.getElementById("vd");
+const tall = matchMedia("(max-aspect-ratio: 4/5)").matches;
+/* load each clip whole, so the browser can jump to any frame */
+const loadClip = (v, url) => fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { v.src = URL.createObjectURL(b); }).catch(() => { v.src = url; });
+loadClip(vh, tall ? "media/sunrise-tall.mp4" : "media/sunrise.mp4");
+document.getElementById("hposter").src = tall ? "media/sunrise-tall.jpg" : "media/sunrise.jpg";
+vh.poster = document.getElementById("hposter").src;
+const scrubs = [];
+const scrub = (sec, vid, onP) => { const s = {sec, vid, onP, cur:0, on:false}; scrubs.push(s); new IntersectionObserver(es => { s.on = es[0].isIntersecting; }).observe(sec); };
+const progress = sec => { const r = sec.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
+const hcopy = document.getElementById("hcopy"), cue = document.getElementById("cue");
+scrub(document.getElementById("top"), vh, p => { hcopy.style.opacity = (1 - clamp((p - .45) / .35)).toFixed(3); hcopy.style.transform = `translateY(${(-p * 60).toFixed(1)}px)`; cue.style.opacity = (1 - clamp(p * 6)).toFixed(2); });
+loadClip(vb, "media/bloom.mp4");
+const cap = document.getElementById("cap"), say = document.getElementById("say");
+scrub(document.getElementById("closer"), vb, p => {
+  const e = clamp((p - .1) / .6), e2 = e * e * (3 - 2 * e);
+  const w0 = Math.min(innerWidth * .34, 300), h0 = Math.min(innerHeight * .6, 520);
+  cap.style.width = (w0 + (innerWidth - w0) * e2).toFixed(1) + "px";
+  cap.style.height = (h0 + (innerHeight - h0) * e2).toFixed(1) + "px";
+  cap.style.borderRadius = ((1 - e2) * 999).toFixed(0) + "px";
+  document.querySelectorAll(".closer .side").forEach(x => { x.style.opacity = (1 - clamp(e * 2.5)).toFixed(2); });
+  say.style.opacity = clamp((p - .72) / .15).toFixed(2);
+});
+const tick = () => {
+  for (const s of scrubs) {
+    if (!s.on) continue;
+    const p = progress(s.sec); s.onP(p);
+    const d = s.vid.duration;
+    if (d && !reduce) { s.cur += (p * (d - .05) - s.cur) * .18; if (!s.vid.seeking && Math.abs(s.vid.currentTime - s.cur) > .02) s.vid.currentTime = s.cur; }
   }
+  requestAnimationFrame(tick);
 };
-let cMode = "timeline";
-let cSel = { timeline: "2030", scenarios: "ref" };
-const cTabsEl = document.getElementById("ctabs");
-const cBarsEl = document.getElementById("cbars");
-const cReadEl = document.getElementById("creadout");
-const renderCloud = () => {
-  cTabsEl.innerHTML = Object.entries(cloudData).map(([k,v]) =>
-    `<button type="button" data-m="${k}" aria-pressed="${k===cMode}">${v.label}</button>`
-  ).join("");
-  const items = cloudData[cMode].items;
-  const activeId = cSel[cMode];
-  cBarsEl.innerHTML = items.map(it => {
-    const w = (it.twh / MAX_TWH * 100).toFixed(1);
-    const rangeHtml = it.lo ? `<div class="range" style="left:${(it.lo/MAX_TWH*100).toFixed(1)}%;width:${((it.hi-it.lo)/MAX_TWH*100).toFixed(1)}%"></div>` : "";
-    return `<button type="button" class="barbtn" data-id="${it.id}" aria-pressed="${it.id===activeId}">
-      <div class="row"><span>${it.lbl}</span><b>${it.val}</b></div>
-      <div class="track">${rangeHtml}<div class="fill" style="width:${w}%"></div></div>
-    </button>`;
+if (reduce) { [vh, vb].forEach(v => v.addEventListener("loadedmetadata", () => { v.currentTime = v.duration - .05; })); }
+requestAnimationFrame(tick);
+/* phones only show video frames after a first play; play and pause once on the first touch */
+addEventListener("touchstart", () => { [vh, vb].forEach(v => { const q = v.play(); if (q) q.then(() => v.pause()).catch(() => {}); }); }, {once:true, passive:true});
+/* footer loops quietly while on screen */
+new IntersectionObserver(es => { if (es[0].isIntersecting && !reduce) vd.play().catch(() => {}); else vd.pause(); }).observe(vd);
+
+/* mini sunflower marks */
+
+
+/* toy model */
+const N = 233, svg = document.getElementById("seeds");
+const base = Array.from({length:N}, (_, i) => { const u = (i + .5) / N; return 0.25 + Math.pow(1 - u, 3.2) * 4; }); /* index 0 = most advantaged, sits in the middle */
+let rule = "few";
+const pw = document.getElementById("pw");
+const draw = () => {
+  const p = pw.value / 100;
+  document.getElementById("pwv").textContent = pw.value + "%";
+  const mean = base.reduce((a, b) => a + b, 0) / N, mx = base[0];
+  const w = base.map((h, i) => rule === "few" ? h * (1 + 3 * p * Math.pow(h / mx, 1.4)) : h + 3 * p * mean * (0.4 + 1.2 * i / N));
+  const tot = w.reduce((a, b) => a + b, 0);
+  const top10 = w.slice(0, Math.round(N / 10)).reduce((a, b) => a + b, 0) / tot;
+  const half = Math.floor(N / 2);
+  const gap = w.slice(0, half).reduce((a, b) => a + b, 0) / w.slice(half).reduce((a, b) => a + b, 0);
+  document.getElementById("top10").textContent = Math.round(top10 * 100) + "%";
+  document.getElementById("gap").textContent = gap.toFixed(1) + "×";
+  const wmax = Math.max(...w);
+  svg.innerHTML = w.map((v, i) => {
+    const r = 12.5 * Math.sqrt(i + .6), a = i * GA;
+    const rad = 2 + 7.5 * Math.sqrt(v / wmax);
+    const col = i < N / 10 ? "#F39200" : i < half ? "#F6B93B" : "#C98A2E";
+    return `<circle cx="${(r * Math.cos(a)).toFixed(1)}" cy="${(r * Math.sin(a)).toFixed(1)}" r="${rad.toFixed(2)}" fill="${col}" stroke="#2A190E" stroke-width=".6"/>`;
   }).join("");
-  const curIt = items.find(x => x.id === activeId) || items[0];
-  cReadEl.innerHTML = `<b>${curIt.lbl} (${curIt.val}):</b> <span>${curIt.note}</span>`;
 };
-cTabsEl.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  cMode = b.dataset.m; renderCloud();
-});
-cBarsEl.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  cSel[cMode] = b.dataset.id; renderCloud();
-});
-renderCloud();
+document.getElementById("rule").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; rule = b.dataset.r; document.querySelectorAll("#rule button").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
+pw.addEventListener("input", draw);
+draw();
 
-const work = [
-  {c:"Research", y:"Spring 2027", s:"Upcoming", t:"Data center growth and the communities around it", o:"Justice Policy Lab, Prof. John Eason · Undergraduate Teaching & Research Award", d:"Quantitative analysis for the lab's new project on data center growth, building on its work on where prisons get built and shut down."},
-  {c:"Research", y:"Fall 2026", t:"Energy-use primer for a tech ethics handbook", o:"Socially Responsible Computing Handbook (SRCH), Center for Technological Responsibility", d:"Wrote the energy primer for the handbook's sustainability team. SRCH is directed by Prof. Suresh Venkatasubramanian and Julia Netter; Prof. Stephen Porder leads the sustainability team and was my faculty lead."},
-  {c:"Research", y:"2026–present", t:"The US–China race to be the world's AI default", h:"us-china/", o:"Brown Foreign Policy Initiative · Analyst", d:"Policy memos on chips, models, and which country's AI systems the rest of the world ends up running on."},
-  {c:"Research", y:"Fall 2026", t:"AI governance and the geopolitics of risk", h:"ai-governance/", o:"Brown AI Safety Team · Governance Fellow", d:"Comparing governance approaches to frontier AI. Next up: replicating the COMPAS fairness analysis."},
-  {c:"Writing", y:"2026", s:"In progress", t:"Computational Justice: A Working Draft", o:"Theory paper", d:"Argues that once we have tools that can weaken the link between birth and outcome, failing to use them that way becomes an injustice of its own."},
-  {c:"Writing", y:"2025", t:"The Sunless Space", h:"writing/sunless-space/", o:"POLS 1085, Injustice", d:"How Young, Weber, and Shelby, read alongside Andor, changed my answer to who is responsible for structural injustice and how they should respond."},
-  {c:"Writing", y:"2026", s:"In progress", t:"What Is Computational Justice?", o:"Essay", d:"Argues for democratic authority over computing infrastructure."},
-  {c:"Writing", y:"2026", s:"In progress", t:"The Sunflower Model", o:"Essay", d:"On absorbing widely and committing narrowly, in a life and in a representative."},
-  {c:"Building", y:"2025", t:"Lectern, a reading app that talks", o:"TypeScript · Cloudflare Workers, D1, R2, Queues · solo", d:"Turns course readings into audio, with summaries, highlights, and export. Offline-capable and installable on desktop and phone. Details above."},
-  {c:"Building", y:"2026", s:"In progress", t:"The Anomaly, an open-world 3D RPG", o:"Luau · Roblox Studio · solo", d:"A playable open-world core engine with modular gameplay systems and mechanics."},
-  {c:"Building", y:"2026–present", t:"Brown Dining Planner", o:"Python · solo", d:"Parses Brown's daily dining hall menus and builds personalized, calorie-targeted meal plans."},
-  {c:"Building", y:"2026–present", t:"inderjot.org", o:"HTML, CSS, JavaScript · solo", d:"This site, including the sunflower and orbit marks, which are drawn from geometry so every path is exact."},
-  {c:"Building", y:"2025", t:"Indy, a 2D game built from scratch", o:"Java and JavaFX · solo", d:"A top-down game with no engine: my own physics for collisions and projectiles at 60 frames per second, plus state management, events, and rendering."},
-  {c:"Organizing", y:"2026", t:"Alex Bores for Congress", o:"Fellow and Events Officer · New York", d:"Phonebanking, canvassing, and events for the NY-12 Democratic primary."},
-  {c:"Organizing", y:"2026", t:"Training student organizers", o:"QuitGPT · Organizing Trainer · Washington, DC", d:"Led a training for 150+ students on building campus power and running campaigns."},
-  {c:"Organizing", y:"2026", t:"Canvassing trips to Michigan and Maine", o:"Brown College Democrats · Speakers and Events Director", d:"Organized trips with 20+ students to key House and Senate races, plus speaker events and debates on campus."},
-  {c:"Organizing", y:"2026–2027", t:"Chair of Student Activities", o:"Undergraduate Council of Students · elected", d:"Represented 450+ student organizations to the administration and worked on overhauling how clubs get recognized and funded."},
-  {c:"Organizing", y:"2023–2025", t:"Founder, DECA chapter", o:"Olathe Northwest High School", d:"Started the chapter and grew it to 60+ members who placed consistently at competitions."},
-  {c:"Organizing", y:"2021–2025", t:"Policy debate", o:"Olathe Northwest High School · State qualifier", d:"Where I picked up my research habits."}
-];
-const cats = ["All","Research","Writing","Building","Organizing"];
-let cur = "All";
-try { const s = localStorage.getItem("work-filter"); if (cats.includes(s)) cur = s; } catch(e) {}
-const SHOW = 6;
-let expanded = false;
-const fEl = document.getElementById("filters"), rEl = document.getElementById("rows"), mEl = document.getElementById("more");
-const render = () => {
-  fEl.innerHTML = cats.map(c => `<button data-c="${c}" aria-pressed="${c === cur}">${c === "Organizing" ? "Organizing & leadership" : c}</button>`).join("");
-  const list = work.filter(w => cur === "All" || w.c === cur);
-  rEl.innerHTML = list.map((w, i) => `<li${!expanded && i >= SHOW ? " hidden" : ""}><div class="yr">${w.y}${w.s ? `<span class="status">${w.s}</span>` : ""}</div><div><h3>${w.h ? `<a href="${w.h}">${w.t} &rarr;</a>` : w.t}</h3><p class="org">${w.o}</p></div><p>${w.d}</p></li>`).join("");
-  const extra = list.length - SHOW;
-  mEl.hidden = extra <= 0;
-  mEl.setAttribute("aria-expanded", expanded);
-  mEl.textContent = expanded ? "Show less" : `Show ${Math.max(extra, 0)} more`;
+/* chart */
+const MAX = 843;
+const cloud = {
+  timeline:{label:"Over time", items:[
+    {id:"2014",l:"2014",v:"58 TWh",t:58,n:"Pre-AI baseline: U.S. data center demand stayed relatively flat for years as efficiency gains offset cloud growth (Shehabi et al., 2024)."},
+    {id:"2023",l:"2023",v:"176 TWh · 4.4%",t:176,n:"Demand tripled over the decade as GPU-heavy AI servers scaled up, reaching 4.4% of total U.S. electricity (Shehabi et al., 2024)."},
+    {id:"2024",l:"2024",v:"192 TWh · 4.7%",t:192,n:"Latest historical year in LBNL's 2025 Update: electricity use jumped 14% year-over-year, reaching 4.7% of U.S. electricity (Smith et al., 2026)."},
+    {id:"2028",l:"2028 (proj.)",v:"464 TWh",t:464,lo:325,hi:580,n:"LBNL's 2025 Update Reference Case puts 2028 at 464 TWh, right in the middle of the 2024 report's 325–580 TWh (6.7–12.0%) range."},
+    {id:"2030",l:"2030 (proj.)",v:"649 TWh · 11.8%",t:649,lo:521,hi:843,n:"Reference Case reaches 11.8% of U.S. electricity (range: 9.5–15.3%), making data centers responsible for 33% of all U.S. load growth from 2024–2030."}]},
+  scenarios:{label:"2030 scenarios", items:[
+    {id:"low",l:"Low uncertainty bound",v:"521 TWh · 9.5%",t:521,n:"Compounded low-end scenario (-19.6% vs. Reference Case) combining slower shipments, shorter accelerator lifetimes, and consolidated deployment."},
+    {id:"cons",l:"Consolidated deployment",v:"578 TWh · 10.5%",t:578,n:"Shifting more workloads into hyperscale facilities with lower cooling overhead cuts 2030 demand by 10.8% relative to the Reference Case."},
+    {id:"ref",l:"Reference Case",v:"649 TWh · 11.8%",t:649,n:"LBNL's central 2030 estimate based on tracked GPU/ASIC shipments and equipment power, driving one-third of projected U.S. load growth."},
+    {id:"inf",l:"High inference energy",v:"782 TWh · 14.2%",t:782,n:"The single largest upside driver (+20.6%): higher AI inference utilization and idle server power push data centers past 14% of U.S. electricity."},
+    {id:"high",l:"High uncertainty bound",v:"843 TWh · 15.3%",t:843,n:"Compounded upper bound (+29.9% vs. Reference Case), where aggressive utility buildouts pose the sharpest cost-shifting risk for residential ratepayers."}]}
 };
-fEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; cur = b.dataset.c; expanded = false; try { localStorage.setItem("work-filter", cur); } catch(err) {} render(); });
-mEl.addEventListener("click", () => {
-  expanded = !expanded;
-  render();
-  if (expanded) { const first = rEl.children[SHOW]; const link = first && first.querySelector("a"); if (first) { first.tabIndex = -1; (link || first).focus(); } }
-  else rEl.scrollIntoView({block:"nearest"});
+let cm = "timeline"; const cs = {timeline:"2030", scenarios:"ref"};
+const pct = x => (x / MAX * 100).toFixed(1) + "%";
+const chart = () => {
+  document.getElementById("ctabs").innerHTML = Object.entries(cloud).map(([k, v]) => `<button type="button" data-m="${k}" aria-pressed="${k === cm}">${v.label}</button>`).join("");
+  const it = cloud[cm].items;
+  document.getElementById("cbars").innerHTML = it.map(x => `<button type="button" class="bar" data-id="${x.id}" aria-pressed="${x.id === cs[cm]}"><span class="row"><span>${x.l}</span><b>${x.v}</b></span><span class="tr" style="display:block">${x.lo ? `<span class="rg" style="left:${pct(x.lo)};width:${pct(x.hi - x.lo)}"></span>` : ""}<span class="fill" style="width:${pct(x.t)}"></span></span></button>`).join("");
+  const c = it.find(x => x.id === cs[cm]);
+  document.getElementById("cread").innerHTML = `<b>${c.l} (${c.v}):</b> ${c.n}`;
+};
+document.getElementById("ctabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cm = b.dataset.m; chart(); } });
+document.getElementById("cbars").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cs[cm] = b.dataset.id; chart(); } });
+chart();
+
+/* work filter */
+const SHOW = 6; let cur = "All", open = false;
+const rowsEl = document.getElementById("rows"), more = document.getElementById("more");
+const filt = () => {
+  const all = [...rowsEl.children]; let n = 0;
+  all.forEach(li => { const ok = cur === "All" || li.dataset.c === cur; li.hidden = !ok || (!open && n >= SHOW); if (ok) n++; });
+  more.hidden = n <= SHOW; more.setAttribute("aria-expanded", open); more.textContent = open ? "Show less" : `Show ${n - SHOW} more`;
+  document.querySelectorAll("#filters button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === cur));
+};
+document.getElementById("filters").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cur = b.dataset.c; open = false; filt(); } });
+more.addEventListener("click", () => { open = !open; filt(); });
+filt();
+
+/* edit mode: open with #edit, or press E three times */
+const bar = document.getElementById("edbar"), msg = document.getElementById("edmsg");
+let editing = false, changed = new Set(), presses = 0, pt = 0;
+const setEdit = on => { editing = on; document.documentElement.classList.toggle("editing", on); bar.hidden = !on; if (on) { open = true; filt(); } };
+if (location.hash === "#edit") setEdit(true);
+addEventListener("hashchange", () => { if (location.hash === "#edit") setEdit(true); });
+addEventListener("keydown", e => {
+  if (e.target.isContentEditable || /input|textarea/i.test(e.target.tagName)) return;
+  if (e.key.toLowerCase() === "e") { const t = Date.now(); presses = t - pt < 600 ? presses + 1 : 1; pt = t; if (presses >= 3) setEdit(!editing); }
 });
-render();
+document.addEventListener("dblclick", e => {
+  if (!editing) return;
+  const el = e.target.closest("[data-ed]"); if (!el) return;
+  e.preventDefault(); el.contentEditable = "true"; el.focus();
+});
+document.addEventListener("click", e => { if (editing && e.target.closest("[data-ed] a, a[data-ed]")) e.preventDefault(); }, true);
+document.addEventListener("focusout", e => { const el = e.target; if (el.isContentEditable && el.hasAttribute("data-ed")) { el.removeAttribute("contenteditable"); } });
+document.addEventListener("input", e => { const el = e.target.closest && e.target.closest("[data-ed]"); if (el) { changed.add(el); msg.textContent = `${changed.size} edited · not saved yet`; } });
+document.addEventListener("paste", e => { if (!e.target.closest || !e.target.closest("[contenteditable=true]")) return; e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); });
+document.addEventListener("keydown", e => { if (e.target.isContentEditable && e.key === "Escape") e.target.blur(); });
 
-const vals = [["Dignity","Everyone deserves respect just for being a person."],["Fix the cause","Direct relief eases suffering now, and it matters. My own work is on the economic and technological structures that keep producing that suffering."],["Accountability","People who hold power over others should have to answer to them."],["Honesty","I'd rather say the true thing than the convenient one, and politics is where that's hardest."],["Curiosity","Most things are more complicated than they first look. I try to stay interested in why."]];
-document.getElementById("vals").innerHTML = vals.map(([b,s]) => `<li><b>${b}</b><span>${s}</span></li>`).join("");
+const pageHTML = () => {
+  const d = document.documentElement.cloneNode(true);
+  d.classList.remove("editing"); if (!d.className) d.removeAttribute("class");
+  d.removeAttribute("style"); d.removeAttribute("data-theme");
+  d.querySelectorAll("[contenteditable]").forEach(x => x.removeAttribute("contenteditable"));
+  d.querySelectorAll("[data-gen],#seeds,#ctabs").forEach(x => { x.innerHTML = ""; });
+  d.querySelectorAll("#rows li").forEach(x => x.removeAttribute("hidden"));
+  d.querySelector("#edbar").hidden = true; d.querySelector("#edtok").hidden = true;
+  ["#vh","#vb","#hposter"].forEach(q => { const x = d.querySelector(q); if (x) { x.removeAttribute("src"); if (q !== "#vb") x.removeAttribute("poster"); } }); d.querySelector("#hposter").setAttribute("src","media/sunrise.jpg"); d.querySelectorAll("#hcopy,#cue,#cap,#say,.closer .side").forEach(x => x.removeAttribute("style"));
+  return "<!DOCTYPE html>\n" + d.outerHTML;
+};
+document.getElementById("edcopy").addEventListener("click", () => {
+  navigator.clipboard.writeText(pageHTML()).then(() => { msg.textContent = "Copied. Paste it over index.html in GitHub."; }).catch(() => { msg.textContent = "Copy was blocked here."; });
+});
+document.getElementById("eddone").addEventListener("click", () => { document.activeElement && document.activeElement.blur(); setEdit(false); if (location.hash === "#edit") history.replaceState(null, "", location.pathname); });
 
-const off = [["Boxing and bodybuilding","They keep me disciplined, and they clear my head better than anything else."],["Making and playing games","The Anomaly, Indy, and more hours of Brawl Stars than I'd like to admit."],["Lego, comics, and Star Wars figures","Marvel and DC on the shelf, and a figure collection that keeps growing."],["Learning music","Singing and harmony first, then piano and guitar. One day, an original song."]];
-document.getElementById("off").innerHTML = off.map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
-const infl = [["Andor","Easily the sharpest political writing in Star Wars. I liked it enough to build a whole political theory paper around it."],["Mr. Robot","Still the best show about what happens when one company owns the rails everything runs on—and what it costs to push back."],["Vinland Saga","Thorfinn's arc from anger to real strength—the kind that lets you be gentle instead of cruel—has stayed with me longer than almost anything else I've watched."]];
-document.getElementById("infl").innerHTML = infl.map(([b,s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
+/* saving: on inderjot.org, publish to GitHub; anywhere else, copy instead */
+const REPO = "inderjotnijjar/inderjot.org";
+const live = location.hostname === "inderjot.org" || location.hostname === "www.inderjot.org";
+const tokBox = document.getElementById("edtok"), tokIn = document.getElementById("edtokin");
+const getTok = () => { try { return localStorage.getItem("gh-edit-token"); } catch (e) { return null; } };
+const b64 = s => { const b = new TextEncoder().encode(s); let o = ""; for (let i = 0; i < b.length; i += 8192) o += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(o); };
+const publish = async tok => {
+  const path = (location.pathname.replace(/^\//, "") || "") + (location.pathname.endsWith("/") || location.pathname === "" ? "index.html" : "");
+  const api = `https://api.github.com/repos/${REPO}/contents/${path || "index.html"}`;
+  const h = {Authorization:`Bearer ${tok}`, Accept:"application/vnd.github+json"};
+  msg.textContent = "Publishing…";
+  try {
+    const cur = await fetch(api, {headers:h}); if (!cur.ok) throw new Error("read " + cur.status);
+    const {sha} = await cur.json();
+    const r = await fetch(api, {method:"PUT", headers:h, body:JSON.stringify({message:`Edit text on ${path || "index.html"}`, content:b64(pageHTML()), sha})});
+    if (!r.ok) throw new Error("write " + r.status);
+    changed.clear(); msg.textContent = "Saved. The live site updates in about a minute.";
+  } catch (err) { msg.textContent = "Couldn't save (" + err.message + "). Nothing changed on the site."; }
+};
+document.getElementById("edsave").addEventListener("click", () => {
+  document.activeElement && document.activeElement.blur();
+  if (!live) { navigator.clipboard.writeText(pageHTML()).then(() => { msg.textContent = "This preview can't publish, so I copied the page HTML instead."; }).catch(() => { msg.textContent = "This preview can't publish. On inderjot.org, Save goes live."; }); return; }
+  const t = getTok(); if (t) publish(t); else { tokBox.hidden = false; tokIn.focus(); }
+});
+document.getElementById("edtokno").addEventListener("click", () => { tokBox.hidden = true; });
+document.getElementById("edtokok").addEventListener("click", () => { const t = tokIn.value.trim(); if (!t) return; try { localStorage.setItem("gh-edit-token", t); } catch (e) {} tokIn.value = ""; tokBox.hidden = true; publish(t); });
+addEventListener("beforeunload", e => { if (editing && changed.size) { e.preventDefault(); e.returnValue = ""; } });
 }
 </script>
 </body>

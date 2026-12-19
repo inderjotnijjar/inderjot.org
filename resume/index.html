@@ -29,11 +29,11 @@
 <link rel="canonical" href="https://inderjot.org/resume/">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0D0C0B);--s1:light-dark(#FFFFFF,#151311);--s2:light-dark(#EAE3D6,#1D1A17);--line:light-dark(#D9D0C1,#2B2723);--ink:light-dark(#18120E,#F2F1ED);--mute:light-dark(#62584E,#A59D93);--acc:light-dark(#A85F00,#F6B93B);--brown:#4A2C1D;--saffron:#F39200;--gold:#F6B93B;--royal:#3454D1;--sky:#5AB4E5;--navy:#1B2B5E;--serif:"Newsreader",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Host Grotesk",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif}
 h1,h2,h3{margin:0;font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
 p,ul{margin:0}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -43,7 +43,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .nav .w{display:flex;align-items:center;gap:12px;min-height:64px;max-width:1200px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font-weight:600}
 .brand svg{width:28px;height:28px;flex:none}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:4px;font:600 15px "Host Grotesk",sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:transparent;cursor:pointer;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:4px;font:600 15px "Public Sans",sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:transparent;cursor:pointer;white-space:nowrap}
 .btn.p{background:var(--saffron);border-color:var(--saffron);color:#1A1006}
 .btn:hover{border-color:var(--acc)}
 
@@ -56,7 +56,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .legal{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:6px}
 
 section{margin-top:32px}
-section>h2{font:600 13px "Host Grotesk",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+section>h2{font:600 13px "Public Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .e{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 24px;padding:14px 0;break-inside:avoid}
 .e+.e{border-top:1px dashed var(--line)}
 .e h3{font-size:20px;line-height:1.25}
@@ -105,6 +105,17 @@ section>h2{font:600 13px "Host Grotesk",sans-serif;letter-spacing:.12em;text-tra
   .kv,.hon{font-size:9pt;padding-top:4pt;gap:2pt 16pt}.kv{grid-template-columns:110pt 1fr}
   section>h2,.e h3{break-after:avoid}
 }
+</style>
+<style>
+/* First Light palette and type, shared with the home page */
+:root{--bg:light-dark(#FFFFFF,#100D0B);--s1:light-dark(#F5F2EC,#17130F);--s2:light-dark(#EFEAE2,#1D1813);--line:light-dark(#E6DDD2,#2C2520);--ink:light-dark(#1A1410,#F4EEE6);--mute:light-dark(#5E5047,#B7AA9C);--acc:light-dark(#B14A00,#FF9A4D);--saffron:#FF7A1F;--royal:#3454D1;--navy:#1B2B5E}
+body{font-family:"Public Sans",system-ui,sans-serif}
+h1,h2,h3{font-weight:500;letter-spacing:-.012em;text-wrap:balance}
+p{text-wrap:pretty}
+.kick{text-transform:none!important;letter-spacing:0!important;font-weight:600;font-size:15px}
+.btn.p{background:#FF7A1F;border-color:#FF7A1F;color:#1A1410}
+.nav{background:color-mix(in srgb,var(--bg) 90%,transparent)}
+main a:not(.btn){color:light-dark(#3454D1,#8FA8FF)}
 </style>
 </head>
 <body>
