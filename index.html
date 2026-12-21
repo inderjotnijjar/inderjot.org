@@ -211,27 +211,13 @@ footer blockquote{margin:0;font:500 clamp(22px,2.6vw,34px)/1.3 "Newsreader",Geor
 footer small{display:block;font-style:normal;color:#BFAE9B;margin-top:8px;font-size:14px}
 footer .c{font-size:14px;text-align:right}
 @media(max-width:760px){footer .w{grid-template-columns:minmax(0,1fr)}footer .c{text-align:left}}
-
-/* edit mode */
-#edbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:#1F140D;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-size:14px;max-width:calc(100vw - 24px)}
-#edbar[hidden]{display:none}
-#edbar button{min-height:40px;padding:0 16px;border-radius:999px;border:0;font:600 14px "Public Sans",sans-serif;cursor:pointer;background:#3A2316;color:#fff}
-#edbar button.p{background:var(--sun);color:#1F140D}
-#edmsg{opacity:.85}
-#edtok{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:16px}
-#edtok[hidden]{display:none}
-#edtok div{background:var(--bg);color:var(--ink);border-radius:18px;padding:24px;max-width:440px;display:grid;gap:12px}
-#edtok input{font:16px "Public Sans",sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit}
-.editing [data-ed]{cursor:text;outline:1px dashed color-mix(in srgb,var(--sun) 70%,transparent);outline-offset:4px;border-radius:2px}
-.editing [data-ed]:hover{outline-style:solid}
-[contenteditable=true]{outline:2px solid var(--sun)!important;background:color-mix(in srgb,var(--gold) 14%,transparent)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
 <header class="nav"><div class="w">
-  <a class="brand" href="#top"><svg viewBox="0 0 512 512" aria-hidden="true"><g><polygon points="379.52,266.15 447.25,240.75 375.89,252.63" fill="#F6B93B"/><polygon points="369.12,235.93 456.92,176 361.12,222.07" fill="#F39200"/><polygon points="350.05,207.85 396.01,151.99 340.15,197.95" fill="#F6B93B"/><polygon points="325.93,186.88 372,91.08 312.07,178.88" fill="#F39200"/><polygon points="295.37,172.11 307.25,100.75 281.85,168.48" fill="#F6B93B"/><polygon points="264,166 256,60 248,166" fill="#F39200"/><polygon points="230.15,168.48 204.75,100.75 216.63,172.11" fill="#F6B93B"/><polygon points="199.93,178.88 140,91.08 186.07,186.88" fill="#F39200"/><polygon points="171.85,197.95 115.99,151.99 161.95,207.85" fill="#F6B93B"/><polygon points="150.88,222.07 55.08,176 142.88,235.93" fill="#F39200"/><polygon points="136.11,252.63 64.75,240.75 132.48,266.15" fill="#F6B93B"/></g><g><path d="M144 292A112 112 0 0 1 368 292Z" fill="#E0571B"/><path d="M168 292A88 88 0 0 1 344 292Z" fill="#F39200"/><path d="M192 292A64 64 0 0 1 320 292Z" fill="#F6B93B"/></g><g><polygon points="40,308 472,308 446.29,328 65.71,328" fill="#5AB4E5"/><polygon points="81.14,340 430.86,340 405.14,360 106.86,360" fill="#4790DD"/><polygon points="122.29,372 389.71,372 364,392 148,392" fill="#3454D1"/><polygon points="163.43,404 348.57,404 322.86,424 189.14,424" fill="#2840A8"/><polygon points="204.57,436 307.43,436 281.71,456 230.29,456" fill="#1B2B5E"/></g></svg><span data-ed>Inderjot Singh</span></a>
+  <a class="brand" href="#top"><svg viewBox="0 0 512 512" aria-hidden="true"><g><polygon points="379.52,266.15 447.25,240.75 375.89,252.63" fill="#F6B93B"/><polygon points="369.12,235.93 456.92,176 361.12,222.07" fill="#F39200"/><polygon points="350.05,207.85 396.01,151.99 340.15,197.95" fill="#F6B93B"/><polygon points="325.93,186.88 372,91.08 312.07,178.88" fill="#F39200"/><polygon points="295.37,172.11 307.25,100.75 281.85,168.48" fill="#F6B93B"/><polygon points="264,166 256,60 248,166" fill="#F39200"/><polygon points="230.15,168.48 204.75,100.75 216.63,172.11" fill="#F6B93B"/><polygon points="199.93,178.88 140,91.08 186.07,186.88" fill="#F39200"/><polygon points="171.85,197.95 115.99,151.99 161.95,207.85" fill="#F6B93B"/><polygon points="150.88,222.07 55.08,176 142.88,235.93" fill="#F39200"/><polygon points="136.11,252.63 64.75,240.75 132.48,266.15" fill="#F6B93B"/></g><g><path d="M144 292A112 112 0 0 1 368 292Z" fill="#E0571B"/><path d="M168 292A88 88 0 0 1 344 292Z" fill="#F39200"/><path d="M192 292A64 64 0 0 1 320 292Z" fill="#F6B93B"/></g><g><polygon points="40,308 472,308 446.29,328 65.71,328" fill="#5AB4E5"/><polygon points="81.14,340 430.86,340 405.14,360 106.86,360" fill="#4790DD"/><polygon points="122.29,372 389.71,372 364,392 148,392" fill="#3454D1"/><polygon points="163.43,404 348.57,404 322.86,424 189.14,424" fill="#2840A8"/><polygon points="204.57,436 307.43,436 281.71,456 230.29,456" fill="#1B2B5E"/></g></svg><span>Inderjot Singh</span></a>
   <nav aria-label="Sections"><a href="#framework">Framework</a><a href="#model">The idea</a><a href="#work">Work</a><a href="#name">The name</a><a href="#about">About</a></nav>
   <a class="btn" href="#contact">Get in touch</a>
 </div></header>
@@ -243,42 +229,42 @@ footer .c{font-size:14px;text-align:right}
     <video id="vh" muted playsinline preload="auto" aria-hidden="true"></video>
     <div class="scrim"></div>
     <div class="w" id="hcopy">
-      <p class="who" data-ed><b>Brown University ’29</b> · Olathe, Kansas to Providence, Rhode Island</p>
-      <h1 data-ed>Technology is supposed to bridge the gap. <i>My work is to make sure it does.</i></h1>
-      <p class="lede" data-ed>I study <b>Computational Justice</b>: how algorithms, data, and the infrastructure behind them shape who gets opportunity and power, and how to govern them so where you start in life doesn't lock in where you end up.</p>
+      <p class="who"><b>Brown University ’29</b> · Olathe, Kansas to Providence, Rhode Island</p>
+      <h1>Technology is supposed to bridge the gap. <i>My work is to make sure it does.</i></h1>
+      <p class="lede">I study <b>Computational Justice</b>: how algorithms, data, and the infrastructure behind them shape who gets opportunity and power, and how to govern them so where you start in life doesn't lock in where you end up.</p>
       <div class="ctas"><a class="btn p" href="#framework">Read the framework</a><a class="btn" href="#work">See the work</a></div>
     </div>
     <p class="cue" id="cue">Scroll for first light</p>
   </div>
 </section>
 <div class="facts"><div class="w">
-  <div data-ed><b>Brown University</b>Class of 2029</div>
-  <div data-ed><b>International &amp; Public Affairs</b>+ Computational Justice (proposed independent concentration)</div>
-  <div data-ed><b>QuestBridge Scholar</b>How I got to Brown</div>
-  <div data-ed><b>Olathe, Kansas</b>to Providence, Rhode Island</div>
+  <div><b>Brown University</b>Class of 2029</div>
+  <div><b>International &amp; Public Affairs</b>+ Computational Justice (proposed independent concentration)</div>
+  <div><b>QuestBridge Scholar</b>How I got to Brown</div>
+  <div><b>Olathe, Kansas</b>to Providence, Rhode Island</div>
 </div></div>
 
 <section id="framework"><div class="w">
-  <h2 data-ed>Computational Justice is the lens I'm building everything around.</h2>
-  <p class="lede" style="margin-top:18px;color:var(--mute)" data-ed>My degree, research, and career all run through one question: how computing concentrates power, and how policy and governance can give the people affected a real say.</p>
+  <h2>Computational Justice is the lens I'm building everything around.</h2>
+  <p class="lede" style="margin-top:18px;color:var(--mute)">My degree, research, and career all run through one question: how computing concentrates power, and how policy and governance can give the people affected a real say.</p>
   <div class="fw">
     <div class="fwtext">
-      <p class="quote" data-ed>“From birth, we are dealt a set of cards. Some start with a royal flush; others get an unwinnable hand. There's no option to fold, only the hope that the river, the last card on the table, might somehow turn things around. Yet no matter how hard some people swim against that current, a stacked deck decides the game before it begins. My goal is to reshuffle the deck so anyone can build the life they dream of, regardless of the hand they were born into.”<small>Adapted from an essay I wrote in high school, before I had a name for any of this</small></p>
-      <p style="margin-top:26px" data-ed>Every life is shaped in part by forces outside our control, but that determinism isn't distributed evenly. Historical patterns of discrimination and disenfranchisement narrow people's choices, autonomy, and outcomes long before individual effort comes into play.</p>
-      <p data-ed>Poverty is not a law of nature. It is produced by manmade systems, which means it is preventable, and leaving it in place when we have the tools to change it is unjust. Computation is the strongest tool we have ever built, yet right now it mostly concentrates wealth and power in a few hands. Computational Justice is my effort to steer how these systems are built and governed so they widen human freedom instead of locking in people's starting hands.</p>
+      <p class="quote">“From birth, we are dealt a set of cards. Some start with a royal flush; others get an unwinnable hand. There's no option to fold, only the hope that the river, the last card on the table, might somehow turn things around. Yet no matter how hard some people swim against that current, a stacked deck decides the game before it begins. My goal is to reshuffle the deck so anyone can build the life they dream of, regardless of the hand they were born into.”<small>Adapted from an essay I wrote in high school, before I had a name for any of this</small></p>
+      <p style="margin-top:26px">Every life is shaped in part by forces outside our control, but that determinism isn't distributed evenly. Historical patterns of discrimination and disenfranchisement narrow people's choices, autonomy, and outcomes long before individual effort comes into play.</p>
+      <p>Poverty is not a law of nature. It is produced by manmade systems, which means it is preventable, and leaving it in place when we have the tools to change it is unjust. Computation is the strongest tool we have ever built, yet right now it mostly concentrates wealth and power in a few hands. Computational Justice is my effort to steer how these systems are built and governed so they widen human freedom instead of locking in people's starting hands.</p>
     </div>
     <ul class="parts4">
-      <li><b>Computational Justice<span class="r" data-ed>The framework</span></b><p data-ed>How computational systems distribute opportunity, resources, and power, and how to design, evaluate, and govern them so the circumstances of a person's birth don't decide their outcomes.</p></li>
-      <li><b>Tech policy<span class="r" data-ed>The means</span></b><p data-ed>Rules for AI, chips, data, and the energy that runs all of it. A tool for getting there, not the goal itself.</p></li>
-      <li><b>Governance<span class="r" data-ed>The arena</span></b><p data-ed>Where decisions about technology actually get made: legislatures, agencies, courts, utility commissions, and the institutions people already belong to.</p></li>
-      <li><b>Representation<span class="r" data-ed>The requirement</span></b><p data-ed>Governance only counts as just when the people bound by a decision have a real say in it. Power should answer to people.</p></li>
+      <li><b>Computational Justice<span class="r">The framework</span></b><p>How computational systems distribute opportunity, resources, and power, and how to design, evaluate, and govern them so the circumstances of a person's birth don't decide their outcomes.</p></li>
+      <li><b>Tech policy<span class="r">The means</span></b><p>Rules for AI, chips, data, and the energy that runs all of it. A tool for getting there, not the goal itself.</p></li>
+      <li><b>Governance<span class="r">The arena</span></b><p>Where decisions about technology actually get made: legislatures, agencies, courts, utility commissions, and the institutions people already belong to.</p></li>
+      <li><b>Representation<span class="r">The requirement</span></b><p>Governance only counts as just when the people bound by a decision have a real say in it. Power should answer to people.</p></li>
     </ul>
   </div>
   <div class="grid3" style="margin-top:40px">
-    <div><b>Computer science</b><span data-ed>How the systems are built, and where they fail.</span></div>
-    <div><b>Economics</b><span data-ed>Who gains from computation, and who pays for it.</span></div>
-    <div><b>Law &amp; policy</b><span data-ed>How the systems are held to account.</span></div>
-    <div><b>Philosophy</b><span data-ed>What justice actually requires of them.</span></div>
+    <div><b>Computer science</b><span>How the systems are built, and where they fail.</span></div>
+    <div><b>Economics</b><span>Who gains from computation, and who pays for it.</span></div>
+    <div><b>Law &amp; policy</b><span>How the systems are held to account.</span></div>
+    <div><b>Philosophy</b><span>What justice actually requires of them.</span></div>
   </div>
   <p style="margin-top:16px"><a href="courses/">See the coursework &rarr;</a></p>
 </div></section>
@@ -288,14 +274,14 @@ footer .c{font-size:14px;text-align:right}
     <span class="side l" aria-hidden="true">one</span>
     <div class="cap" id="cap"><img src="media/bloom.jpg" alt=""><video id="vb" muted playsinline preload="auto" aria-hidden="true" poster="media/bloom.jpg"></video></div>
     <span class="side r" aria-hidden="true">field</span>
-    <p class="say" id="say" data-ed>Look closer, and every flower is hundreds of seeds. <i>Picture each one as a person.</i></p>
+    <p class="say" id="say">Look closer, and every flower is hundreds of seeds. <i>Picture each one as a person.</i></p>
   </div>
 </section>
 
 <section class="model" id="model"><div class="w">
   <div>
-    <h2 data-ed>The same tool can close the gap or widen it. The rules decide which.</h2>
-    <p class="lede" data-ed>Each seed in this sunflower is one person, and its size is what they start with. Add a powerful new technology, then choose who it answers to.</p>
+    <h2>The same tool can close the gap or widen it. The rules decide which.</h2>
+    <p class="lede">Each seed in this sunflower is one person, and its size is what they start with. Add a powerful new technology, then choose who it answers to.</p>
     <div class="ctl">
       <div class="seg" role="group" aria-label="Who controls the technology" id="rule">
         <button type="button" data-r="few" aria-pressed="true">Owned by a few</button>
@@ -307,30 +293,30 @@ footer .c{font-size:14px;text-align:right}
         <div><b id="gap">0×</b><span>how much more the top half holds than the bottom half</span></div>
       </div>
     </div>
-    <p class="note" data-ed>A toy model to show the idea, not data.</p>
+    <p class="note">A toy model to show the idea, not data.</p>
   </div>
   <div class="head"><svg id="seeds" viewBox="-210 -210 420 420" role="img" aria-label="Sunflower of 233 seeds sized by what each person holds"></svg></div>
 </div></section>
 
 <section style="padding-top:clamp(56px,7vw,88px)"><div class="w qs">
-  <h2 data-ed>Five questions I keep coming back to</h2>
-  <p data-ed>I don't have these figured out yet. They come up in my classes and research, and I expect my senior thesis to take on at least one of them.</p>
+  <h2>Five questions I keep coming back to</h2>
+  <p>I don't have these figured out yet. They come up in my classes and research, and I expect my senior thesis to take on at least one of them.</p>
   <ol>
-    <li><b data-ed>Lords or capitalists?</b><span data-ed>Do the owners of AI infrastructure earn rent from control, or profits that competition can wear down?</span></li>
-    <li><b data-ed>Concentration or safety?</b><span data-ed>Can you oppose concentrated compute and still support AI safety, which favors fewer, accountable labs?</span><a href="ai-governance/">My test case: AI governance &rarr;</a></li>
-    <li><b data-ed>The firm or the state?</b><span data-ed>If governments co-build and co-profit from computing power, is more governance a cure or part of the problem?</span><a href="us-china/">My test case: US–China compute &rarr;</a></li>
-    <li><b data-ed>Ownership or design?</b><span data-ed>Does computational injustice come from who owns the systems, or from how they are built and deployed?</span></li>
-    <li><b data-ed>Outcomes or voice?</b><span data-ed>Is justice measured by who ends up better off or by who gets a say, and for whom: Wisconsin households or the global poor?</span></li>
+    <li><b>Lords or capitalists?</b><span>Do the owners of AI infrastructure earn rent from control, or profits that competition can wear down?</span></li>
+    <li><b>Concentration or safety?</b><span>Can you oppose concentrated compute and still support AI safety, which favors fewer, accountable labs?</span><a href="ai-governance/">My test case: AI governance &rarr;</a></li>
+    <li><b>The firm or the state?</b><span>If governments co-build and co-profit from computing power, is more governance a cure or part of the problem?</span><a href="us-china/">My test case: US–China compute &rarr;</a></li>
+    <li><b>Ownership or design?</b><span>Does computational injustice come from who owns the systems, or from how they are built and deployed?</span></li>
+    <li><b>Outcomes or voice?</b><span>Is justice measured by who ends up better off or by who gets a say, and for whom: Wisconsin households or the global poor?</span></li>
   </ol>
 </div></section>
 
 <section id="work" style="padding-top:clamp(40px,5vw,64px)"><div class="w">
-  <h2 data-ed>What I’ve been working on</h2>
+  <h2>What I’ve been working on</h2>
   <div class="feat">
     <div>
-      <h3 data-ed>Who pays for the cloud?</h3>
-      <p class="meta" data-ed>Independent research, Jan–May 2026 · continuing in Prof. John Eason's Justice Policy Lab</p>
-      <p class="d" data-ed>AI runs on electricity, and someone has to pay for the new power plants and grid upgrades. Using utility commission filings, EIA and IPUMS data, and Stata, I traced what happened to residential electricity rates in Southeast Wisconsin after Microsoft's AI infrastructure buildout. This is where Computational Justice stops being abstract for me. The gains from computing go to one place, and I wanted to see where the costs end up.</p>
+      <h3>Who pays for the cloud?</h3>
+      <p class="meta">Independent research, Jan–May 2026 · continuing in Prof. John Eason's Justice Policy Lab</p>
+      <p class="d">AI runs on electricity, and someone has to pay for the new power plants and grid upgrades. Using utility commission filings, EIA and IPUMS data, and Stata, I traced what happened to residential electricity rates in Southeast Wisconsin after Microsoft's AI infrastructure buildout. This is where Computational Justice stops being abstract for me. The gains from computing go to one place, and I wanted to see where the costs end up.</p>
     </div>
     <div class="bars">
       <h4>U.S. data center electricity demand</h4>
@@ -342,21 +328,21 @@ footer .c{font-size:14px;text-align:right}
   </div>
   <div class="feat">
     <div>
-      <h3 data-ed>Lectern</h3>
-      <p class="meta" data-ed>Full-stack reading app · sole developer · December 2025</p>
-      <p class="d" data-ed>I read a lot for class, so I built a tool that turns course readings into audio I can listen to on a walk. It's an installable, offline-capable web app with summaries, highlights, notes, and export to Markdown and NotebookLM, running on Cloudflare Workers, D1, R2, and Queues.</p>
+      <h3>Lectern</h3>
+      <p class="meta">Full-stack reading app · sole developer · December 2025</p>
+      <p class="d">I read a lot for class, so I built a tool that turns course readings into audio I can listen to on a walk. It's an installable, offline-capable web app with summaries, highlights, notes, and export to Markdown and NotebookLM, running on Cloudflare Workers, D1, R2, and Queues.</p>
       <ul class="eng">
-        <li data-ed><b>Built around Workers' compute limits.</b> Long text-to-speech jobs are chunked through a TypeScript job queue so each request stays under Workers' 10 ms CPU budget, with scheduled cleanup jobs.</li>
-        <li data-ed><b>Self-managing storage.</b> Enforces a 9.5 GB cap and offloads audio at the end of each semester while keeping full text, notes, and highlights searchable.</li>
-        <li data-ed><b>99-check integration suite.</b> Caught and fixed a race condition where cancelling a job mid-write left orphaned records behind.</li>
+        <li><b>Built around Workers' compute limits.</b> Long text-to-speech jobs are chunked through a TypeScript job queue so each request stays under Workers' 10 ms CPU budget, with scheduled cleanup jobs.</li>
+        <li><b>Self-managing storage.</b> Enforces a 9.5 GB cap and offloads audio at the end of each semester while keeping full text, notes, and highlights searchable.</li>
+        <li><b>99-check integration suite.</b> Caught and fixed a race condition where cancelling a job mid-write left orphaned records behind.</li>
       </ul>
-      <p class="stack" data-ed>TypeScript · Cloudflare Workers · D1 (SQL) · R2 · Queues · service worker / PWA</p>
+      <p class="stack">TypeScript · Cloudflare Workers · D1 (SQL) · R2 · Queues · service worker / PWA</p>
     </div>
     <div class="life">
       <h4>Every reading moves through three states</h4>
-      <div class="st"><b>Active</b><span data-ed>Audio, text, notes, and highlights on hand while the course runs.</span></div>
-      <div class="st"><b>Queued</b><span data-ed>Flagged at semester's end, or when storage nears the 9.5 GB guard.</span></div>
-      <div class="st"><b>Offloaded</b><span data-ed>Audio leaves storage; text, notes, and highlights stay searchable.</span></div>
+      <div class="st"><b>Active</b><span>Audio, text, notes, and highlights on hand while the course runs.</span></div>
+      <div class="st"><b>Queued</b><span>Flagged at semester's end, or when storage nears the 9.5 GB guard.</span></div>
+      <div class="st"><b>Offloaded</b><span>Audio leaves storage; text, notes, and highlights stay searchable.</span></div>
     </div>
   </div>
 
@@ -364,83 +350,83 @@ footer .c{font-size:14px;text-align:right}
     <button type="button" data-c="All" aria-pressed="true">All</button><button type="button" data-c="Research" aria-pressed="false">Research</button><button type="button" data-c="Writing" aria-pressed="false">Writing</button><button type="button" data-c="Building" aria-pressed="false">Building</button><button type="button" data-c="Organizing" aria-pressed="false">Organizing &amp; leadership</button>
   </div>
   <ul class="rows" id="rows">
-    <li data-c="Research"><div class="yr" data-ed>Spring 2027<br><span class="st2">Upcoming</span></div><div><h3 data-ed>Data center growth and the communities around it</h3><p class="org" data-ed>Justice Policy Lab, Prof. John Eason · Undergraduate Teaching &amp; Research Award</p></div><p data-ed>Quantitative analysis for the lab's new project on data center growth, building on its work on where prisons get built and shut down.</p></li>
-    <li data-c="Research"><div class="yr" data-ed>Fall 2026</div><div><h3 data-ed>Energy-use primer for a tech ethics handbook</h3><p class="org" data-ed>Socially Responsible Computing Handbook (SRCH), Center for Technological Responsibility</p></div><p data-ed>Wrote the energy primer for the handbook's sustainability team. SRCH is directed by Prof. Suresh Venkatasubramanian and Julia Netter; Prof. Stephen Porder leads the sustainability team and was my faculty lead.</p></li>
-    <li data-c="Research"><div class="yr" data-ed>2026–present</div><div><h3><a href="us-china/" data-ed>The US–China race to be the world's AI default &rarr;</a></h3><p class="org" data-ed>Brown Foreign Policy Initiative · Analyst</p></div><p data-ed>Policy memos on chips, models, and which country's AI systems the rest of the world ends up running on.</p></li>
-    <li data-c="Research"><div class="yr" data-ed>Fall 2026</div><div><h3><a href="ai-governance/" data-ed>AI governance and the geopolitics of risk &rarr;</a></h3><p class="org" data-ed>Brown AI Safety Team · Governance Fellow</p></div><p data-ed>Comparing governance approaches to frontier AI. Next up: replicating the COMPAS fairness analysis.</p></li>
-    <li data-c="Writing"><div class="yr" data-ed>2026<br><span class="st2">In progress</span></div><div><h3 data-ed>Computational Justice: A Working Draft</h3><p class="org" data-ed>Theory paper</p></div><p data-ed>Argues that once we have tools that can weaken the link between birth and outcome, failing to use them that way becomes an injustice of its own.</p></li>
-    <li data-c="Writing"><div class="yr" data-ed>2025</div><div><h3><a href="writing/sunless-space/" data-ed>The Sunless Space &rarr;</a></h3><p class="org" data-ed>POLS 1085, Injustice</p></div><p data-ed>How Young, Weber, and Shelby, read alongside Andor, changed my answer to who is responsible for structural injustice and how they should respond.</p></li>
-    <li data-c="Writing"><div class="yr" data-ed>2026<br><span class="st2">In progress</span></div><div><h3 data-ed>What Is Computational Justice?</h3><p class="org" data-ed>Essay</p></div><p data-ed>Argues for democratic authority over computing infrastructure.</p></li>
-    <li data-c="Writing"><div class="yr" data-ed>2026<br><span class="st2">In progress</span></div><div><h3 data-ed>The Sunflower Model</h3><p class="org" data-ed>Essay</p></div><p data-ed>On absorbing widely and committing narrowly, in a life and in a representative.</p></li>
-    <li data-c="Building"><div class="yr" data-ed>2025</div><div><h3 data-ed>Lectern, a reading app that talks</h3><p class="org" data-ed>TypeScript · Cloudflare Workers, D1, R2, Queues · solo</p></div><p data-ed>Turns course readings into audio, with summaries, highlights, and export. Offline-capable and installable on desktop and phone. Details above.</p></li>
-    <li data-c="Building"><div class="yr" data-ed>2026<br><span class="st2">In progress</span></div><div><h3 data-ed>The Anomaly, an open-world 3D RPG</h3><p class="org" data-ed>Luau · Roblox Studio · solo</p></div><p data-ed>A playable open-world core engine with modular gameplay systems and mechanics.</p></li>
-    <li data-c="Building"><div class="yr" data-ed>2026–present</div><div><h3 data-ed>Brown Dining Planner</h3><p class="org" data-ed>Python · solo</p></div><p data-ed>Parses Brown's daily dining hall menus and builds personalized, calorie-targeted meal plans.</p></li>
-    <li data-c="Building"><div class="yr" data-ed>2026–present</div><div><h3 data-ed>inderjot.org</h3><p class="org" data-ed>HTML, CSS, JavaScript · solo</p></div><p data-ed>This site, including the sunflower and sunrise, which are drawn from geometry so every path is exact.</p></li>
-    <li data-c="Building"><div class="yr" data-ed>2025</div><div><h3 data-ed>Indy, a 2D game built from scratch</h3><p class="org" data-ed>Java and JavaFX · solo</p></div><p data-ed>A top-down game with no engine: my own physics for collisions and projectiles at 60 frames per second, plus state management, events, and rendering.</p></li>
-    <li data-c="Organizing"><div class="yr" data-ed>2026</div><div><h3 data-ed>Alex Bores for Congress</h3><p class="org" data-ed>Fellow and Events Officer · New York</p></div><p data-ed>Phonebanking, canvassing, and events for the NY-12 Democratic primary.</p></li>
-    <li data-c="Organizing"><div class="yr" data-ed>2026</div><div><h3 data-ed>Training student organizers</h3><p class="org" data-ed>QuitGPT · Organizing Trainer · Washington, DC</p></div><p data-ed>Led a training for 150+ students on building campus power and running campaigns.</p></li>
-    <li data-c="Organizing"><div class="yr" data-ed>2026</div><div><h3 data-ed>Canvassing trips to Michigan and Maine</h3><p class="org" data-ed>Brown College Democrats · Speakers and Events Director</p></div><p data-ed>Organized trips with 20+ students to key House and Senate races, plus speaker events and debates on campus.</p></li>
-    <li data-c="Organizing"><div class="yr" data-ed>2026–2027</div><div><h3 data-ed>Chair of Student Activities</h3><p class="org" data-ed>Undergraduate Council of Students · elected</p></div><p data-ed>Represented 450+ student organizations to the administration and worked on overhauling how clubs get recognized and funded.</p></li>
-    <li data-c="Organizing"><div class="yr" data-ed>2023–2025</div><div><h3 data-ed>Founder, DECA chapter</h3><p class="org" data-ed>Olathe Northwest High School</p></div><p data-ed>Started the chapter and grew it to 60+ members who placed consistently at competitions.</p></li>
-    <li data-c="Organizing"><div class="yr" data-ed>2021–2025</div><div><h3 data-ed>Policy debate</h3><p class="org" data-ed>Olathe Northwest High School · State qualifier</p></div><p data-ed>Where I picked up my research habits.</p></li>
+    <li data-c="Research"><div class="yr">Spring 2027<br><span class="st2">Upcoming</span></div><div><h3>Data center growth and the communities around it</h3><p class="org">Justice Policy Lab, Prof. John Eason · Undergraduate Teaching &amp; Research Award</p></div><p>Quantitative analysis for the lab's new project on data center growth, building on its work on where prisons get built and shut down.</p></li>
+    <li data-c="Research"><div class="yr">Fall 2026</div><div><h3>Energy-use primer for a tech ethics handbook</h3><p class="org">Socially Responsible Computing Handbook (SRCH), Center for Technological Responsibility</p></div><p>Wrote the energy primer for the handbook's sustainability team. SRCH is directed by Prof. Suresh Venkatasubramanian and Julia Netter; Prof. Stephen Porder leads the sustainability team and was my faculty lead.</p></li>
+    <li data-c="Research"><div class="yr">2026–present</div><div><h3><a href="us-china/">The US–China race to be the world's AI default &rarr;</a></h3><p class="org">Brown Foreign Policy Initiative · Analyst</p></div><p>Policy memos on chips, models, and which country's AI systems the rest of the world ends up running on.</p></li>
+    <li data-c="Research"><div class="yr">Fall 2026</div><div><h3><a href="ai-governance/">AI governance and the geopolitics of risk &rarr;</a></h3><p class="org">Brown AI Safety Team · Governance Fellow</p></div><p>Comparing governance approaches to frontier AI. Next up: replicating the COMPAS fairness analysis.</p></li>
+    <li data-c="Writing"><div class="yr">2026<br><span class="st2">In progress</span></div><div><h3>Computational Justice: A Working Draft</h3><p class="org">Theory paper</p></div><p>Argues that once we have tools that can weaken the link between birth and outcome, failing to use them that way becomes an injustice of its own.</p></li>
+    <li data-c="Writing"><div class="yr">2025</div><div><h3><a href="writing/sunless-space/">The Sunless Space &rarr;</a></h3><p class="org">POLS 1085, Injustice</p></div><p>How Young, Weber, and Shelby, read alongside Andor, changed my answer to who is responsible for structural injustice and how they should respond.</p></li>
+    <li data-c="Writing"><div class="yr">2026<br><span class="st2">In progress</span></div><div><h3>What Is Computational Justice?</h3><p class="org">Essay</p></div><p>Argues for democratic authority over computing infrastructure.</p></li>
+    <li data-c="Writing"><div class="yr">2026<br><span class="st2">In progress</span></div><div><h3>The Sunflower Model</h3><p class="org">Essay</p></div><p>On absorbing widely and committing narrowly, in a life and in a representative.</p></li>
+    <li data-c="Building"><div class="yr">2025</div><div><h3>Lectern, a reading app that talks</h3><p class="org">TypeScript · Cloudflare Workers, D1, R2, Queues · solo</p></div><p>Turns course readings into audio, with summaries, highlights, and export. Offline-capable and installable on desktop and phone. Details above.</p></li>
+    <li data-c="Building"><div class="yr">2026<br><span class="st2">In progress</span></div><div><h3>The Anomaly, an open-world 3D RPG</h3><p class="org">Luau · Roblox Studio · solo</p></div><p>A playable open-world core engine with modular gameplay systems and mechanics.</p></li>
+    <li data-c="Building"><div class="yr">2026–present</div><div><h3>Brown Dining Planner</h3><p class="org">Python · solo</p></div><p>Parses Brown's daily dining hall menus and builds personalized, calorie-targeted meal plans.</p></li>
+    <li data-c="Building"><div class="yr">2026–present</div><div><h3>inderjot.org</h3><p class="org">HTML, CSS, JavaScript · solo</p></div><p>This site, including the sunflower and sunrise, which are drawn from geometry so every path is exact.</p></li>
+    <li data-c="Building"><div class="yr">2025</div><div><h3>Indy, a 2D game built from scratch</h3><p class="org">Java and JavaFX · solo</p></div><p>A top-down game with no engine: my own physics for collisions and projectiles at 60 frames per second, plus state management, events, and rendering.</p></li>
+    <li data-c="Organizing"><div class="yr">2026</div><div><h3>Alex Bores for Congress</h3><p class="org">Fellow and Events Officer · New York</p></div><p>Phonebanking, canvassing, and events for the NY-12 Democratic primary.</p></li>
+    <li data-c="Organizing"><div class="yr">2026</div><div><h3>Training student organizers</h3><p class="org">QuitGPT · Organizing Trainer · Washington, DC</p></div><p>Led a training for 150+ students on building campus power and running campaigns.</p></li>
+    <li data-c="Organizing"><div class="yr">2026</div><div><h3>Canvassing trips to Michigan and Maine</h3><p class="org">Brown College Democrats · Speakers and Events Director</p></div><p>Organized trips with 20+ students to key House and Senate races, plus speaker events and debates on campus.</p></li>
+    <li data-c="Organizing"><div class="yr">2026–2027</div><div><h3>Chair of Student Activities</h3><p class="org">Undergraduate Council of Students · elected</p></div><p>Represented 450+ student organizations to the administration and worked on overhauling how clubs get recognized and funded.</p></li>
+    <li data-c="Organizing"><div class="yr">2023–2025</div><div><h3>Founder, DECA chapter</h3><p class="org">Olathe Northwest High School</p></div><p>Started the chapter and grew it to 60+ members who placed consistently at competitions.</p></li>
+    <li data-c="Organizing"><div class="yr">2021–2025</div><div><h3>Policy debate</h3><p class="org">Olathe Northwest High School · State qualifier</p></div><p>Where I picked up my research habits.</p></li>
   </ul>
   <button type="button" class="btn more" id="more" aria-controls="rows" aria-expanded="false">Show more</button>
 </div></section>
 
 <section class="name" id="name"><div class="w">
-  <h2 data-ed>In Punjabi, I read my name as rain's light.</h2>
+  <h2>In Punjabi, I read my name as rain's light.</h2>
   <div class="eq">
-    <div class="part"><div class="w1">Inder</div><div class="g" data-ed>ਇੰਦਰ · from Sanskrit Indra</div><p data-ed>In Sikh and Punjabi naming tradition, a title for God or the Lord. Its Vedic root is Indra, king of the heavens and god of rain, thunder, and lightning.</p></div>
+    <div class="part"><div class="w1">Inder</div><div class="g">ਇੰਦਰ · from Sanskrit Indra</div><p>In Sikh and Punjabi naming tradition, a title for God or the Lord. Its Vedic root is Indra, king of the heavens and god of rain, thunder, and lightning.</p></div>
     <div class="op" aria-hidden="true">+</div>
-    <div class="part"><div class="w1">jot</div><div class="g" data-ed>ਜੋਤ · from Sanskrit jyoti</div><p data-ed>Light, or a flame. Put together, the name is usually translated as “God's light.”</p></div>
+    <div class="part"><div class="w1">jot</div><div class="g">ਜੋਤ · from Sanskrit jyoti</div><p>Light, or a flame. Put together, the name is usually translated as “God's light.”</p></div>
     <div class="op" aria-hidden="true">=</div>
-    <div class="part"><div class="w1" style="font-style:italic">rain's light</div><div class="g" data-ed>how I also read it</div><p data-ed>Rain and light are the two things a sunflower needs to grow. That's why the sunflower is my mark, paired with Kansas and Punjab, the two places that shaped me.</p></div>
+    <div class="part"><div class="w1" style="font-style:italic">rain's light</div><div class="g">how I also read it</div><p>Rain and light are the two things a sunflower needs to grow. That's why the sunflower is my mark, paired with Kansas and Punjab, the two places that shaped me.</p></div>
   </div>
   <div class="nick">
-    <p data-ed>That's also how I think about my work. Good policy and governance are a lot like the weather: you mostly notice them when they fail, and when they work, other people get room to grow. I'd rather help make those conditions than be the flower.</p>
-    <p data-ed>Most people just call me <b>Indy</b>. Yes, like Indiana Jones.</p>
+    <p>That's also how I think about my work. Good policy and governance are a lot like the weather: you mostly notice them when they fail, and when they work, other people get room to grow. I'd rather help make those conditions than be the flower.</p>
+    <p>Most people just call me <b>Indy</b>. Yes, like Indiana Jones.</p>
   </div>
 </div></section>
 
 <section id="about"><div class="w">
-  <h2 data-ed>From the Sunflower State to Providence</h2>
+  <h2>From the Sunflower State to Providence</h2>
   <div class="about">
     <div class="story">
-      <p data-ed>I grew up in Olathe, Kansas. I went to a middle school where most kids got free lunch, then transferred into the most affluent high school in the city. Living in both worlds showed me early how much of a person's life gets narrowed before they ever get to choose.</p>
-      <p data-ed>I care a lot, probably more than is convenient sometimes, about people stuck carrying weight they never asked for. That's what pushed me toward public policy and law: empathy matters, but if a handful of institutions control the systems everyone else relies on, individual goodwill isn't enough. The rules themselves have to change.</p>
-      <p data-ed>I also like making things, not just writing papers about them, whether that's a framework for my concentration, a reading app I use for class every day, or games coded from scratch. QuestBridge brought me to Brown. I speak English, Punjabi, Hindi, and Spanish, I'm learning Mandarin, and I plan to work in or near government, likely through law school.</p>
+      <p>I grew up in Olathe, Kansas. I went to a middle school where most kids got free lunch, then transferred into the most affluent high school in the city. Living in both worlds showed me early how much of a person's life gets narrowed before they ever get to choose.</p>
+      <p>I care a lot, probably more than is convenient sometimes, about people stuck carrying weight they never asked for. That's what pushed me toward public policy and law: empathy matters, but if a handful of institutions control the systems everyone else relies on, individual goodwill isn't enough. The rules themselves have to change.</p>
+      <p>I also like making things, not just writing papers about them, whether that's a framework for my concentration, a reading app I use for class every day, or games coded from scratch. QuestBridge brought me to Brown. I speak English, Punjabi, Hindi, and Spanish, I'm learning Mandarin, and I plan to work in or near government, likely through law school.</p>
     </div>
     <ul class="vals">
-      <li><b data-ed>Dignity</b><span data-ed>Everyone deserves respect just for being a person.</span></li>
-      <li><b data-ed>Fix the cause</b><span data-ed>Direct relief eases suffering now, and it matters. My own work is on the economic and technological structures that keep producing that suffering.</span></li>
-      <li><b data-ed>Accountability</b><span data-ed>People who hold power over others should have to answer to them.</span></li>
-      <li><b data-ed>Honesty</b><span data-ed>I'd rather say the true thing than the convenient one, and politics is where that's hardest.</span></li>
-      <li><b data-ed>Curiosity</b><span data-ed>Most things are more complicated than they first look. I try to stay interested in why.</span></li>
+      <li><b>Dignity</b><span>Everyone deserves respect just for being a person.</span></li>
+      <li><b>Fix the cause</b><span>Direct relief eases suffering now, and it matters. My own work is on the economic and technological structures that keep producing that suffering.</span></li>
+      <li><b>Accountability</b><span>People who hold power over others should have to answer to them.</span></li>
+      <li><b>Honesty</b><span>I'd rather say the true thing than the convenient one, and politics is where that's hardest.</span></li>
+      <li><b>Curiosity</b><span>Most things are more complicated than they first look. I try to stay interested in why.</span></li>
     </ul>
   </div>
   <div class="off">
     <h3>Off the clock</h3>
     <div class="grid3">
-      <div><b data-ed>Boxing and bodybuilding</b><span data-ed>They keep me disciplined.</span></div>
-      <div><b data-ed>Making and playing games</b><span data-ed>The Anomaly, Indy, and more hours of Brawl Stars than I'd like to admit.</span></div>
-      <div><b data-ed>Lego, comics, and Star Wars figures</b><span data-ed>Marvel and DC comics, Lego sets, and Star Wars figures on the shelf.</span></div>
-      <div><b data-ed>Music</b><span data-ed>I sing and I'm always listening to something. Piano and guitar are next.</span></div>
+      <div><b>Boxing and bodybuilding</b><span>They keep me disciplined.</span></div>
+      <div><b>Making and playing games</b><span>The Anomaly, Indy, and more hours of Brawl Stars than I'd like to admit.</span></div>
+      <div><b>Lego, comics, and Star Wars figures</b><span>Marvel and DC comics, Lego sets, and Star Wars figures on the shelf.</span></div>
+      <div><b>Music</b><span>I sing and I'm always listening to something. Piano and guitar are next.</span></div>
     </div>
   </div>
   <div class="off">
     <h3>Shows I keep coming back to</h3>
     <div class="grid3">
-      <div><b data-ed>Andor</b><span data-ed>The best political writing in Star Wars. I built a political theory paper around it.</span></div>
-      <div><b data-ed>Mr. Robot</b><span data-ed>One company owns the systems everyone depends on. The show is about what it costs to fight that.</span></div>
-      <div><b data-ed>Vinland Saga</b><span data-ed>Thorfinn goes from revenge to a kind of strength that lets him be gentle. That arc has stuck with me.</span></div>
+      <div><b>Andor</b><span>The best political writing in Star Wars. I built a political theory paper around it.</span></div>
+      <div><b>Mr. Robot</b><span>One company owns the systems everyone depends on. The show is about what it costs to fight that.</span></div>
+      <div><b>Vinland Saga</b><span>Thorfinn goes from revenge to a kind of strength that lets him be gentle. That arc has stuck with me.</span></div>
     </div>
   </div>
 </div></section>
 
 <section class="contact" id="contact"><div class="w">
   <div>
-    <h2 data-ed>If you're working on any of this, I'd like to hear from you.</h2>
-    <p class="lede" data-ed>That includes research, policy work, campaigns, or a part of this page you think I got wrong. Email is the best way to reach me.</p>
+    <h2>If you're working on any of this, I'd like to hear from you.</h2>
+    <p class="lede">That includes research, policy work, campaigns, or a part of this page you think I got wrong. Email is the best way to reach me.</p>
   </div>
   <div>
     <div class="links">
@@ -449,29 +435,16 @@ footer .c{font-size:14px;text-align:right}
       <a href="https://github.com/inderjotnijjar">GitHub<span>github.com/inderjotnijjar</span></a>
       <a href="resume/">Résumé<span>Read online or save as PDF</span></a>
     </div>
-    <p class="fine" data-ed>Inderjot Singh is the name I go by. My legal name, on transcripts and official documents, is Inderjot Nijjar.</p>
+    <p class="fine">Inderjot Singh is the name I go by. My legal name, on transcripts and official documents, is Inderjot Nijjar.</p>
   </div>
 </div></section>
 </main>
 
 <footer><video id="vd" muted playsinline loop preload="metadata" poster="media/dusk.jpg" aria-hidden="true" src="media/dusk.mp4"></video><div class="w">
   <svg viewBox="0 0 512 512" aria-hidden="true"><g><polygon points="379.52,266.15 447.25,240.75 375.89,252.63" fill="#F6B93B"/><polygon points="369.12,235.93 456.92,176 361.12,222.07" fill="#F39200"/><polygon points="350.05,207.85 396.01,151.99 340.15,197.95" fill="#F6B93B"/><polygon points="325.93,186.88 372,91.08 312.07,178.88" fill="#F39200"/><polygon points="295.37,172.11 307.25,100.75 281.85,168.48" fill="#F6B93B"/><polygon points="264,166 256,60 248,166" fill="#F39200"/><polygon points="230.15,168.48 204.75,100.75 216.63,172.11" fill="#F6B93B"/><polygon points="199.93,178.88 140,91.08 186.07,186.88" fill="#F39200"/><polygon points="171.85,197.95 115.99,151.99 161.95,207.85" fill="#F6B93B"/><polygon points="150.88,222.07 55.08,176 142.88,235.93" fill="#F39200"/><polygon points="136.11,252.63 64.75,240.75 132.48,266.15" fill="#F6B93B"/></g><g><path d="M144 292A112 112 0 0 1 368 292Z" fill="#E0571B"/><path d="M168 292A88 88 0 0 1 344 292Z" fill="#F39200"/><path d="M192 292A64 64 0 0 1 320 292Z" fill="#F6B93B"/></g><g><polygon points="40,308 472,308 446.29,328 65.71,328" fill="#5AB4E5"/><polygon points="81.14,340 430.86,340 405.14,360 106.86,360" fill="#4790DD"/><polygon points="122.29,372 389.71,372 364,392 148,392" fill="#3454D1"/><polygon points="163.43,404 348.57,404 322.86,424 189.14,424" fill="#2840A8"/><polygon points="204.57,436 307.43,436 281.71,456 230.29,456" fill="#1B2B5E"/></g></svg>
-  <blockquote data-ed>“To wake up is to accept the burden of the fight, knowing that whether or not we see the sunrise, refusing to sleep is the only thing that guarantees it will come.”<small>From “<a href="writing/sunless-space/">The Sunless Space</a>,” a paper I wrote for POLS 1085 (2025)</small></blockquote>
+  <blockquote>“To wake up is to accept the burden of the fight, knowing that whether or not we see the sunrise, refusing to sleep is the only thing that guarantees it will come.”<small>From “<a href="writing/sunless-space/">The Sunless Space</a>,” a paper I wrote for POLS 1085 (2025)</small></blockquote>
   <p class="c">© 2026 Inderjot Singh<br>inderjot.org</p>
 </div></footer>
-
-<div id="edbar" hidden role="toolbar" aria-label="Edit text">
-  <span id="edmsg">Double-click any text to edit it</span>
-  <button type="button" class="p" id="edsave">Save</button>
-  <button type="button" id="edcopy">Copy page HTML</button>
-  <button type="button" id="eddone">Done</button>
-</div>
-<div id="edtok" hidden role="dialog" aria-modal="true" aria-labelledby="edtokh"><div>
-  <h3 id="edtokh">Connect to GitHub once</h3>
-  <p style="font-size:15px">Paste a fine-grained GitHub token that can only write to the inderjot.org repository. It stays in this browser and is never part of the site.</p>
-  <input id="edtokin" type="password" autocomplete="off" aria-label="GitHub token">
-  <div style="display:flex;gap:8px;padding:0;background:none"><button type="button" class="btn p" id="edtokok">Save and publish</button><button type="button" class="btn" id="edtokno">Cancel</button></div>
-</div></div>
 
 <script>
 {
@@ -592,71 +565,6 @@ const filt = () => {
 document.getElementById("filters").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cur = b.dataset.c; open = false; filt(); } });
 more.addEventListener("click", () => { open = !open; filt(); });
 filt();
-
-/* edit mode: open with #edit, or press E three times */
-const bar = document.getElementById("edbar"), msg = document.getElementById("edmsg");
-let editing = false, changed = new Set(), presses = 0, pt = 0;
-const setEdit = on => { editing = on; document.documentElement.classList.toggle("editing", on); bar.hidden = !on; if (on) { open = true; filt(); } };
-if (location.hash === "#edit") setEdit(true);
-addEventListener("hashchange", () => { if (location.hash === "#edit") setEdit(true); });
-addEventListener("keydown", e => {
-  if (e.target.isContentEditable || /input|textarea/i.test(e.target.tagName)) return;
-  if (e.key.toLowerCase() === "e") { const t = Date.now(); presses = t - pt < 600 ? presses + 1 : 1; pt = t; if (presses >= 3) setEdit(!editing); }
-});
-document.addEventListener("dblclick", e => {
-  if (!editing) return;
-  const el = e.target.closest("[data-ed]"); if (!el) return;
-  e.preventDefault(); el.contentEditable = "true"; el.focus();
-});
-document.addEventListener("click", e => { if (editing && e.target.closest("[data-ed] a, a[data-ed]")) e.preventDefault(); }, true);
-document.addEventListener("focusout", e => { const el = e.target; if (el.isContentEditable && el.hasAttribute("data-ed")) { el.removeAttribute("contenteditable"); } });
-document.addEventListener("input", e => { const el = e.target.closest && e.target.closest("[data-ed]"); if (el) { changed.add(el); msg.textContent = `${changed.size} edited · not saved yet`; } });
-document.addEventListener("paste", e => { if (!e.target.closest || !e.target.closest("[contenteditable=true]")) return; e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); });
-document.addEventListener("keydown", e => { if (e.target.isContentEditable && e.key === "Escape") e.target.blur(); });
-
-const pageHTML = () => {
-  const d = document.documentElement.cloneNode(true);
-  d.classList.remove("editing"); if (!d.className) d.removeAttribute("class");
-  d.removeAttribute("style"); d.removeAttribute("data-theme");
-  d.querySelectorAll("[contenteditable]").forEach(x => x.removeAttribute("contenteditable"));
-  d.querySelectorAll("[data-gen],#seeds,#ctabs").forEach(x => { x.innerHTML = ""; });
-  d.querySelectorAll("#rows li").forEach(x => x.removeAttribute("hidden"));
-  d.querySelector("#edbar").hidden = true; d.querySelector("#edtok").hidden = true;
-  ["#vh","#vb","#hposter"].forEach(q => { const x = d.querySelector(q); if (x) { x.removeAttribute("src"); if (q !== "#vb") x.removeAttribute("poster"); } }); d.querySelector("#hposter").setAttribute("src","media/sunrise.jpg"); d.querySelectorAll("#hcopy,#cue,#cap,#say,.closer .side").forEach(x => x.removeAttribute("style"));
-  return "<!DOCTYPE html>\n" + d.outerHTML;
-};
-document.getElementById("edcopy").addEventListener("click", () => {
-  navigator.clipboard.writeText(pageHTML()).then(() => { msg.textContent = "Copied. Paste it over index.html in GitHub."; }).catch(() => { msg.textContent = "Copy was blocked here."; });
-});
-document.getElementById("eddone").addEventListener("click", () => { document.activeElement && document.activeElement.blur(); setEdit(false); if (location.hash === "#edit") history.replaceState(null, "", location.pathname); });
-
-/* saving: on inderjot.org, publish to GitHub; anywhere else, copy instead */
-const REPO = "inderjotnijjar/inderjot.org";
-const live = location.hostname === "inderjot.org" || location.hostname === "www.inderjot.org";
-const tokBox = document.getElementById("edtok"), tokIn = document.getElementById("edtokin");
-const getTok = () => { try { return localStorage.getItem("gh-edit-token"); } catch (e) { return null; } };
-const b64 = s => { const b = new TextEncoder().encode(s); let o = ""; for (let i = 0; i < b.length; i += 8192) o += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(o); };
-const publish = async tok => {
-  const path = (location.pathname.replace(/^\//, "") || "") + (location.pathname.endsWith("/") || location.pathname === "" ? "index.html" : "");
-  const api = `https://api.github.com/repos/${REPO}/contents/${path || "index.html"}`;
-  const h = {Authorization:`Bearer ${tok}`, Accept:"application/vnd.github+json"};
-  msg.textContent = "Publishing…";
-  try {
-    const cur = await fetch(api, {headers:h}); if (!cur.ok) throw new Error("read " + cur.status);
-    const {sha} = await cur.json();
-    const r = await fetch(api, {method:"PUT", headers:h, body:JSON.stringify({message:`Edit text on ${path || "index.html"}`, content:b64(pageHTML()), sha})});
-    if (!r.ok) throw new Error("write " + r.status);
-    changed.clear(); msg.textContent = "Saved. The live site updates in about a minute.";
-  } catch (err) { msg.textContent = "Couldn't save (" + err.message + "). Nothing changed on the site."; }
-};
-document.getElementById("edsave").addEventListener("click", () => {
-  document.activeElement && document.activeElement.blur();
-  if (!live) { navigator.clipboard.writeText(pageHTML()).then(() => { msg.textContent = "This preview can't publish, so I copied the page HTML instead."; }).catch(() => { msg.textContent = "This preview can't publish. On inderjot.org, Save goes live."; }); return; }
-  const t = getTok(); if (t) publish(t); else { tokBox.hidden = false; tokIn.focus(); }
-});
-document.getElementById("edtokno").addEventListener("click", () => { tokBox.hidden = true; });
-document.getElementById("edtokok").addEventListener("click", () => { const t = tokIn.value.trim(); if (!t) return; try { localStorage.setItem("gh-edit-token", t); } catch (e) {} tokIn.value = ""; tokBox.hidden = true; publish(t); });
-addEventListener("beforeunload", e => { if (editing && changed.size) { e.preventDefault(); e.returnValue = ""; } });
 }
 </script>
 </body>
