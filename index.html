@@ -218,10 +218,6 @@ footer .c{font-size:14px;text-align:right}
 #edbar button{min-height:40px;padding:0 16px;border-radius:999px;border:0;font:600 14px "Public Sans",sans-serif;cursor:pointer;background:#3A2316;color:#fff}
 #edbar button.p{background:var(--sun);color:#1F140D}
 #edmsg{opacity:.85}
-#edtok{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:16px}
-#edtok[hidden]{display:none}
-#edtok div{background:var(--bg);color:var(--ink);border-radius:18px;padding:24px;max-width:440px;display:grid;gap:12px}
-#edtok input{font:16px "Public Sans",sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit}
 .editing [data-ed]{cursor:text;outline:1px dashed color-mix(in srgb,var(--sun) 70%,transparent);outline-offset:4px;border-radius:2px}
 .editing [data-ed]:hover{outline-style:solid}
 [contenteditable=true]{outline:2px solid var(--sun)!important;background:color-mix(in srgb,var(--gold) 14%,transparent)}
@@ -462,16 +458,9 @@ footer .c{font-size:14px;text-align:right}
 
 <div id="edbar" hidden role="toolbar" aria-label="Edit text">
   <span id="edmsg">Double-click any text to edit it</span>
-  <button type="button" class="p" id="edsave">Save</button>
-  <button type="button" id="edcopy">Copy page HTML</button>
+  <button type="button" class="p" id="edcopy">Copy page HTML</button>
   <button type="button" id="eddone">Done</button>
 </div>
-<div id="edtok" hidden role="dialog" aria-modal="true" aria-labelledby="edtokh"><div>
-  <h3 id="edtokh">Connect to GitHub once</h3>
-  <p style="font-size:15px">Paste a fine-grained GitHub token that can only write to the inderjot.org repository. It stays in this browser and is never part of the site.</p>
-  <input id="edtokin" type="password" autocomplete="off" aria-label="GitHub token">
-  <div style="display:flex;gap:8px;padding:0;background:none"><button type="button" class="btn p" id="edtokok">Save and publish</button><button type="button" class="btn" id="edtokno">Cancel</button></div>
-</div></div>
 
 <script>
 {
@@ -621,41 +610,18 @@ const pageHTML = () => {
   d.querySelectorAll("[contenteditable]").forEach(x => x.removeAttribute("contenteditable"));
   d.querySelectorAll("[data-gen],#seeds,#ctabs").forEach(x => { x.innerHTML = ""; });
   d.querySelectorAll("#rows li").forEach(x => x.removeAttribute("hidden"));
-  d.querySelector("#edbar").hidden = true; d.querySelector("#edtok").hidden = true;
+  d.querySelector("#edbar").hidden = true;
   ["#vh","#vb","#hposter"].forEach(q => { const x = d.querySelector(q); if (x) { x.removeAttribute("src"); if (q !== "#vb") x.removeAttribute("poster"); } }); d.querySelector("#hposter").setAttribute("src","media/sunrise.jpg"); d.querySelectorAll("#hcopy,#cue,#cap,#say,.closer .side").forEach(x => x.removeAttribute("style"));
   return "<!DOCTYPE html>\n" + d.outerHTML;
 };
 document.getElementById("edcopy").addEventListener("click", () => {
-  navigator.clipboard.writeText(pageHTML()).then(() => { msg.textContent = "Copied. Paste it over index.html in GitHub."; }).catch(() => { msg.textContent = "Copy was blocked here."; });
+  navigator.clipboard.writeText(pageHTML()).then(() => { msg.textContent = "Copied. Paste it over index.html in your local repo, then commit and push."; }).catch(() => { msg.textContent = "Copy was blocked here."; });
 });
 document.getElementById("eddone").addEventListener("click", () => { document.activeElement && document.activeElement.blur(); setEdit(false); if (location.hash === "#edit") history.replaceState(null, "", location.pathname); });
 
-/* saving: on inderjot.org, publish to GitHub; anywhere else, copy instead */
-const REPO = "inderjotnijjar/inderjot.org";
-const live = location.hostname === "inderjot.org" || location.hostname === "www.inderjot.org";
-const tokBox = document.getElementById("edtok"), tokIn = document.getElementById("edtokin");
-const getTok = () => { try { return localStorage.getItem("gh-edit-token"); } catch (e) { return null; } };
-const b64 = s => { const b = new TextEncoder().encode(s); let o = ""; for (let i = 0; i < b.length; i += 8192) o += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(o); };
-const publish = async tok => {
-  const path = (location.pathname.replace(/^\//, "") || "") + (location.pathname.endsWith("/") || location.pathname === "" ? "index.html" : "");
-  const api = `https://api.github.com/repos/${REPO}/contents/${path || "index.html"}`;
-  const h = {Authorization:`Bearer ${tok}`, Accept:"application/vnd.github+json"};
-  msg.textContent = "Publishing…";
-  try {
-    const cur = await fetch(api, {headers:h}); if (!cur.ok) throw new Error("read " + cur.status);
-    const {sha} = await cur.json();
-    const r = await fetch(api, {method:"PUT", headers:h, body:JSON.stringify({message:`Edit text on ${path || "index.html"}`, content:b64(pageHTML()), sha})});
-    if (!r.ok) throw new Error("write " + r.status);
-    changed.clear(); msg.textContent = "Saved. The live site updates in about a minute.";
-  } catch (err) { msg.textContent = "Couldn't save (" + err.message + "). Nothing changed on the site."; }
-};
-document.getElementById("edsave").addEventListener("click", () => {
-  document.activeElement && document.activeElement.blur();
-  if (!live) { navigator.clipboard.writeText(pageHTML()).then(() => { msg.textContent = "This preview can't publish, so I copied the page HTML instead."; }).catch(() => { msg.textContent = "This preview can't publish. On inderjot.org, Save goes live."; }); return; }
-  const t = getTok(); if (t) publish(t); else { tokBox.hidden = false; tokIn.focus(); }
-});
-document.getElementById("edtokno").addEventListener("click", () => { tokBox.hidden = true; });
-document.getElementById("edtokok").addEventListener("click", () => { const t = tokIn.value.trim(); if (!t) return; try { localStorage.setItem("gh-edit-token", t); } catch (e) {} tokIn.value = ""; tokBox.hidden = true; publish(t); });
+/* edits never publish from the browser: copy the HTML and push it from the local repo.
+   Clear any GitHub token an older version of this page stored here. */
+try { localStorage.removeItem("gh-edit-token"); } catch (e) {}
 addEventListener("beforeunload", e => { if (editing && changed.size) { e.preventDefault(); e.returnValue = ""; } });
 }
 </script>
