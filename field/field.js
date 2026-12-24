@@ -244,6 +244,17 @@ const v3 = new T.Vector3();
 const size = () => { renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < .8 ? 74 : 60; camera.updateProjectionMatrix(); };
 addEventListener("resize", size); size();
 let last = 0, day = 0, slow = 0, count = 0, ended = false;
+/* slow frames: try a lighter field. If a much lighter one is no faster, the browser is holding
+   the frame rate (30 a second, say) and the computer is fine, so put every flower back. */
+let trial = null, capped = false;
+const pace = avg => {
+  if (avg <= 24 || capped) { trial = null; return; }
+  if (trial && avg < 36 && avg > trial.avg * .92) { capped = true; ratio = trial.ratio; planted = trial.planted; size(); return; }
+  if (planted <= 1500 && ratio <= 1) return;
+  trial = trial || {avg, ratio, planted};
+  if (ratio > 1) { ratio = 1; size(); }
+  planted = Math.max(1000, Math.round(planted * .5));
+};
 const angle = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const step = dt => {
   let want = (keys.has("f") ? 1 : 0) - (keys.has("b") ? 1 : 0) + held, sw = (keys.has("sr") ? 1 : 0) - (keys.has("sl") ? 1 : 0);
@@ -291,7 +302,7 @@ const loop = t => {
   if (!reduce) U.uTime.value += dt;
   if (going) step(dt); place(dt); sow(); renderer.render(scene, camera);
   /* if the machine is struggling, draw fewer pixels, then fewer flowers */
-  if (raw < 400 && !fixed) { slow += raw; if (++count === 50) { const avg = slow / count; if (avg > 24) { if (ratio > 1) { ratio = 1; size(); } else if (planted > 1500) planted = Math.round(planted * .65); } slow = count = 0; } }
+  if (raw < 400 && !fixed) { slow += raw; if (++count === 50) { pace(slow / count); slow = count = 0; } }
   requestAnimationFrame(loop);
 };
 document.body.classList.add("ready");
