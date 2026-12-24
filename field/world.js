@@ -10,7 +10,7 @@ let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647
 /* ---------- files ---------- */
 export const fetchAll = async tick => {
   const get = async (url, share, from) => { const r = await fetch(new URL(url, import.meta.url)); if (!r.ok) throw Error(url); const all = +r.headers.get("content-length") || 0; if (!r.body) return r.arrayBuffer(); const read = r.body.getReader(), got = []; let n = 0; for (;;) { const {done, value} = await read.read(); if (done) break; got.push(value); n += value.length; tick(from + share * clamp(n / (all || 1.4e6))); } const o = new Uint8Array(n); let i = 0; for (const g of got) { o.set(g, i); i += g.length; } return o.buffer; };
-  const [map, bin] = await Promise.all([get("map.png", 0, 0), get("world.bin", .9, 0)]);
+  const [map, bin] = await Promise.all([get("map.png", 0, 0), get("world.bin", .9, 0), window.copy ? copy.ready : 0]);
   const n = new DataView(bin).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 4, n))), models = {};
   for (const [name, m] of Object.entries(head)) { const [a, b, c, d, e] = m.at.map(x => x + 4 + n), g = new T.BufferGeometry(), p = new Int16Array(bin, a, m.n * 3), f = new Float32Array(m.n * 3); for (let i = 0; i < f.length; i++) f[i] = p[i] / 32767 * m.s;
     g.setAttribute("position", new T.BufferAttribute(f, 3)); g.setAttribute("normal", new T.BufferAttribute(new Int8Array(bin, b, m.n * 3), 3, true)); g.setAttribute("tint", new T.BufferAttribute(new Uint8Array(bin, c, m.n * 4), 4, true)); g.setAttribute("glow", new T.BufferAttribute(new Uint8Array(bin, d, m.n), 1, true));
@@ -28,6 +28,8 @@ export const PLACES = [
 ];
 export const BRIDGE = {x:0, z:-17, half:5.5, wide:1.12, y:z => { const t = (z + 17) / 11 + .5; return t < 0 || t > 1 ? 0 : .31 + 1.05 * Math.sin(Math.PI * t); }};
 export const TOLL = 10;
+/* how far you can walk: 1 is the edge. The fence stands just past it. */
+export const EDGE = [58, 56], edge = (x, z) => Math.hypot(x / EDGE[0], z / EDGE[1]);
 
 export const makeWorld = (scene, {models, plan}, coarse) => {
   const solid = paint(), walls = [], tick = [], M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), P = V(), S = V();
@@ -49,7 +51,13 @@ export const makeWorld = (scene, {models, plan}, coarse) => {
   many("bench", [[-4.4, 9.6, 2.2], [18.4, 4.4, .8], [-5.6, -36, 1.2]]); walls.push({x:-4.4, z:9.6, r:.7}, {x:18.4, z:4.4, r:.7}, {x:-5.6, z:-36, r:.7});
   const LANTERNS = [[3.4, 3.2], [-2.9, -8.6], [-9.6, 7.9], [-15.2, 12.9], [12.6, 7.7], [2.4, 19], [-4.9, -25.4], [2.6, -22.3], [-9.6, -28.2], [-18.8, -29.2], [10, -27.4], [19.6, -29.4], [30.5, -31.6], [-31, 9.6]];
   many("lantern", LANTERNS.map(([x, z], i) => [x, z, i])); const flames = paint(); many("lamp", LANTERNS.map(([x, z], i) => [x, z, i]), flames, false); LANTERNS.forEach(([x, z]) => walls.push({x, z, r:.28}));
-  const finds = makeFinds({put, many, walls, mesh, scene, puff:(...a) => puff(...a)});
+  const finds = makeFinds({put, many, walls, mesh, scene, puff:(...a) => puff(...a), plan});
+  /* ---------- the fence round all of it: rails on land, a line of floats where the river goes under ---------- */
+  { const A = EDGE[0] + .6, B = EDGE[1] + .6, at = a => [Math.cos(a) * A, Math.sin(a) * B], round = []; let all = 0, a = 0; const long = []; for (let i = 0; i < 2000; i++) { const [x0, z0] = at(i / 2000 * TAU), [x1, z1] = at((i + 1) / 2000 * TAU); long.push(all); all += Math.hypot(x1 - x0, z1 - z0); } const n = Math.round(all / 2.2);
+    for (let i = 0; i < n; i++) { while (a < 1999 && long[a + 1] < i / n * all) a++; const next = (a + 1 < 2000 ? long[a + 1] : all) - long[a]; round.push(at((a + (i / n * all - long[a]) / next) / 2000 * TAU)); }
+    const land = Array.from({length:10}, () => []), wet = []; round.forEach(([x0, z0], i) => { const [x1, z1] = round[(i + 1) % n], x = (x0 + x1) / 2, z = (z0 + z1) / 2, turn = -Math.atan2(z1 - z0, x1 - x0), b = plan(x, z, 2); if (b > .30) wet.push([x, z, turn, 1, -.36]); else land[Math.floor(i / n * 10)].push([x, z, turn + Math.PI, 1, -1.35 * b]); });
+    [...land.map(l => ["rail", l]), ["float", wet.filter(p => p[0] > 0)], ["float", wet.filter(p => p[0] < 0)]].forEach(([name, l]) => { if (!l.length) return; const o = many(name, l); o.computeBoundingSphere(); o.frustumCulled = true; }); }
+  const onFence = (x, z, room) => Math.abs(edge(x, z) - 1.0105) * 57 < room;
   const stones1 = [], stones2 = []; for (let i = 0; i < 900 && stones1.length + stones2.length < 130; i++) { const x = (rnd() - .5) * 110, z = (rnd() - .5) * 104, b = plan(x, z, 2); if ((b > .04 && b < .5) || (rnd() < .06 && plan(x, z, 1) > .5)) (rnd() < .5 ? stones1 : stones2).push([x, z, rnd() * 6, .4 + rnd() * 1.1, b > .2 ? -.35 : -.05]); }
   many("rock1", stones1); many("rock2", stones2); [...stones1, ...stones2].forEach(([x, z, , s]) => { if (s > .8) walls.push({x, z, r:s * .4}); });
   const reeds = []; for (let i = 0; i < 2600 && reeds.length < 90; i++) { const x = (rnd() - .5) * 116, z = -30 + rnd() * 26, b = plan(x, z, 2); if (b > .12 && b < .55 && Math.abs(x) > 3) reeds.push([x, z, rnd() * 6, .8 + rnd() * .6, -.3]); } many("reed", reeds, paint("LEAF"));
@@ -64,12 +72,14 @@ export const makeWorld = (scene, {models, plan}, coarse) => {
   };
   const near = [[11.8, 2.6, 1.0], [-14.2, 3.2, 1.25], [16.5, 14.6, 1.1], [-29.5, 13.2, 1.3], [30.6, 3.0, 1.2], [-7.2, -8.0, 1.0], [8.2, -8.4, 1.2], [-6.2, -25.4, 1.1], [-10.6, -35.6, 1.2], [9.8, -40.8, 1.15], [-32.6, -31, 1.25], [-19.4, -43, 1.2], [18.2, -40.6, 1.2], [36.8, -29.8, 1.15], [-30, -4.4, 1.1], [33.5, -6.6, 1.2], [-41, 8, 1.3], [40, 8, 1.2], [21, -26.6, .9], [-16, -26, .9]];
   const trees = [[], [], []]; near.forEach(([x, z, s], i) => { trees[i % 3].push([x, z, i * 1.7, s]); walls.push({x, z, r:.42 * s}); });
-  for (let i = 0; i < 700 && trees[0].length + trees[1].length + trees[2].length < 74; i++) { const a = rnd() * TAU, r = 45 + rnd() * 16, x = Math.cos(a) * r, z = Math.sin(a) * r * .95; if (plan(x, z, 2) < .02 && plan(x, z, 0) < .1 && !CLEAR.some(c => Math.hypot(c[0] - x, c[1] - z) < c[2] + 1.6)) { trees[i % 3].push([x, z, rnd() * 6, 1 + rnd() * .6]); walls.push({x, z, r:.5}); } }
+  /* the camera never turns, so no tree may stand between it and something you can do */
+  const hides = (x, z) => finds.spots.some(s => { const a = (x - s.x) * .573 + (z - s.z) * .82, b = (x - s.x) * .82 - (z - s.z) * .573; return a > .4 && a < 7.5 && Math.abs(b) < 2.9; });
+  for (let i = 0; i < 1200 && trees[0].length + trees[1].length + trees[2].length < 74; i++) { const a = rnd() * TAU, r = 45 + rnd() * 16, x = Math.cos(a) * r, z = Math.sin(a) * r * .95; if (plan(x, z, 2) < .02 && plan(x, z, 0) < .1 && !onFence(x, z, 2) && !hides(x, z) && !CLEAR.some(c => Math.hypot(c[0] - x, c[1] - z) < c[2] + 1.6)) { trees[i % 3].push([x, z, rnd() * 6, 1 + rnd() * .6]); walls.push({x, z, r:.5}); } }
   const leaf = paint("LEAF"); many("trunk", trees.flat()); [[[244, 176, 62], [232, 128, 44]], [[150, 176, 78], [98, 146, 74]], [[246, 158, 106], [232, 112, 84]]].forEach(([a, b], i) => many(canopy(a, b, i), trees[i], leaf));
 
   /* ---------- the planted field, in rows ---------- */
   const crowd = [], plots = [[-16.6, -3.4, 14.6, 22.6], [3.4, 17.2, 14.6, 22.4], [-62, 62, 28, 62], [31.5, 62, -2, 28], [-62, -34, 9, 28], [-62, -44, -6, 9], [-62, 62, -62, -46], [-62, -34, -46, -26], [38, 62, -46, -26], [-15, -4, -45.6, -38.5], [12, 19, -45, -36.5]];
-  for (const [x0, x1, z0, z1] of plots) for (let z = z0; z < z1; z += 1.02) for (let x = x0; x < x1; x += .80) { const px = x + (rnd() - .5) * .24, pz = z + (rnd() - .5) * .22; if (Math.max(plan(px, pz, 0), plan(px + .7, pz, 0), plan(px - .7, pz, 0), plan(px, pz + .7, 0), plan(px, pz - .7, 0)) > .05 || plan(px, pz, 1) < .3 || CLEAR.some(c => Math.hypot(c[0] - px, c[1] - pz) < c[2]) || walls.some(w => w.r > .5 && Math.hypot(w.x - px, w.z - pz) < w.r + .3)) continue; crowd.push({x:px, z:pz, r:.32 + (rnd() - .5) * .7, s:.92 + rnd() * .38, k:rnd(), bx:0, bz:0, vx:0, vz:0, still:true}); }
+  for (const [x0, x1, z0, z1] of plots) for (let z = z0; z < z1; z += 1.02) for (let x = x0; x < x1; x += .80) { const px = x + (rnd() - .5) * .24, pz = z + (rnd() - .5) * .22; if (Math.max(plan(px, pz, 0), plan(px + .7, pz, 0), plan(px - .7, pz, 0), plan(px, pz + .7, 0), plan(px, pz - .7, 0)) > .05 || plan(px, pz, 1) < .3 || onFence(px, pz, .75) || CLEAR.some(c => Math.hypot(c[0] - px, c[1] - pz) < c[2]) || walls.some(w => w.r > .5 && Math.hypot(w.x - px, w.z - pz) < w.r + .3)) continue; crowd.push({x:px, z:pz, r:.32 + (rnd() - .5) * .7, s:.92 + rnd() * .38, k:rnd(), bx:0, bz:0, vx:0, vz:0, still:true}); }
   const plant = (name, max) => { const g = new T.InstancedBufferGeometry(), src = models[name]; g.index = src.index; for (const k of Object.keys(src.attributes)) g.setAttribute(k, src.attributes[k]); for (const k of ["iPos", "iBend"]) { const a = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4); a.setUsage(T.DynamicDrawUsage); g.setAttribute(k, a); } const o = mesh(g, paint("CROP")); scene.add(o); return {g, max, n:0}; };
   const close = plant("crop", 700), far = plant("cropfar", 3600);
   /* a stem is a spring: you push it, it swings back */
@@ -150,7 +160,7 @@ export const makeWorld = (scene, {models, plan}, coarse) => {
     const t = U.uTime.value; rotor.rotation.z = -t * .9; toll.rotation.z += ((open() ? 1.25 : 0) - toll.rotation.z) * Math.min(1, dt * 3);
     /* physics, with the river holding things up */
     you.velocity.set(me.vx * 1.05, me.air > .1 ? me.vy : 0, me.vz * 1.05); you.position.set(me.x, me.y + .55, me.z);
-    for (const s of things) { const p = s.b.position; if (p.y < -20) continue; const wet = plan(p.x, p.z, 2) > .42 && !(Math.abs(p.x) < 1.4 && Math.abs(p.z + 17) < 5.5); s.b.collisionFilterMask = LOOSE | STILL | YOU | (wet ? 0 : LAND); if (wet && p.y < .1) { s.b.wakeUp(); s.b.force.y += s.mass * clamp(-.05 - p.y, 0, .8) * 60; s.b.velocity.scale(1 - Math.min(.9, dt * 2), s.b.velocity); s.b.angularVelocity.scale(1 - Math.min(.9, dt * 2), s.b.angularVelocity); s.b.velocity.x += dt * .9; if (!s.wet && p.y < -.1) { on.splash(); finds.api.medal("overboard"); puff(p.x, -.2, p.z, 26, {what:.2, speed:2.2, up:2.4, life:.8}); } } s.wet = wet && p.y < -.1; }
+    for (const s of things) { const p = s.b.position; if (p.y < -20) continue; const e = edge(p.x, p.z) / .985; if (e > 1) { p.x /= e; p.z /= e; s.b.velocity.x *= .2; s.b.velocity.z *= .2; } const wet = plan(p.x, p.z, 2) > .42 && !(Math.abs(p.x) < 1.4 && Math.abs(p.z + 17) < 5.5); s.b.collisionFilterMask = LOOSE | STILL | YOU | (wet ? 0 : LAND); if (wet && p.y < .1) { s.b.wakeUp(); s.b.force.y += s.mass * clamp(-.05 - p.y, 0, .8) * 60; s.b.velocity.scale(1 - Math.min(.9, dt * 2), s.b.velocity); s.b.angularVelocity.scale(1 - Math.min(.9, dt * 2), s.b.angularVelocity); s.b.velocity.x += dt * .9; if (!s.wet && p.y < -.1) { on.splash(); finds.api.medal("overboard"); puff(p.x, -.2, p.z, 26, {what:.2, speed:2.2, up:2.4, life:.8}); } } s.wet = wet && p.y < -.1; }
     if (dt) phys.step(1 / 60, dt, 3);
     for (const s of things) { if (s.b.sleepState === C.Body.SLEEPING && s.done) continue; s.done = s.b.sleepState === C.Body.SLEEPING; const p = s.b.position, q = s.b.quaternion; Q.set(q.x, q.y, q.z, q.w); if (s.fix) Q.multiply(s.fix); s.o.setMatrixAt(s.i, M.compose(P.set(p.x, p.y, p.z), Q, S.setScalar(1))); s.o.instanceMatrix.needsUpdate = true; }
     /* rain */

@@ -1,0 +1,53 @@
+/* Two places I'm from: the bear, the library and the yellow bricks at one end, and Nowhere at the other. */
+const PORCH = [-43, -28.5, .22], TOWER = [-9, -52.6], ROLL = [-4.4, -49.2], BEAR = [5.6, -26.9, -.45];
+export const CLEAR = [[BEAR[0], BEAR[1], 2.4], [1.8, -23.8, 1.2], [-46, 7.5, 2.8], [PORCH[0], PORCH[1], 4], [-40.4, -24.6, 2], [TOWER[0], TOWER[1], 4.4], [-7, -48, 2], [ROLL[0], ROLL[1], 2.2], [-3.2, -46.4, 1.6], [-5, -45, 1]];
+
+export default ({T, U, V, put, many, mesh, scene, puff, api, spot, beats, wall, paint}) => {
+  const w = (k, fills) => api.w(k, fills), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, k) => 1 - Math.exp(-dt * k);
+
+  /* ---------- seven feet of bronze, and what somebody put on it ---------- */
+  { const [x, z, r] = BEAR; put("bronze", x, z, {r}); wall([x, z, 1.25]); const knit = put("sweater_f", x, z, {r, y:.74}); knit.scale.set(3.5, 2.6, 3.0);
+    spot(x, z, () => w(api.on("sweater") ? "sweater back" : "sweater"), () => { const on = !api.on("sweater"); api.wear("sweater", on); api.play(on ? "chord" : "tick"); if (on) api.medal("sweater"); }, {r:2.9, y:3.4}); beats.push(() => { knit.visible = !api.on("sweater"); }); }
+
+  /* ---------- yellow bricks, from the bridge up through the gates ---------- */
+  { let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, bricks = []; for (let row = 0; row < 25; row++) { const z = -22.75 - row * .255, wide = 1 - clamp((row - 19) / 6) * .5; for (let i = -2; i <= 2; i++) { const x = (i + (row % 2 ? .25 : -.25)) * .5; if (Math.abs(x) > .95 * wide || rnd() < (row > 20 ? .35 : .05)) continue; bricks.push([x + (rnd() - .5) * .05, z + (rnd() - .5) * .04, (rnd() - .5) * .14, .97 + rnd() * .06, rnd() * .018 - .012]); } } many("goldbrick", bricks);
+    const x = 1.8, z = -23.8, pair = put("shoepair", x, z, {r:.4}); wall([x, z, .42]);
+    spot(x, z, () => w(api.on("shoes") ? "shoes back" : "shoes"), () => { const on = !api.on("shoes"); api.wear("shoes", on); api.play(on ? "chord" : "tick"); if (on) { api.medal("shoes"); api.say(x, 2.5, z, w("shoes says"), 3.4); } }, {r:1.8, y:1.7}); beats.push(() => { pair.visible = !api.on("shoes"); });
+    /* three clicks: hop on the spot three times and you're back in Kansas */
+    let up = false, clicks = 0, since = 9; beats.push((dt, me) => { since += dt; if (since > 1.7 || me.speed > 1.2) clicks = 0; const now = me.air > .05; if (now && !up && api.live && api.on("shoes") && !api.on("cape") && !api.perched() && me.speed < 1.2) { since = 0; api.play("bell", clicks * 2); puff(me.x, .3, me.z, 10, {speed:1.4}); if (++clicks === 3) { clicks = 0; api.go(-28.6, 17.4, w("gates out")); } } up = now; }); }
+
+  /* ---------- the middle of it ---------- */
+  { const x = -46, z = 7.5; put("nowhere", x, z, {r:.45}); wall([x, z, .2]); spot(x, z, () => api.t("field looks/sign"), () => { api.play("tick"); api.say(x, 3.2, z, api.t("field looks/sign says"), 3.2); }, {r:2, y:2.8});
+    const wind = put("twister", -60, 20, {mat:paint("", {uTint:{value:V(.62, .55, .52)}})}); wind.visible = false; let t = 30; beats.push((dt, me) => { t = (t + dt) % 70; const k = t / 26; wind.visible = k < 1 && me.x < -14; if (!wind.visible) return; const a = 2.62 + k * .95; wind.position.set(Math.cos(a) * 65 + Math.sin(t * .9) * 1.4, -.1, Math.sin(a) * 62 + Math.cos(t * .7) * 1.2); wind.rotation.set(Math.sin(t * 1.1) * .10, -t * 7, 0); const big = clamp(Math.min(k, 1 - k) * 9); wind.scale.set(1.15 * big, 5 * big, 1.15 * big); if (Math.random() < dt * 12) puff(wind.position.x + 1, .3, wind.position.z + 1, 3, {what:.4, speed:2, up:1.2, life:1}); }); }
+
+  /* ---------- a porch ---------- */
+  if (api.t("field porch/show", {}, "on").trim().toLowerCase() !== "off") { const [x, z, r] = PORCH, c = Math.cos(r), s = Math.sin(r), at = (a, b) => [x + a * c + b * s, z - a * s + b * c]; put("porch", x, z, {r}); wall(...[-1.7, -.6, .6, 1.7].flatMap(a => [[...at(a, .55), .75], [...at(a, -.5), .75]]));
+    put("tophat", ...at(-1.6, 1.12), {r:r + .3, y:1.2, s:.95}); put("tanjacket", ...at(2.1, 1.27), {r, y:2.05, s:1.1});
+    api.talk(...at(.9, 2.2), "field porch", {r:2.7, y:3.3, up:3.9, each:i => { api.play(["hum", "tick", "bell"][i % 3], 3); const [a, b] = at([-1.45, -1.6, 2.1][i % 3], [-.2, 1.2, 1.4][i % 3]); puff(a, 1.6, b, 10, {speed:1.2}); }, done:() => api.medal("porch")}); }
+
+  /* ---------- a library with eighty windows and nothing better to do ---------- */
+  { const [X, Z] = TOWER, COLS = 8, ROWS = 10, CW = .335, CH = .80; put("scili", X, Z); wall([X - 2, Z + .4, 1.5], [X - .7, Z + .4, 1.5], [X + .7, Z + .4, 1.5], [X + 2, Z + .4, 1.5], [X - 1.4, Z - .9, 1.4], [X + 1.4, Z - .9, 1.4]);
+    const cells = []; for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) cells.push([X - 1.34 + (i + .5) * CW, Z + 1.33, 0, 1, 1.62 + (j + .5) * CH - .06]);
+    const panes = many("pane", cells, paint("", {uGlow:{value:1}}), false), tint = V(0, 0, 0), light = (i, c, k = 1) => panes.setColorAt(i, tint.set(c[0] * k, c[1] * k, c[2] * k)), LOOK = [[.05, .06, .12], [1, .62, .16], [.95, .24, .18], [.24, .70, .98], [.42, .82, .36], [.66, .42, .95]], late = cells.map((_, i) => (i * 37 + 11) % 100 / 100);
+    const SHAPES = [[[0, 0], [1, 0]], [[0, 0], [1, 0], [2, 0]], [[0, 0], [1, 0], [2, 0], [3, 0]], [[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 0], [0, 1]]];
+    let grid, piece = null, on = false, hue = 0, slide = 0, fall = 0, flash = 0, full = [], away = 0; const wipe = () => { grid = Array.from({length:ROWS}, () => Array(COLS).fill(0)); }; wipe();
+    const free = (p, x, y) => p.cells.every(([a, b]) => x + a >= 0 && x + a < COLS && y + b >= 0 && (y + b >= ROWS || !grid[y + b][x + a]));
+    /* the next one always fits the widest gap in the lowest row that isn't finished */
+    const deal = () => { const row = grid.find(r => r.some(v => !v)) || grid[0]; let run = 0, gap = 0; row.forEach(v => { run = v ? 0 : run + 1; gap = Math.max(gap, run); }); const fit = SHAPES.filter(s => 1 + Math.max(...s.filter(c => !c[1]).map(c => c[0])) <= gap), all = fit.length ? fit : [[[0, 0]]], s = all[Math.floor(Math.random() * all.length)]; piece = {cells:s, wide:1 + Math.max(...s.map(c => c[0])), x:0, y:ROWS - 2, down:false}; slide = Math.random() * 6; hue = hue % 5 + 1; };
+    /* a near miss is a hit: one or two columns over, if it would come to rest lower there */
+    const rest = (p, x) => { if (x < 0 || x + p.wide > COLS) return 99; let y = p.y; while (free(p, x, y - 1)) y--; return y + p.cells.filter(([a, b]) => !b && y && !grid[y - 1][x + a]).length * .3; }, nudge = p => [0, -1, 1, -2, 2].map(d => p.x + d).reduce((best, x) => rest(p, x) < rest(p, best) - .01 ? x : best, p.x);
+    const start = () => { wipe(); on = true; away = 0; deal(); };
+    const lever = spot(X, Z + 3.3, () => w(on ? "tower drop" : "tower"), () => { if (!on) { start(); api.play("chord"); api.say(X, 3.9, Z + 3.3, w("tower says"), 3.4); } else if (piece && !piece.down) { piece.x = nudge(piece); piece.down = true; fall = 0; api.play("tick"); } }, {r:3, y:2.5});
+    const land = () => { piece.cells.forEach(([a, b]) => { if (piece.y + b < ROWS) grid[piece.y + b][piece.x + a] = hue; }); const top = piece.y >= ROWS - 3; piece = null; api.play("clunk"); full = grid.map((r, j) => r.every(Boolean) ? j : -1).filter(j => j >= 0); if (full.length) { flash = .7; api.play("chord"); puff(X, 1.9 + full[0] * CH, Z + 1.7, 50, {speed:3}); api.medal("tower"); } else if (top) { api.say(X, 3.9, Z + 3.3, w("tower full"), 3); start(); } else deal(); };
+    beats.push((dt, me) => { const near = Math.hypot(me.x - X, me.z - Z - 3.3); if (near > 34) return; lever.y = on ? -1.5 : 2.5;
+      if (on) { if (near < 5.5) { away = 0; api.look(1.35, 4.2); } else if ((away += dt) > 1.5) { on = false; piece = null; }
+        if (flash > 0 && (flash -= dt) <= 0) { grid = grid.filter((_, j) => !full.includes(j)); while (grid.length < ROWS) grid.push(Array(COLS).fill(0)); full = []; deal(); }
+        if (piece && !piece.down) { slide += dt * 3.6; const room = COLS - piece.wide, k = Math.floor(slide) % Math.max(1, room * 2); piece.x = k <= room ? k : room * 2 - k; }
+        else if (piece) { fall += dt; while (piece && fall > .05) { fall -= .05; if (free(piece, piece.x, piece.y - 1)) piece.y--; else land(); } } }
+      const dark = clamp(1 - U.uDay.value * .75 + U.uGloom.value * .5), here = new Map(); if (piece) piece.cells.forEach(([a, b]) => here.set((piece.y + b) * COLS + piece.x + a, 1));
+      cells.forEach((_, i) => { const j = Math.floor(i / COLS); let c, k = 1; if (on) { const v = here.has(i) ? hue : grid[j][i % COLS]; c = LOOK[v]; if (full.includes(j)) { c = [1, 1, .9]; k = .5 + .5 * Math.cos(flash * 26); } } else { const lit = late[i] < .12 + dark * .42; c = lit ? LOOK[1] : LOOK[0]; k = lit ? .35 + dark * .6 : 1; } light(i, c, k); }); panes.instanceColor.needsUpdate = true; }); cells.forEach((_, i) => light(i, LOOK[0])); }
+
+  /* ---------- class is in session ---------- */
+  { const [X, Z] = ROLL, R = .38, at = (x, z) => [X + x * Math.cos(R) + z * Math.sin(R), Z - x * Math.sin(R) + z * Math.cos(R)]; put("attendance", X, Z, {r:R, s:1.1}); wall([...at(-.7, 0), .4], [...at(0, 0), .4], [...at(.7, 0), .4], [...at(-.1, 1.6), .42]);
+    api.talk(...at(1.1, 1.7), "field attendance", {r:2.4, y:3, up:3.7, each:() => api.play("tick")}); }
+};
