@@ -46,7 +46,7 @@ h3{font-size:clamp(1.35rem,1.1rem + .9vw,1.75rem)}
 p{margin:0}main p a,main .qs a{color:var(--link)}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 ul,ol{margin:0;padding:0;list-style:none}
 .w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
-html{scroll-padding-top:76px;scroll-behavior:smooth}
+html{scroll-padding-top:76px;scroll-behavior:smooth}html.lenis{scroll-behavior:auto}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font:600 15px "Public Sans",sans-serif;text-decoration:none;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .btn.p{background:var(--sun);border-color:var(--sun);color:#1F140D}
 a:focus-visible,button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -54,7 +54,7 @@ section{padding-block:clamp(64px,9vw,112px)}
 .lede{font-size:clamp(18px,1.7vw,21px);max-width:60ch}
 
 /* nav */
-.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 .nav .w{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font:500 22px var(--d);text-decoration:none;margin-right:auto;letter-spacing:-.01em}
 .brand svg{width:40px;height:40px;margin:-4px 0}
@@ -66,7 +66,7 @@ section{padding-block:clamp(64px,9vw,112px)}
 /* hero */
 .hero{position:relative;padding:0;height:230vh;color:#fff;background:#1A0E08}
 .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.stick video,.stick img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stick>canvas,.stick img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,10,30,.78) 0%,rgba(14,10,30,.42) 38%,rgba(14,10,30,0) 62%,rgba(20,10,4,.45) 100%)}
 .hero .w{position:relative;padding-top:clamp(84px,14vh,150px)}
 .who{font-size:16px;opacity:.92}
@@ -80,8 +80,8 @@ section{padding-block:clamp(64px,9vw,112px)}
 .closer{position:relative;padding:0;height:260vh;background:var(--sky);color:#fff}
 .closer .stick{display:grid;place-items:center}
 .cap{position:relative;overflow:hidden;width:min(34vw,300px);height:min(60vh,520px);border-radius:999px;box-shadow:0 30px 80px rgba(0,0,30,.35)}
-.cap video,.cap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.closer .say{position:absolute;inset:auto 0 12vh;text-align:center;padding:0 20px;font:500 clamp(28px,3.6vw,48px)/1.1 "Newsreader",Georgia,serif;text-shadow:0 2px 24px rgba(0,0,0,.45)}
+.cap canvas,.cap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.closer .say{text-wrap:balance;position:absolute;inset:auto 0 12vh;text-align:center;padding:0 20px;font:500 clamp(28px,3.6vw,48px)/1.1 "Newsreader",Georgia,serif;text-shadow:0 2px 24px rgba(0,0,0,.45)}
 .closer .say i{color:#FFD27A}
 .closer .side{position:absolute;font:500 clamp(30px,5vw,72px)/1 "Newsreader",Georgia,serif;font-style:italic;opacity:.9;white-space:nowrap}
 .closer .l{right:calc(50% + min(17vw,150px) + 4vw)}.closer .r{left:calc(50% + min(17vw,150px) + 4vw)}
@@ -241,7 +241,7 @@ footer .c{font-size:14px;text-align:right}
 <section class="hero" id="top">
   <div class="stick">
     <img class="poster" src="media/sunrise.jpg" alt="" id="hposter">
-    <video id="vh" muted playsinline preload="auto" aria-hidden="true"></video>
+    <canvas id="vh" aria-hidden="true"></canvas>
     <div class="scrim"></div>
     <div class="w" id="hcopy">
       <p class="who">Olathe, Kansas to Providence, Rhode Island</p>
@@ -255,7 +255,7 @@ footer .c{font-size:14px;text-align:right}
 <div class="facts"><div class="w">
   <div><b>Brown University</b>Class of 2029</div>
   <div><b>International &amp; Public Affairs</b>+ Computational Justice (proposed independent concentration)</div>
-  <div><b>QuestBridge Scholar</b>How I got to Brown</div>
+  <div><b>QuestBridge Scholar</b>How I got to Brown. Dream big.</div>
   <div><b>Olathe, Kansas</b>The Sunflower State. <span lang="la">Ad astra per aspera.</span></div>
 </div></div>
 
@@ -314,7 +314,7 @@ footer .c{font-size:14px;text-align:right}
 <section class="closer" id="closer" aria-label="A field of sunflowers narrowing to one flower">
   <div class="stick">
     <span class="side l" aria-hidden="true">one</span>
-    <div class="cap" id="cap"><img src="media/bloom.jpg" alt=""><video id="vb" muted playsinline preload="auto" aria-hidden="true" poster="media/bloom.jpg"></video></div>
+    <div class="cap" id="cap"><img src="media/bloom.jpg" alt=""><canvas id="vb" aria-hidden="true"></canvas></div>
     <span class="side r" aria-hidden="true">field</span>
     <p class="say" id="say">Look closer. One flower is hundreds of seeds. <i>Picture each one as a person.</i></p>
   </div>
@@ -376,7 +376,7 @@ footer .c{font-size:14px;text-align:right}
     <li data-c="Research"><div class="yr">Spring 2027<br><span class="st2">Upcoming</span></div><div><h3>Data center growth and the communities around it</h3><p class="org">Justice Policy Lab, Prof. John Eason · Undergraduate Teaching &amp; Research Award</p></div><p>Prof. Eason’s lab studies where prisons get built and shut down. In spring 2027 I join its new project, which turns to data centers. When something that big lands in a town, who pays?</p></li>
     <li data-c="Research"><div class="yr">Fall 2026</div><div><h3>Energy-use primer for a tech ethics handbook</h3><p class="org">Socially Responsible Computing Handbook (SRCH), Center for Technological Responsibility</p></div><p>I wrote the primer on how much energy computing uses, and what making that electricity does to the environment. Prof. Stephen Porder leads the handbook’s sustainability team and was my faculty lead. Prof. Suresh Venkatasubramanian and Julia Netter direct the handbook.</p></li>
     <li data-c="Research"><div class="yr">2026–present</div><div><h3><a href="us-china/">The US–China race to be the world's AI default &rarr;</a></h3><p class="org">Brown Foreign Policy Initiative · Analyst</p></div><p>Policy memos on chips, models, and which country's AI systems the rest of the world ends up running on.</p></li>
-    <li data-c="Research"><div class="yr">Spring 2026</div><div><h3>Japan’s political and economic transition</h3><p class="org">Brown Foreign Policy Initiative · Analyst</p></div><p>I worked on the team’s white paper on where Japan’s politics and economy are headed.</p></li>
+    <li data-c="Research"><div class="yr">Spring 2026</div><div><h3><a href="https://brownforeignpolicy.com/publication-japan">Japan’s new economic phase &rarr;</a></h3><p class="org">White paper · Brown Foreign Policy Initiative · Analyst</p></div><p>Tokyo wants to spend while its central bank raises rates. Seven of us wrote about what happens when those two pull against each other, for Japan and for borrowing costs in the United States.</p></li>
     <li data-c="Research"><div class="yr">Fall 2026</div><div><h3><a href="ai-governance/">AI governance and the geopolitics of risk &rarr;</a></h3><p class="org">Brown AI Safety Team · Governance Fellow</p></div><p>I spent a semester comparing how governments try to keep powerful AI in check, the United States and China included.</p></li>
     <li data-c="Writing"><div class="yr">2026<br><span class="st2">In progress</span></div><div><h3>Computational Justice: A Working Draft</h3><p class="org">Theory paper</p></div><p>Argues that once we have tools that can weaken the link between birth and outcome, failing to use them that way becomes an injustice of its own.</p></li>
     <li data-c="Writing"><div class="yr">2025</div><div><h3><a href="writing/sunless-space/">The Sunless Space &rarr;</a></h3><p class="org">POLS 1085, Injustice</p></div><p>Iris Marion Young, Max Weber, Tommie Shelby, and a Star Wars show walk into a paper. I came out with a different answer about who is responsible for injustice.</p></li>
@@ -388,7 +388,7 @@ footer .c{font-size:14px;text-align:right}
     <li data-c="Building"><div class="yr">2025</div><div><h3>Indy, a 2D game built from scratch</h3><p class="org">Java and JavaFX · solo</p></div><p>A top-down arena game with no game engine under it. I wrote the physics myself and held it at 60 frames per second. The assignment was already named Indy, so I had to.</p></li>
     <li data-c="Organizing"><div class="yr">2026</div><div><h3>Alex Bores for Congress</h3><p class="org">Fellow and Events Officer · New York</p></div><p>He wrote New York’s RAISE Act on AI safety. I called voters, knocked on doors, and ran events for his NY-12 primary.</p></li>
     <li data-c="Organizing"><div class="yr">2026</div><div><h3>Training student organizers</h3><p class="org">QuitGPT · Organizing Trainer · Washington, DC</p></div><p>In June I went to New York for a training on how to train people. We spent the summer meeting online and writing the curriculum. In December we held the conference, where I helped 150+ students learn to build power and run campaigns on their own campuses.</p></li>
-    <li data-c="Organizing"><div class="yr">2026</div><div><h3>Speakers and Events Director</h3><p class="org">Brown College Democrats</p></div><p>I run our speaker events and debates. For the 2026 elections I also organized our canvassing trip to Michigan: the housing, the cars, a lot of the driving, and what we did once we got there.</p></li>
+    <li data-c="Organizing"><div class="yr">2026</div><div><h3>Speakers and Events Director</h3><p class="org">Brown College Democrats</p></div><p>I run our speaker events and debates. For the 2026 elections I also took 20+ students to canvass in Michigan. I got the housing and the cars, did a lot of the driving, and planned what we did once we got there.</p></li>
     <li data-c="Organizing"><div class="yr">2026–2027</div><div><h3>Chair of Student Activities</h3><p class="org">Undergraduate Council of Students · elected</p></div><p>I represent 450+ student organizations to the administration, and I overhauled how clubs get recognized and funded.</p></li>
     <li data-c="Organizing"><div class="yr">2023–2025</div><div><h3>Founder, DECA chapter</h3><p class="org">Olathe Northwest High School</p></div><p>Started the chapter and grew it to 60+ members who placed consistently at competitions.</p></li>
     <li data-c="Organizing"><div class="yr">2021–2025</div><div><h3>Policy debate</h3><p class="org">Olathe Northwest High School · State qualifier</p></div><p>Where I picked up my research habits.</p></li>
@@ -492,50 +492,91 @@ footer .c{font-size:14px;text-align:right}
   <p class="c">© 2026 Inderjot Singh<br>inderjot.org</p>
 </div></footer>
 
+<script src="lib/lenis.min.js"></script>
 <script>
 {
 const NS = "http://www.w3.org/2000/svg";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const GA = Math.PI * (3 - Math.sqrt(5));
 
-/* footage that plays as you scroll */
+/* gentle wheel and link scrolling (Lenis, lib/); touch screens and reduced motion keep the browser's own */
+if (window.Lenis && !reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) new Lenis({autoRaf:true, lerp:.12, anchors:true});
+
+/* footage that plays as you scroll: still frames drawn on a canvas, because jumping around inside a video stutters */
 const clamp = x => Math.max(0, Math.min(1, x));
-const vh = document.getElementById("vh"), vb = document.getElementById("vb"), vd = document.getElementById("vd");
+const vd = document.getElementById("vd");
 const tall = matchMedia("(max-aspect-ratio: 4/5)").matches;
-/* load each clip whole, so the browser can jump to any frame */
-const loadClip = (v, url) => fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { v.src = URL.createObjectURL(b); }).catch(() => { v.src = url; });
-loadClip(vh, tall ? "media/sunrise-tall.mp4" : "media/sunrise.mp4");
-document.getElementById("hposter").src = tall ? "media/sunrise-tall.jpg" : "media/sunrise.jpg";
-vh.poster = document.getElementById("hposter").src;
+/* a .frames file is a count, then each frame's byte length (uint32, little-endian), then the WebP frames */
+const clip = canvas => {
+  const ctx = canvas.getContext("2d"), ready = new Map(), busy = new Set();
+  let blobs = [], want = 0, dir = 1, shown = -1;
+  const paint = () => {
+    let best = -1;
+    for (const k of ready.keys()) if (best < 0 || Math.abs(k - want) < Math.abs(best - want)) best = k;
+    if (best < 0 || best === shown) return;
+    const b = ready.get(best);
+    if (canvas.width !== b.width) { canvas.width = b.width; canvas.height = b.height; }
+    ctx.drawImage(b, 0, 0); shown = best;
+  };
+  const decode = k => {
+    if (k < 0 || k >= blobs.length || ready.has(k) || busy.has(k) || busy.size > 5) return;
+    busy.add(k);
+    createImageBitmap(blobs[k]).then(b => { busy.delete(k); if (Math.abs(k - want) > 14) b.close(); else { ready.set(k, b); paint(); } ahead(); }, () => busy.delete(k));
+  };
+  const ahead = () => { decode(want); for (let i = 1; i <= 8; i++) decode(want + i * dir); decode(want - dir); };
+  return {
+    load: url => fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(buf => {
+      const v = new DataView(buf), n = v.getUint32(0, true); let at = 4 * (n + 1);
+      blobs = Array.from({length:n}, (_, i) => { const len = v.getUint32(4 * (i + 1), true), b = new Blob([new Uint8Array(buf, at, len)], {type:"image/webp"}); at += len; return b; });
+      ahead();
+    }).catch(() => {}), /* the poster stays up */
+    seek: p => {
+      if (!blobs.length) { want = 0; return; }
+      const k = Math.round(p * (blobs.length - 1));
+      if (k === want && shown === k) return;
+      if (k !== want) dir = k > want ? 1 : -1;
+      want = k;
+      for (const [q, b] of ready) if (Math.abs(q - want) > 14) { b.close(); ready.delete(q); }
+      paint(); ahead();
+    }
+  };
+};
+const hero = clip(document.getElementById("vh")), bloom = clip(document.getElementById("vb"));
+const poster = document.getElementById("hposter");
+if (tall) poster.src = "media/sunrise-tall.jpg";
+hero.load(tall ? "media/sunrise-tall.frames" : "media/sunrise.frames");
+const closer = document.getElementById("closer");
+const early = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { early.disconnect(); bloom.load(tall ? "media/bloom-small.frames" : "media/bloom.frames"); } }, {rootMargin:"300% 0px"});
+early.observe(closer);
 const scrubs = [];
-const scrub = (sec, vid, onP) => { const s = {sec, vid, onP, cur:0, on:false}; scrubs.push(s); new IntersectionObserver(es => { s.on = es[0].isIntersecting; }).observe(sec); };
+const scrub = (sec, film, onP) => { const s = {sec, film, onP, cur:-1, on:false}; scrubs.push(s); new IntersectionObserver(es => { s.on = es[es.length - 1].isIntersecting; }).observe(sec); };
 const progress = sec => { const r = sec.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
 const hcopy = document.getElementById("hcopy"), cue = document.getElementById("cue");
-scrub(document.getElementById("top"), vh, p => { hcopy.style.opacity = (1 - clamp((p - .45) / .35)).toFixed(3); hcopy.style.transform = `translateY(${(-p * 60).toFixed(1)}px)`; cue.style.opacity = (1 - clamp(p * 6)).toFixed(2); });
-loadClip(vb, "media/bloom.mp4");
-const cap = document.getElementById("cap"), say = document.getElementById("say");
-scrub(document.getElementById("closer"), vb, p => {
+scrub(document.getElementById("top"), hero, p => { hcopy.style.opacity = (1 - clamp((p - .45) / .35)).toFixed(3); hcopy.style.transform = `translateY(${(-p * 60).toFixed(1)}px)`; cue.style.opacity = (1 - clamp(p * 6)).toFixed(2); });
+const cap = document.getElementById("cap"), say = document.getElementById("say"), sides = document.querySelectorAll(".closer .side");
+scrub(closer, bloom, p => {
   const e = clamp((p - .1) / .6), e2 = e * e * (3 - 2 * e);
   const w0 = Math.min(innerWidth * .34, 300), h0 = Math.min(innerHeight * .6, 520);
   cap.style.width = (w0 + (innerWidth - w0) * e2).toFixed(1) + "px";
   cap.style.height = (h0 + (innerHeight - h0) * e2).toFixed(1) + "px";
   cap.style.borderRadius = ((1 - e2) * 999).toFixed(0) + "px";
-  document.querySelectorAll(".closer .side").forEach(x => { x.style.opacity = (1 - clamp(e * 2.5)).toFixed(2); });
+  sides.forEach(x => { x.style.opacity = (1 - clamp(e * 2.5)).toFixed(2); });
   say.style.opacity = clamp((p - .72) / .15).toFixed(2);
 });
-const tick = () => {
+let last = 0;
+const tick = t => {
+  const ease = 1 - Math.exp(-Math.min(100, t - last) / 60); last = t;
   for (const s of scrubs) {
     if (!s.on) continue;
-    const p = progress(s.sec); s.onP(p);
-    const d = s.vid.duration;
-    if (d && !reduce) { s.cur += (p * (d - .05) - s.cur) * .18; if (!s.vid.seeking && Math.abs(s.vid.currentTime - s.cur) > .02) s.vid.currentTime = s.cur; }
+    const p = progress(s.sec);
+    if (p !== s.p) { s.p = p; s.onP(p); }
+    s.cur = s.cur < 0 || Math.abs(p - s.cur) < .001 ? p : s.cur + (p - s.cur) * ease;
+    s.film.seek(reduce ? 1 : s.cur);
   }
   requestAnimationFrame(tick);
 };
-if (reduce) { [vh, vb].forEach(v => v.addEventListener("loadedmetadata", () => { v.currentTime = v.duration - .05; })); }
+addEventListener("resize", () => scrubs.forEach(s => { s.p = -1; }));
 requestAnimationFrame(tick);
-/* phones only show video frames after a first play; play and pause once on the first touch */
-addEventListener("touchstart", () => { [vh, vb].forEach(v => { const q = v.play(); if (q) q.then(() => v.pause()).catch(() => {}); }); }, {once:true, passive:true});
 /* footer loops quietly while on screen */
 new IntersectionObserver(es => { if (es[0].isIntersecting && !reduce) { if (!vd.src) vd.src = "media/dusk.mp4"; vd.play().catch(() => {}); } else vd.pause(); }).observe(vd);
 
