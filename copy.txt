@@ -550,7 +550,7 @@ tap name: Tap
 tap: Jump
 last lantern: Back to the last lantern
 tidy: Put everything back
-thanks: This field exists because I played [Bruno Simon’s](https://bruno-simon.com) and wanted to build one too.
+thanks: This field is inspired by [Bruno Simon](https://bruno-simon.com).
 start over: Start my achievements over
 empty closet: Nothing yet. Things you find out there end up here.
 not found: Not found yet
@@ -834,7 +834,7 @@ rain got: Inder, then jot.
 
 lanterns name: Every color
 lanterns how: Light all seven lanterns.
-lanterns got: The white one takes all seven.
+lanterns got: The White Lantern takes all seven.
 
 wish name: Make a wish
 wish how: Blow every dandelion.
@@ -858,7 +858,7 @@ grass got: You did nothing for a while. Good.
 
 edge name: The edge
 edge how: Walk until the fence stops you.
-edge got: Past it, probably the sea.
+edge got: Eren was sure the sea was past the walls.
 
 flush name: Royal flush
 flush how: Find five cards hidden around the field.
@@ -870,11 +870,11 @@ deal got: Reshuffling helped.
 
 both name: Both at once
 both how: Stand between the two stones and get the pose right.
-both got: Not one or the other.
+both got: Not one or the other. Ask Gogeta.
 
 vase name: Fifteen in a vase
 vase how: Finish the painting.
-vase got: He hung them for a friend who was coming to stay.
+vase got: Van Gogh hung his for a friend who was coming to stay.
 
 all name: All of it
 all how: Find everything else.
@@ -890,15 +890,15 @@ bruno got: One of them has fur.
 
 shoes name: No place like it
 shoes how: Follow the yellow bricks and try something on.
-shoes got: Olathe’s a long walk in heels.
+shoes got: Dorothy’s were silver in the book.
 
 sweater name: Ever true
 sweater how: Borrow something from the bronze bear.
-sweater got: Strength, courage, endurance, and a sweater.
+sweater got: Strength, courage, endurance, and a sweater. Go Bruno.
 
 tower name: Fourteenth floor
 tower how: Clear a row in the library windows.
-tower got: Somebody did this for real once.
+tower got: Tech House really played Tetris on the SciLi in 2000.
 
 dhol name: Dhol
 dhol how: Play the drum in the mustard field.
@@ -922,11 +922,11 @@ bus got: Thanks, Zohran.
 
 porch name: More perfect
 porch how: Try the radio, the hat and the jacket on the porch.
-porch got: Not perfect. More perfect.
+porch got: FDR had the radio, Lincoln had the hat, and the tan suit was fine.
 
 asked name: Who asked?
 asked how: Talk to all three machines.
-asked got: One helped. One chose. One decided.
+asked got: Clippy offered. The Iron Giant chose. HAL decided.
 
 shelf name: Well read
 shelf how: Find the bookshelf.
@@ -946,11 +946,11 @@ sundae got: The first eight were fine.
 
 gathering name: The gathering
 gathering how: Sit with the cats.
-gathering got: Every full moon. One came in costume.
+gathering got: ThunderClan saved you a spot. The one in the bear ears is new.
 
 picnic name: Just right
 picnic how: Try everything on the blanket.
-picnic got: One of them smelled like strawberries.
+picnic got: The Care Bears did the rainbow. Nobody trusts Lotso.
 
 movies name: Movie night
 movies how: Find the screen in the south field.
@@ -958,167 +958,167 @@ movies got: Everybody gets a seat.
 
 stay name: Behind the bookcase
 stay how: Push a book off the shelf.
-stay got: It was you the whole time.
+stay got: Murph was right about the ghost.
 
-prestige name: Three hats
+prestige name: The prestige
 prestige how: Keep throwing the switch.
-prestige got: They’re all yours. Take one.
+prestige got: Tesla’s machine works. That’s the problem.
 
 saber name: Kyber
 saber how: Pick up what someone left in the rock.
-saber got: A different color every time.
+saber got: Some Jedi left it in a rock. Wrong legend, right sword.
 
-wake name: Wake up
+wake name: Morning on Ferrix
 wake how: Strike the steel in the bell tower.
-wake got: The whole town heard that.
+wake got: The whole town heard that. Cassian too.
 
 indy name: The golden seed
 indy how: Take it. Then run.
-indy got: The hat’s yours now.
+indy got: The hat’s yours now, Dr. Jones.
 
 arms name: You know the pose
 arms how: Stand in the mustard and open your arms.
-arms got: The train can wait.
+arms got: Shah Rukh Khan does it better. He always does.
 
 carp name: Bread for the carp
 carp how: Feed the fish from the bridge.
-carp got: See you Tuesday.
+carp got: See you Tuesday, Shoko.
 
 lego name: Barefoot
 lego how: Step on the wrong thing.
-lego got: Everything was fine until that.
+lego got: Everything was awesome until that one.
 
 strings name: No strings
 strings how: Cut the last one.
-strings got: It stood up by itself. Then it looked around.
+strings got: Ultron would be proud. Don’t tell Tony.
 
 cape name: Kansas kid
 cape how: Something landed in the south field. Find it.
-cape got: Raised on a farm, runs on sunlight.
+cape got: Clark Kent’s from Kansas too.
 
 bat name: Very, very dark gray
 bat how: Switch on the lamp made of bricks.
-bat got: And sometimes black.
+bat got: Lego Batman says it’s his best one yet.
 
 web name: Thwip
 web how: Bounce on the web three times.
-web got: The neighborhood’s fine tonight.
+web got: Your friendly neighborhood sunflower.
 
 offbeat name: Offbeat
 offbeat how: Take the headphones off the sunflower.
-offbeat got: You don’t have to know the words.
+offbeat got: Miles doesn’t know all the words either.
 
 claws name: Three scratches
 claws how: Pull something out of the stump.
-claws got: The best there is, and it isn’t very nice.
+claws got: Easy, bub. Logan’s going to want those back.
 
 planks name: Same boat
 planks how: Replace every plank.
-planks got: So which one is it now?
+planks got: So which boat is it now? Theseus asked. So did Vision.
 
 listen name: Eyes closed
 listen how: Borrow the cane and listen.
-listen got: The rain draws everything.
+listen got: Matt Murdock hears the rain like this.
 
 herald name: Herald
 herald how: Ride the silver board across the river.
-herald got: Beautiful form. Terrible news.
+herald got: That’s the Silver Surfer’s board. Galactus isn’t far behind.
 
 fourth name: Fourth wall
 fourth how: Step through the red frame.
-fourth got: Hi. Yes, you.
+fourth got: Deadpool’s been talking to you this whole time.
 
 tea name: White lotus
 tea how: Sit down for tea.
-tea got: Better shared.
+tea got: Uncle Iroh says it’s better shared.
 
 adventure name: What time is it?
 adventure how: Ask the sundial.
-adventure got: You already knew.
+adventure got: Finn and Jake already knew.
 
 stop name: Five seconds
 stop how: Stop time.
-stop got: Somebody else got nine.
+stop got: Dio got nine.
 
 trade name: Equivalent exchange
 trade how: Make a trade inside the circle.
-trade got: You gave up one body and got another.
+trade got: You gave up one body and got another. Ed and Al wouldn’t recommend it.
 
 dash name: Arms back
 dash how: Run flat out for five seconds.
-dash got: It isn’t faster. I checked.
+dash got: It isn’t faster. Naruto does it anyway.
 
 bike name: No license
 bike how: Find the bicycle and ride it.
-bike got: He loses, and he still shows up.
+bike got: Mumen Rider loses, and he still shows up.
 
 pineapple name: Nobody’s home
 pineapple how: Swim out to the pineapple.
-pineapple got: Try the grill.
+pineapple got: SpongeBob’s at work.
 
 sword name: No enemies
 sword how: Find the sword and leave it where it is.
-sword got: Strong enough to be gentle.
+sword got: Thorfinn got strong enough to be gentle.
 
 friend name: Hello, friend
 friend how: Put a coin in the arcade machine.
-friend got: Somebody turned everything off.
+friend got: Mr. Robot turned everything off.
 
 saturday name: Saturday morning
 saturday how: Flip through every channel.
-saturday got: Five more minutes.
+saturday got: Cartoon Network, then Boomerang, then five more minutes.
 
 over name: Past nine thousand
 over how: Power up until the gauge breaks.
-over got: The gauge was probably wrong.
+over got: Vegeta’s going to need a new scouter.
 
 mimic name: One percent
 mimic how: Open the chest.
-mimic got: There was a chance it wasn’t.
+mimic got: Frieren would open the next one too.
 
 tickets name: Two tickets
 tickets how: Find the jacket by the paper moon.
-tickets got: One seat’s still empty.
+tickets got: David’s jacket. Lucy’s moon.
 
 ropes name: Area code
 ropes how: Swing through the ropes.
-ropes got: The biggest little one out there.
+ropes got: Six one nine. Rey Mysterio makes it look easy.
 
-planet name: All the way around
+planet name: Around the galaxy
 planet how: Run around the smallest planet.
-planet got: Back where you started, upside down and all.
+planet got: Mario does this without getting dizzy.
 
 cheat name: Cheat code
 cheat how: Up, up, down, down. You know the rest.
-cheat got: Thirty more lives.
+cheat got: Contra gives you thirty lives for that.
 
-gems name: Ten, held
+gems name: Gem grab
 gems how: Hold ten gems until the count runs out.
-gems got: Nobody jumped the wall this time.
+gems got: Nobody jumped the wall this time. Spike’s star player.
 
 cube name: First night
 cube how: Punch the square tree.
-cube got: Wood first. Then somewhere to hide.
+cube got: Minecraft rules. Wood first, then somewhere to hide.
 
-stoop name: The stoop
+stoop name: Leap of faith
 stoop how: Climb the lookout. Step off.
-stoop got: Two hundred miles an hour, for the right bird.
+stoop got: Ezio never misses the hay. Neither does the falcon.
 
-shortcut name: Shortcut
+shortcut name: Warp zone
 shortcut how: Go down the pipe.
-shortcut got: Skipped straight to the end.
+shortcut got: Mario takes this one to work.
 
 tall name: Tall grass
 tall how: Walk through it until something walks back.
-tall got: Gone before you got a good look.
+tall got: That was Zeraora, and Marshadow was in your shadow the whole time.
 
 snore name: Road block
-snore how: Play the flute for whoever’s asleep on the path.
-snore got: It only moves for music.
+snore how: Somebody’s asleep on the path. Play the flute.
+snore got: Snorlax only moves for the flute too.
 
 rhythm name: Without rhythm
 rhythm how: Start the thumper. Get off the sand.
-rhythm got: It always hears you.
+rhythm got: Paul Atreides walks better than you do. The worm noticed.
 
 
 # ---------- What you can do, and what gets said when you do it ----------
@@ -1153,9 +1153,9 @@ piano quiet: Turn the sound on for this one.
 topping: Add a topping
 topping more: Add another
 sword: Leave it, and plant wheat
-steel: Strike the steel
+steel: Ring in the day, like on Ferrix
 coin: Insert coin
-coin says: Hello, friend.
+coin says: Hello, friend. Elliot says hi.
 hello: Say hi
 knock: Knock
 knock again: Knock again
@@ -1173,7 +1173,7 @@ dhol: Play the dhol
 arms: Open your arms
 screen: Movie night
 tea: Share some tea
-tea says: Jasmine.
+tea says: Jasmine. Iroh made it.
 time: What time is it?
 time says: Adventure time.
 stop: Stop time
@@ -1188,7 +1188,7 @@ bike off: Hop off
 books: Look through the books
 push says: The second hand moves.
 pineapple: Knock on the pineapple
-pineapple says: Nobody’s home. The grill must be on.
+pineapple says: Nobody’s home. SpongeBob must be at the grill.
 carp: Feed the carp
 lamp: Switch it on
 mic: Take the mic
@@ -1208,18 +1208,18 @@ paint: Add one more
 paint done: Stand back and look
 paint says: Yellow on yellow on yellow.
 lawn: Plant one
-lawn says: There’s something on the lawn.
+lawn says: Crazy Dave would be proud.
 cats: Sit with them
 phones: Take the headphones
 phones back: Put them back
 flute: Play the flute
-flute says: It rolled over.
+flute says: It rolled over. Works on Snorlax too.
 pose 1: Three steps in
 pose 2: Arms over
 pose 3: Touch fingertips
 pose says 1: Mirror each other.
 pose says 2: Same angle. Don’t laugh.
-pose says 3: Now it’s both.
+pose says 3: That’s how Goku and Vegeta do it.
 charge: Power up
 charge 1: The rocks are floating.
 charge 2: That’s not even all of it.
@@ -1231,7 +1231,7 @@ climb says: Step off the end.
 pipe: Go down
 pipe says: You smell like a basement.
 thumper: Set it going
-thumper says: Get off the sand.
+thumper says: Get off the sand. Shai-Hulud’s coming.
 chest: Open it
 chest says: It’s dark in here.
 jacket: Try it on
@@ -1261,7 +1261,7 @@ gems count: {n}
 gems: {n} of 10
 toys: Open the toy box
 monkey: Offer a hat
-monkey says: It’s keeping that.
+monkey says: It’s keeping that. Diddy Kong started a trend.
 planet: Hop up
 planet down: Hop down
 planet says: Pick a direction.
@@ -1281,47 +1281,47 @@ lunch: Stack the lunchboxes
 
 # button | what happens. These go in order, and you can add more.
 [field picnic]
-- Try the honey | Time for a little something.
-- Try the noodles | There’s no secret ingredient.
-- Smell the strawberry | Don’t trust it.
-- Pick up the stick | Speak softly.
-- Stack the lunchboxes | Biggest on the bottom. Always.
+- Try the honey | Pooh’s on his second jar.
+- Try the noodles | Po made too many. On purpose.
+- Smell the strawberry | That’s Lotso’s. Don’t trust the hug.
+- Pick up the stick | Teddy Roosevelt left it. Speak softly.
+- Stack the lunchboxes | Grizz, then Panda, then Ice Bear.
 
 # the porch, and the old radio by the three machines. Change show to off to take both out of the field
 [field porch]
 show: on
-- Turn on the radio | Good evening, friends.
-- Look inside the hat | There’s a letter folded in the band.
-- Admire the jacket | It looked fine.
+- Turn on the radio | FDR’s on. The whole street went quiet.
+- Look inside the hat | Lincoln kept his mail in here.
+- Admire the jacket | Obama wore tan. It looked fine.
 old radio: Turn the dial
-old radio says: “…public policy could itself become the captive of a scientific-technological elite.”
+old radio says: “…public policy could itself become the captive of a scientific-technological elite.” Eisenhower, 1961.
 
 [field channels]
-- Turn on the TV | It’s 1992 on this channel.
-- Next channel | Two guys are supposed to be raking those.
-- Next channel | A hundred and four days, and this is day one.
-- Next channel | No grown-ups past the ladder.
-- Next channel | A quarter gets you all three.
-- Next channel | Seven of them, and one wish.
-- Next channel | Jump on it. No, on it.
-- Next channel | First one off the edge loses.
+- Turn on the TV | It’s 1992, and the X-Men theme’s already stuck in your head.
+- Next channel | Mordecai and Rigby are supposed to be raking those.
+- Next channel | Phineas and Ferb, day one of a hundred and four.
+- Next channel | Kids Next Door. No grown-ups past the ladder.
+- Next channel | Eddy says a quarter gets you all three.
+- Next channel | Seven Dragon Balls, one wish, and Goku wants lunch.
+- Next channel | Jump on it, Mario. No, on it.
+- Next channel | Smash Bros. First one off the edge loses.
 - Next channel | That’s all that’s on.
 
 [field rug]
-- Pick up the cookie | It’ll want a glass of milk.
-- Pour the milk | Now it’ll want a straw.
-- Open the picture book | The elephant’s worried. The pig isn’t.
-- Flip open the handheld | Two screens. The battery light’s red.
-- Wake up the tablet | Energy’s full again.
+- Pick up the cookie | If you give it to the mouse, he’ll want milk.
+- Pour the milk | Now he’ll want a straw.
+- Open the picture book | Gerald’s worried. Piggie isn’t.
+- Flip open the DS | Two screens. The battery light’s red.
+- Wake up the iPad | Contest of Champions. Energy’s full again.
 
 # the chalkboard outside the library. Button | what the teacher says.
 [field attendance]
-- Take a seat | Muh-RYE-uh? Is there a Muh-RYE-uh?
-- Do you mean Maria? | I mean what I mean. Jo-SHOE-uh.
-- It’s Joshua | Not on this sheet. Em-EYE-lee?
-- She’s absent | Lucky her. In-der-JOT. Like you’re taking notes.
+- Take a seat | New teacher. Okay, A-A-Ron?
+- You mean Aaron? | It says A-A-Ron. I’m looking right at it.
+- Aaron’s here | Tim-O-Thee?
+- Timothy’s here too | Then Tim-O-Thee can tell me himself.
+- And me? | In-der-JOT. Like you’re taking notes.
 - It’s Indy | In-DYE. Got it. Like the color.
-- Close enough | Good. Tomorrow we do last names.
 
 # three machines. The last one leads to a question.
 [field helper]
@@ -1344,12 +1344,12 @@ ask: So was it just?
 
 [field looks]
 sign: Read the sign
-sign says: You’re in the middle of it.
+sign says: You’re in the middle of it. Courage lives here.
 notebook: Leave it where it fell
-notebook says: Good. The apple’s yours, though.
+notebook says: Light should’ve done that. Ryuk still wants the apple.
 box: What’s in the box?
-box says: Don’t eat it.
+box says: Don’t eat it. Yuji did.
 barbell: Lift it
-barbell says: Cream puff first.
+barbell says: Cream puff first. Mash insists.
 seeds: Look closer
-seeds says: Something very small has been at these.
+seeds says: Ant-Man got here first.

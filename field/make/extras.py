@@ -452,7 +452,7 @@ def twister(): m = Model(); [ring(m, .10 + .05 * i ** 1.35, .05 + .012 * i, .12 
 @model
 def oldradio():
     m = Model(); box(m, (.9, .55, .5), (0, 0, .25), "steel2", bevel=.03); box(m, (.72, .36, .50), (0, 0, .76), "wood2", bevel=.05); box(m, (.34, .02, .30), (-.15, -.185, .77), "hay2", bevel=0); [box(m, (.34, .015, .012), (-.15, -.20, .67 + .05 * i), "wood2", bevel=0) for i in range(5)]; flat(m, disc(.09, 16), T(.20, -.19, .83) @ UP, "lamp", .012, .9); [cyl(m, .03, .03, (.13 + .13 * i, -.18, .65), "gold", (math.pi / 2, 0, 0), n=10, bevel=.005) for i in range(2)]; tube(m, [(.30, .1, 1.0), (.44, .1, 1.55)], .010, "steel", 4); return m
-LETTERS = dict(N=[[(0, 0), (0, 2), (1, 0), (1, 2)]], O=[[(0, 0), (0, 2), (1, 2), (1, 0), (0, 0)]], W=[[(0, 2), (.25, 0), (.5, 1.2), (.75, 0), (1, 2)]], H=[[(0, 0), (0, 2)], [(1, 0), (1, 2)], [(0, 1), (1, 1)]], E=[[(1, 0), (0, 0), (0, 2), (1, 2)], [(0, 1), (.8, 1)]], R=[[(0, 0), (0, 2), (1, 2), (1, 1), (0, 1), (1, 0)]])
+LETTERS = {"-": [[(.15, 1), (.85, 1)]], "A": [[(0, 0), (.5, 2), (1, 0)], [(.22, .85), (.78, .85)]], "T": [[(0, 2), (1, 2)], [(.5, 2), (.5, 0)]], "I": [[(.5, 0), (.5, 2)]], "M": [[(0, 0), (0, 2), (.5, .9), (1, 2), (1, 0)]], "D": [[(0, 0), (0, 2), (.55, 2), (1, 1.5), (1, .5), (.55, 0), (0, 0)]], "J": [[(1, 2), (1, .45), (.65, 0), (.3, 0), (0, .45)]]} | dict(N=[[(0, 0), (0, 2), (1, 0), (1, 2)]], O=[[(0, 0), (0, 2), (1, 2), (1, 0), (0, 0)]], W=[[(0, 2), (.25, 0), (.5, 1.2), (.75, 0), (1, 2)]], H=[[(0, 0), (0, 2)], [(1, 0), (1, 2)], [(0, 1), (1, 1)]], E=[[(1, 0), (0, 0), (0, 2), (1, 2)], [(0, 1), (.8, 1)]], R=[[(0, 0), (0, 2), (1, 2), (1, 1), (0, 1), (1, 0)]])
 @model
 def nowhere():
     m = Model(); tube(m, [(0, 0, 0), (.05, 0, 1.2), (.16, .02, 2.3)], .075, "wood2", 7)
@@ -575,13 +575,27 @@ def attendance():
     with m.under(T(0, -.02, 1.42) @ R(-.08, "X")):
         box(m, (1.86, .07, 1.24), (0, 0, 0), "wood", bevel=.02); box(m, (1.70, .03, 1.08), (0, -.035, 0), "felt", bevel=0); box(m, (1.7, .12, .05), (0, -.08, -.62), "wood3", bevel=.01)
         for x in (-.5, -.38, .3): box(m, (.09, .025, .025), (x, -.10, -.585), "white", bevel=0)
-        for i in range(6):   # each name as a scribble, some with a cross beside it
-            y = .40 - i * .155; x = -.52; pts = [(x, -.058, y)]
-            while x < -.15 + .5 * q.random(): x += .035 + .02 * q.random(); pts.append((x, -.058, y + (.045 if len(pts) % 2 else -.03) * (.5 + q.random())))
-            tube(m, pts, .008, "white", 4)
-            for d in ((-1, 1) if i in (0, 1, 3) else (0,)): tube(m, [(-.70, -.058, y - .04 * d), (-.62, -.058, y + .04 * d)], .009, "petaltip" if i == 3 else "white", 4)
-        tube(m, [(.34, -.058, .30), (.46, -.058, .40), (.58, -.058, .28), (.52, -.058, .20), (.52, -.058, .12)], .010, "white", 5); box(m, (.03, .01, .03), (.52, -.058, .05), "white", bevel=0)
+        for i, name in enumerate(("A-A-RON", "TIM-O-THEE", "IN-DER-JOT")):   # the class list, in chalk
+            y, w = .22 - i * .30, .142; x0 = -len(name) * w / 2 + .10
+            for j, ch in enumerate(name): [tube(m, [(x0 + j * w + a * .098, -.058, y + b * .098) for a, b in l], .016, "petaltip" if i == 2 else "white", 4, .55) for l in LETTERS[ch]]
+        tube(m, [(-.70, -.058, .47), (.70, -.058, .47)], .008, "white", 4)
     box(m, (.62, .42, .05), (-.1, -1.45, .66), "wood3", bevel=.02); [box(m, (.05, .05, .64), (-.1 + a * .26, -1.45 + b * .16, .32), "steel2", bevel=0) for a in (-1, 1) for b in (-1, 1)]; ball(m, .07, (.08, -1.42, .75), "red", n=10, k=6)
+    return m
+@hang
+def pineapple():
+    """somebody's cottage, wood door and shutters, a hammock's worth of porch light"""
+    m = Model(); ball(m, (1.05, 1.05, 1.4), (0, 0, 1.15), "petal2", n=26, k=18)
+    for r in range(8):
+        for i in range(14):
+            ph = (r + .8) / 9.2 * math.pi; a = (i + r % 2 * .5) / 14 * TAU; x, y, z = math.sin(ph) * math.cos(a), math.sin(ph) * math.sin(a), math.cos(ph)
+            ball(m, .13, (1.02 * x, 1.02 * y, 1.15 + 1.37 * z), "petaltip" if (i + r) % 3 else "petal", n=6, k=4)
+    for l in range(3):
+        for i in range(8 - l): blade(m, 1.15 - l * .1, .2, "green" if (i + l) % 2 else "green2", T(0, 0, 2.45) @ R((i + l * .4) / (8 - l) * TAU, "Z") @ R(.7 + l * .33, "X"), curl=-.25, nx=2, ny=5)
+    box(m, (.66, .20, 1.00), (0, -.98, .60), "wood2", bevel=.03); [box(m, (.17, .04, .86), (x, -1.09, .58), "red", bevel=.01) for x in (-.18, 0, .18)]; ball(m, .035, (.20, -1.13, .56), "gold", n=8, k=5)
+    box(m, (1.0, .46, .06), (0, -1.16, 1.18), "wood", (.28, 0, 0), .02); box(m, (.9, .5, .10), (0, -1.25, .06), "stone3", bevel=.03)
+    for x, y, z, r in ((-.68, -.80, 1.55, -.70), (.70, -.78, 1.45, .74)):   # square windows, one shutter each side
+        with m.under(T(x, y, z) @ R(r, "Z")): box(m, (.34, .10, .38), (0, 0, 0), "cream", bevel=.02); box(m, (.26, .12, .30), (0, 0, 0), "lamp", bevel=0, glow=.6); box(m, (.02, .13, .30), (0, 0, 0), "cream", bevel=0); [box(m, (.13, .06, .40), (s * .25, .02, 0), "teal", bevel=.01) for s in (-1, 1)]
+    cyl(m, .13, .16, (.52, -1.30, .10), "brick", n=12); [blade(m, .34, .07, "leaf", T(.52, -1.30, .24) @ R(i * 1.26, "Z") @ R(.9, "X"), nx=1, ny=3) for i in range(5)]
     return m
 @hang
 def peanutcup(): m = Model(); n = 24; vs = [(r * (1 + .035 * (-1) ** j * k) * math.cos(j / n * TAU), r * (1 + .035 * (-1) ** j * k) * math.sin(j / n * TAU), z) for r, z, k in ((.21, -.13, 1), (.31, .06, 1), (.29, .10, .3), (.20, .085, 0)) for j in range(n)]; m.add(vs, [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(3) for j in range(n)] + [list(range(n))[::-1], [3 * n + j for j in range(n)]], np.eye(4), "bark"); return m

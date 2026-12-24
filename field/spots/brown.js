@@ -1,6 +1,6 @@
 /* Two places I'm from: the bear, the library and the yellow bricks at one end, and Nowhere at the other. */
-const PORCH = [-43, -28.5, .22], TOWER = [-9, -52.6], ROLL = [-4.4, -49.2], BEAR = [5.6, -26.9, -.45];
-export const CLEAR = [[BEAR[0], BEAR[1], 2.4], [1.8, -23.8, 1.2], [-46, 7.5, 2.8], [PORCH[0], PORCH[1], 4], [-40.4, -24.6, 2], [TOWER[0], TOWER[1], 4.4], [-7, -48, 2], [ROLL[0], ROLL[1], 2.2], [-3.2, -46.4, 1.6], [-5, -45, 1]];
+const PORCH = [-43, -28.5, .22], TOWER = [-9, -52.6], ROLL = [-4.2, -49.6], BEAR = [5.6, -26.9, -.45];
+export const CLEAR = [[BEAR[0], BEAR[1], 2.4], [1.8, -23.8, 1.2], [-46, 7.5, 2.8], [PORCH[0], PORCH[1], 4], [-40.4, -24.6, 2], [TOWER[0], TOWER[1], 4.4], [-7, -48, 2], [ROLL[0], ROLL[1], 2.7], [-3.2, -46.4, 1.6], [-5, -45, 1]];
 
 export default ({T, U, V, put, many, mesh, scene, puff, api, spot, beats, wall, paint}) => {
   const w = (k, fills) => api.w(k, fills), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, k) => 1 - Math.exp(-dt * k);
@@ -48,6 +48,7 @@ export default ({T, U, V, put, many, mesh, scene, puff, api, spot, beats, wall, 
       cells.forEach((_, i) => { const j = Math.floor(i / COLS); let c, k = 1; if (on) { const v = here.has(i) ? hue : grid[j][i % COLS]; c = LOOK[v]; if (full.includes(j)) { c = [1, 1, .9]; k = .5 + .5 * Math.cos(flash * 26); } } else { const lit = late[i] < .12 + dark * .42; c = lit ? LOOK[1] : LOOK[0]; k = lit ? .35 + dark * .6 : 1; } light(i, c, k); }); panes.instanceColor.needsUpdate = true; }); cells.forEach((_, i) => light(i, LOOK[0])); }
 
   /* ---------- class is in session ---------- */
-  { const [X, Z] = ROLL, R = .38, at = (x, z) => [X + x * Math.cos(R) + z * Math.sin(R), Z - x * Math.sin(R) + z * Math.cos(R)]; put("attendance", X, Z, {r:R, s:1.1}); wall([...at(-.7, 0), .4], [...at(0, 0), .4], [...at(.7, 0), .4], [...at(-.1, 1.6), .42]);
-    api.talk(...at(1.1, 1.7), "field attendance", {r:2.4, y:3, up:3.7, each:() => api.play("tick")}); }
+  { const [X, Z] = ROLL, R = .5, S = 1.5, at = (x, z) => [X + (x * Math.cos(R) + z * Math.sin(R)) * S, Z + (-x * Math.sin(R) + z * Math.cos(R)) * S]; put("attendance", X, Z, {r:R, s:S}); wall([...at(-.75, 0), .5], [...at(0, 0), .5], [...at(.75, 0), .5], [...at(-.1, 1.45), .5]);
+    const desk = at(1.0, 1.35); api.talk(...desk, "field attendance", {r:2.6, y:.2, up:5.1, each:() => api.play("tick")});
+    beats.push((dt, me) => { if (Math.hypot(me.x - desk[0], me.z - desk[1]) < 2.6 && me.speed < 1) api.look(.74, 1.7); }); }
 };

@@ -99,7 +99,7 @@ const join = () => { both = true; be("both"); world.puff(me.x, me.y + 1, me.z, c
 picks.forEach(b => b.addEventListener("click", () => be(b.dataset.who)));
 
 /* ---------- words over things ---------- */
-let talk = null; const say = (x, y, z, text, long = 3) => { talk = {x, y, z, until:U.uTime.value + long}; if (!text) { talk = null; $("say").classList.remove("on"); return; } $("say").firstElementChild.textContent = text; $("say").classList.add("on"); };
+let talk = null; const say = (x, y, z, text, long = 3) => { talk = {x, y, z, until:U.uTime.value + long}; if (!text) { talk = null; $("say").classList.remove("on"); return; } $("say").firstElementChild.textContent = text.replace(/-/g, "\u2011"); $("say").classList.add("on"); };
 /* places you can be held: up on a beam, or on something that turns under you */
 let roost = null, pin = null, wish = null, dropped = false;
 Object.assign(world.finds.api, {medal, say, touch:coarse, calm:reduce, loud:() => sound.on(), play:(name, v) => sound.play(name, v), table:() => sheet("table"), note:() => sheet("thanks"), sheet, wear, on, have:k => owned.has(k), who:() => who, be, join, swap:turn, visit:i => visit(i),
