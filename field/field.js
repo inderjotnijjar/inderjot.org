@@ -64,7 +64,7 @@ const sky = add(new T.Mesh(new T.SphereGeometry(700, 32, 20), new T.ShaderMateri
       c=mix(c,cl,m*.62);
       vec2 sg=d.xz/(d.y+.35)*62.; vec2 si=floor(sg); float sh=hash(si); float st=step(.975,sh)*smoothstep(.11,.03,length(fract(sg)-.5-.3*(vec2(hash(si+3.),hash(si+9.))-.5))); c+=st*(1.-smoothstep(0.,.35,uDay))*smoothstep(.25,.6,d.y)*.7*(1.-m);
     }
-    float a=dot(d,uSun); c=mix(c,mix(vec3(1.,.93,.70),vec3(1.,1.,.94),uDay),smoothstep(.99885,.99915,a)*smoothstep(-.012,.004,d.y));
+    float a=dot(d,uSun); c=mix(c,max(c,mix(vec3(1.,.93,.70),vec3(1.),uDay)),smoothstep(.99885,.99915,a)*smoothstep(-.012,.004,d.y));
     gl_FragColor=vec4(c,1.); }`})));
 sky.renderOrder = -1;
 
@@ -133,7 +133,7 @@ void main(){
   float d=distance(b,uCam.xz);
   if(uWrap>.5){
     float off=abs(b.x-pathX(b.y)); S*=step(1.5+iVar.x*.6,off)*smoothstep(uR,uR-7.,d)*smoothstep(.5,1.3,d);
-    for(int i=0;i<5;i++) S*=step(1.7,distance(b,uSpots[i]));
+    for(int i=0;i<5;i++) S*=step(2.7,distance(b,uSpots[i]));
     H*=min(1.,S/iPos.w*1.2);
   }
   float open=iVar.y, awake=uWrap>.5?max(smoothstep(.15,.8,uDay+iVar.x*.2),smoothstep(24.,8.,d)):open;
@@ -219,7 +219,9 @@ hold.addEventListener("contextmenu", e => e.preventDefault());
 
 const stand = i => ({x:pathX(SPOTS[i].z + 3.6) * .8 + SPOTS[i].x * .2, z:SPOTS[i].z + 3.6});
 const nextUp = () => { const n = SPOTS.findIndex((_, i) => !seen.has(i)); return n; };
-const goTo = i => { const t = i < 0 ? {x:pathX(END), z:END + 2} : stand(i); auto = {i, t, look:true}; if (reduce) { me.x = t.x; me.z = t.z; me.pitch = i < 0 ? .1 : .16; me.yaw = i < 0 ? heading(t.x, t.z - 9) : heading(SPOTS[i].x, SPOTS[i].z); auto = null; } };
+/* once you arrive, look a little past the flower so the words don't cover it */
+const face = i => heading(SPOTS[i].x, SPOTS[i].z) - (innerWidth > 720 ? .26 : 0), tilt = () => innerWidth > 720 ? .16 : .02;
+const goTo = i => { const t = i < 0 ? {x:pathX(END), z:END + 2} : stand(i); auto = {i, t, look:true}; if (reduce) { me.x = t.x; me.z = t.z; me.pitch = i < 0 ? .1 : tilt(); me.yaw = i < 0 ? 0 : face(i); auto = null; } };
 $("next").addEventListener("click", () => goTo(nextUp()));
 $("start").addEventListener("click", () => { going = true; document.body.classList.add("going"); $("next").focus({preventScroll:true}); });
 
@@ -252,9 +254,9 @@ const step = dt => {
     /* follow the path while the flower is far, then walk straight to it */
     const ahead = Math.sign(dz) * Math.min(5, Math.abs(dz)), tx = Math.abs(dz) > 7 ? pathX(me.z + ahead) : auto.t.x, tz = Math.abs(dz) > 7 ? me.z + ahead : auto.t.z, l = Math.hypot(tx - me.x, tz - me.z) || 1;
     const sp = Math.min(6.2, 1 + d * 1.1); me.v += (sp - me.v) * Math.min(1, dt * 3);
-    if (d < .25) { if (auto.i < 0 || !auto.look || Math.abs(angle(heading(SPOTS[auto.i].x, SPOTS[auto.i].z), me.yaw)) < .04) auto = null; }
+    if (d < .25) { if (auto.i < 0 || !auto.look || Math.abs(angle(face(auto.i), me.yaw)) < .04) auto = null; }
     else { me.x += (tx - me.x) / l * me.v * dt; me.z += (tz - me.z) / l * me.v * dt; }
-    if (auto && auto.look) { const close = auto.i >= 0 && d < 9; const y = close ? heading(SPOTS[auto.i].x, SPOTS[auto.i].z) : auto.i < 0 && d < 3 ? 0 : heading(tx, tz); me.yaw += angle(y, me.yaw) * Math.min(1, dt * 2.2); me.pitch += ((close ? .2 : .04) - me.pitch) * Math.min(1, dt * 1.6); }
+    if (auto && auto.look) { const there = auto.i >= 0 && d < 9; const y = there ? face(auto.i) : auto.i < 0 && d < 3 ? 0 : heading(tx, tz); me.yaw += angle(y, me.yaw) * Math.min(1, dt * 2.2); me.pitch += ((there ? tilt() : .04) - me.pitch) * Math.min(1, dt * 1.6); }
   } else {
     push *= Math.exp(-dt * 2.4); me.v += (want + push - me.v) * Math.min(1, dt * 7); me.side += (sw - me.side) * Math.min(1, dt * 7);
     const s = Math.sin(me.yaw), c = Math.cos(me.yaw); me.x += (-s * me.v + c * me.side) * dt; me.z += (-c * me.v - s * me.side) * dt;
