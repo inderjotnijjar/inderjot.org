@@ -661,16 +661,12 @@ not all: Favorites, not everything.
 - Her
 - Blade Runner
 - Blade Runner 2049
-- Nightcrawler
 - The Big Short
 - Fight Club
 - Taxi Driver
 - Drive
-- Donnie Darko
 - Joker
 - Southpaw
-- Legend
-- American Psycho
 - Once Upon a Time in Hollywood
 
 [shows]
