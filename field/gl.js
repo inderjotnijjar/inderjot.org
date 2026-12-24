@@ -5,12 +5,13 @@ export const V = (x, y, z) => new T.Vector3(x, y, z);
 export const LAMPS = 8;
 export const U = {
   uTime:{value:0}, uDay:{value:0}, uFocus:{value:V(0, 0, 8)}, uYou:{value:V(0, 0, 8)}, uReveal:{value:4.1}, uSun:{value:V(-.6, .5, .5).normalize()}, uEye:{value:V()}, uPass:{value:0},
+  uWet:{value:0}, uGrow:{value:0}, uFlash:{value:0}, uGloom:{value:0},
   uShadow:{value:null}, uShadowMat:{value:new T.Matrix4()}, uTexel:{value:1 / 2048}, uMap:{value:null},
   uLamps:{value:Array.from({length:LAMPS}, () => new T.Vector4(0, -99, 0, 0))},
 };
 export const COMMON = `
 precision highp float; precision highp sampler2DShadow;
-uniform float uTime, uDay, uReveal, uPass, uTexel; uniform vec3 uFocus, uYou, uSun, uEye; uniform sampler2DShadow uShadow; uniform mat4 uShadowMat; uniform vec4 uLamps[${LAMPS}]; uniform sampler2D uMap;
+uniform float uWet, uGrow, uFlash, uGloom, uTime, uDay, uReveal, uPass, uTexel; uniform vec3 uFocus, uYou, uSun, uEye; uniform sampler2DShadow uShadow; uniform mat4 uShadowMat; uniform vec4 uLamps[${LAMPS}]; uniform sampler2D uMap;
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 vec3 plan(vec2 p){ return texture2D(uMap,p/128.+.5).rgb; }
@@ -23,9 +24,9 @@ float shadeAt(vec3 w){
   float a=hash(floor(w.xz*90.)+w.y)*6.28, t=0.; vec2 r=vec2(cos(a),sin(a))*uTexel*1.5;
   t+=texture(uShadow,vec3(q.xy+r,q.z)); t+=texture(uShadow,vec3(q.xy-r,q.z)); t+=texture(uShadow,vec3(q.xy+vec2(-r.y,r.x),q.z)); t+=texture(uShadow,vec3(q.xy+vec2(r.y,-r.x),q.z)); return t*.25;
 }
-vec3 sunTint(){ return mix(vec3(1.17,.86,.64),vec3(1.11,1.05,.91),uDay); }
-vec3 dimTint(){ return mix(vec3(.35,.31,.60),vec3(.47,.55,.80),uDay); }
-vec3 haze(){ return mix(vec3(.88,.58,.56),vec3(.82,.88,.84),uDay); }
+vec3 sunTint(){ return mix(vec3(1.17,.86,.64),vec3(1.11,1.05,.91),uDay)*(1.-.45*uWet)*(1.-.86*uGloom)+vec3(.9,.95,1.2)*uFlash; }
+vec3 dimTint(){ return mix(vec3(.35,.31,.60),vec3(.47,.55,.80),uDay)*(1.-.5*uGloom)*(1.+.12*uWet)+vec3(.5,.55,.7)*uFlash; }
+vec3 haze(){ return mix(vec3(.88,.58,.56),vec3(.82,.88,.84),uDay)*(1.-.8*uGloom)*(1.-.35*uWet); }
 vec3 lit(vec3 c, vec3 n, vec3 w, float ao, float sun, float wrap){
   float k=smoothstep(-.08-wrap,.42,dot(n,uSun))*sun;
   vec3 o=c*mix(dimTint()*(.86+.22*n.y),sunTint(),k);
@@ -42,18 +43,24 @@ vec3 finish(vec3 c, vec3 w){
 /* one material for every model. kinds: "" plain, CROP for the planted field, FLAG for cloth, LEAF for trees */
 export const paint = (kind = "", extra = {}) => new T.ShaderMaterial({side:T.DoubleSide, defines:kind ? {[kind]:1} : {}, uniforms:{...U, uGlow:{value:1}, uTint:{value:V(1, 1, 1)}, ...extra},
   vertexShader:COMMON + `attribute vec4 tint; attribute float glow; varying vec3 vN, vW, vC; varying float vA, vG, vWrap;
+  #ifdef CAPE
+  uniform float uFly;
+  #endif
   #ifdef CROP
   attribute vec4 iPos, iBend; /* x z turn size, bend x bend z random */
   #endif
   void main(){
     vec3 p=position, n=normal; vC=tint.rgb; vA=tint.a; vG=glow; vWrap=0.;
     #ifdef CROP
-      float c=cos(iPos.z), s=sin(iPos.z), S=iPos.w*grown(iPos.xy); mat2 m=mat2(c,-s,s,c); p.xz=m*p.xz; n.xz=m*n.xz; float h=position.y; p*=S;
+      float c=cos(iPos.z), s=sin(iPos.z), S=iPos.w*grown(iPos.xy)*(1.+.16*uGrow); mat2 m=mat2(c,-s,s,c); p.xz=m*p.xz; n.xz=m*n.xz; float h=position.y; p*=S;
       vec2 b=iBend.xy+wind(iPos.xy)*.13; p.xz+=b*h*h; p.y-=dot(b,b)*.45*h*h; vec4 w=vec4(p.x+iPos.x,p.y,p.z+iPos.y,1.);
       vC*=.90+.2*iBend.z; vC=mix(vC,vC*vec3(1.05,.84,.72),step(.72,fract(iBend.z*7.))); vWrap=.25;
     #else
       #ifdef FLAG
         float k=p.x; p.z+=sin(k*4.-uTime*6.)*.13*k; p.y+=sin(k*3.-uTime*5.)*.05*k; n=normalize(vec3(-cos(k*4.-uTime*6.)*.5,0.,1.)); vWrap=.3;
+      #endif
+      #ifdef CAPE
+        float k=-p.y; p.z+=sin(k*6.-uTime*(4.+7.*uFly))*(.03+.06*uFly)*k; p.x+=sin(k*4.-uTime*5.)*.03*k; vWrap=.35;
       #endif
       vec4 w=vec4(p,1.);
       #ifdef USE_INSTANCING

@@ -12,7 +12,8 @@ C = {k: hexc(v) for k, v in dict(
     petal="FFB81F", petal2="FF9414", petaltip="FFD75A", seed="5A2E1B", seed2="7A4222", skin="A8643A", skin2="C08049", green="5E9A3C", green2="3F7A35", leaf="74AE45", root="A4683E", root2="C08A5A",
     wood="C27A48", wood2="A9623A", wood3="D8955E", stone="B9AFC2", stone2="9C90AC", stone3="D6CCD6", cream="FFE9C9", white="FFF6E8", red="D9483B", red2="B9352F", roof="C9503A",
     rack="3B3558", rack2="4D4673", rack3="2A2545", glass="8CC9D6", glass2="B9E6E4", steel="8E8BA8", steel2="6D6A8C", gold="F2A93B", hay="EBC15E", hay2="D9A544", pumpkin="F27A24", pumpkin2="D45A17",
-    blue="4C7FB8", teal="3E9C98", rope="D9B88A", black="1E1830", lamp="FFD98A", led="8CFFC8", ledr="FF7A5A", cheek="F0653C", bark="8A5A48", dirt="8F5B3F").items()}
+    blue="4C7FB8", teal="3E9C98", rope="D9B88A", black="1E1830", lamp="FFD98A", led="8CFFC8", ledr="FF7A5A", cheek="F0653C", bark="8A5A48", dirt="8F5B3F",
+    fur="8E5A36", fur2="74472B", fur3="4A2C1E", muzzle="D9AE7E", felt="3F7F5A", brick="A8503F", brick2="8F4236", ink="05030A", yellow="FFD21F").items()}
 
 class Model:
     """parts are (vertices, faces, colour, glow, smooth)"""
@@ -126,7 +127,7 @@ def tallpetal():
 
 def you_body():
     m = Model(); tube(m, [(0, 0, .40), (0, .03, .62), (0, .04, .86), (0, 0, 1.12)], lambda t: .135 - .05 * t + .03 * math.sin(t * 3.1), "green", 14); ball(m, (.15, .14, .11), (0, 0, .42), "green2"); 
-    tube(m, [(-.13, -.02, .93), (0, -.115, .90), (.13, -.02, .93), (0, .125, .95), (-.13, -.02, .93)], .036, "red", 8); box(m, (.085, .035, .24), (.06, -.13, .80), "red", (.12, .15, 0), .015); box(m, (.075, .03, .18), (-.01, -.135, .82), "red2", (.12, -.2, 0), .015); return m
+    tube(m, [(-.105, 0, 1.0), (-.07, -.10, .955), (0, -.135, .93), (.07, -.10, .955), (.105, 0, 1.0), (0, .11, 1.02), (-.105, 0, 1.0)], .014, "gold", 6); return m
 def you_leg():
     m = Model(); tube(m, [(0, 0, .02), (0, 0, -.16), (0, -.01, -.33)], lambda t: .062 - .008 * t, "root", 9); ball(m, (.10, .16, .072), (0, -.055, -.35), "root")
     for x in (-.058, 0, .058): ball(m, (.036, .062, .04), (x, -.20, -.365), "root2", n=8, k=6)
@@ -332,11 +333,6 @@ def rock(seed):
     m = Model(); q = random.Random(seed); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=.5)
     for v in bm.verts: v.co *= .78 + q.random() * .45; v.co.z *= .62
     bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.045, segments=2, profile=.6, affect="EDGES"); m.add(bm, Matrix.Translation((0, 0, .16)), "stone3" if seed % 2 else "stone"); return m
-def signpost():
-    m = Model(); box(m, (.17, .17, 2.3), (0, 0, 1.15), "wood2", bevel=.04)
-    for z, a, L, c in ((2.0, .25, 1.35, "wood3"), (1.62, 2.9, 1.25, "wood"), (1.24, -.5, 1.15, "wood3")):
-        q = Matrix.Rotation(a, 4, "Z"); box(m, (L, .08, .30), tuple(q @ Vector((L * .32, -.1, z))), c, (0, 0, a), .03); box(m, (.22, .08, .22), tuple(q @ Vector((L * .82, -.1, z))), c, (0, math.pi / 4, a), .03)
-    return m
 def well():
     m = Model()
     for l in range(3):
@@ -361,10 +357,392 @@ def scarecrow():
     for s in (-1, 1): ball(m, (.03, .02, .035), (s * .09, -.215, 1.88), "black", n=8, k=6)
     return m
 
+# ---------------------------------------------------------------- the bear, on all fours
+def lathe(prof):
+    """a body along y: (y, z, half width, half height) sections"""
+    def f(m, color, n=18):
+        bm = bmesh.new(); rings = [[bm.verts.new((w * math.cos(a), y, z + h * math.sin(a))) for a in (j / n * math.tau for j in range(n))] for y, z, w, h in prof]
+        for a, b in zip(rings, rings[1:]):
+            for j in range(n): bm.faces.new((a[j], a[(j + 1) % n], b[(j + 1) % n], b[j]))
+        bm.faces.new(rings[0]); bm.faces.new(rings[-1][::-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); return m.add(bm, Matrix(), color)
+    return f
+def bear_body():
+    # origin sits between the four hips; the shoulders are at -y
+    m = Model(); lathe([(-.60, .02, .08, .08), (-.57, .02, .19, .20), (-.46, .04, .27, .29), (-.30, .07, .315, .335), (-.10, .05, .32, .325), (.12, .03, .335, .335), (.32, .02, .335, .34), (.48, .0, .28, .29), (.58, -.01, .17, .18), (.61, -.01, .06, .06)])(m, "fur", 22)
+    ball(m, (.20, .22, .14), (0, -.30, .32), "fur"); ball(m, (.085, .085, .085), (0, .62, .14), "fur2", n=10, k=8)
+    tube(m, [(.285 * math.cos(t / 20 * math.tau), -.50 - .07 * math.sin(-t / 20 * math.tau), .05 + .31 * math.sin(t / 20 * math.tau)) for t in range(21)], .020, "gold", 6); return m
+def bear_leg():
+    m = Model(); lathe_pts = [(0, 0, .04), (0, .015, -.14), (0, 0, -.30), (0, -.01, -.40)]; tube(m, lathe_pts, lambda t: .125 - .035 * math.sin(t * math.pi * .8), "fur", 12); ball(m, (.115, .155, .07), (0, -.05, -.405), "fur2", n=14, k=8)
+    for x in (-.06, 0, .06): ball(m, (.032, .05, .034), (x, -.185, -.415), "fur3", n=8, k=6)
+    return m
+def bear_head():
+    m = Model(); ball(m, (.30, .27, .265), (0, -.04, .02), "fur", n=24, k=16); ball(m, (.155, .17, .12), (0, -.27, -.065), "muzzle", n=18, k=12); ball(m, (.062, .045, .045), (0, -.435, -.01), "black", n=12, k=8)
+    for s in (-1, 1):
+        ball(m, (.105, .06, .105), (s * .225, .0, .235), "fur", n=14, k=10); ball(m, (.066, .035, .066), (s * .225, -.04, .235), "muzzle", n=12, k=8)
+        ball(m, (.066, .03, .078), (s * .118, -.268, .085), "white", n=14, k=10); ball(m, (.05, .03, .034), (s * .20, -.225, -.03), "cheek", n=10, k=6); tube(m, [(s * .06, -.292, .185), (s * .12, -.285, .20), (s * .175, -.255, .185)], .014, "fur2", 6)
+    tube(m, [(0, -.437, -.05), (0, -.432, -.095)], .008, "black", 5); tube(m, [((t / 8 - .5) * .13, -.425 + abs(t / 8 - .5) * .05, -.095 - .022 * math.sin(t / 8 * math.pi)) for t in range(9)], .009, "black", 6); return m
+
+# ---------------------------------------------------------------- things to find
+def words(m, text, size, mat, color, depth=.02, glow=0):
+    """raised letters, centred, reading along +x and facing +z"""
+    cu = bpy.data.curves.new("t", "FONT"); cu.body = text; cu.size = size; cu.extrude = depth; cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.resolution_u = 3
+    ob = bpy.data.objects.new("t", cu); bpy.context.scene.collection.objects.link(ob); me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); m.add(bm, mat, color, glow); bpy.data.objects.remove(ob); return m
+UP = Matrix.Rotation(math.pi / 2, 4, "X")  # stands letters up, facing -y
+def outline(m, pts, mat, color, depth=.02, glow=0):
+    bm = bmesh.new(); a = [bm.verts.new((x, y, depth)) for x, y in pts]; b = [bm.verts.new((x, y, 0)) for x, y in pts]; n = len(pts)
+    ca = bm.verts.new((sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n, depth))
+    for i in range(n): bm.faces.new((a[i], a[(i + 1) % n], ca)); bm.faces.new((b[i], b[(i + 1) % n], a[(i + 1) % n], a[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); return m.add(bm, mat, color, glow)
+HEART = [(.0165 * 16 * math.sin(t) ** 3, .0165 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))) for t in (i / 36 * math.tau for i in range(36))]
+def playing(rank):
+    m = Model(); box(m, (.86, .05, 1.22), (0, 0, 0), "white", bevel=.02); box(m, (.80, .02, 1.16), (0, .022, 0), "red2", bevel=.005); box(m, (.62, .02, .98), (0, .030, 0), "gold", bevel=.005); box(m, (.56, .02, .92), (0, .036, 0), "red2", bevel=.005)
+    T = Matrix.Translation; words(m, rank, .36, T((-.23 if rank != "10" else -.20, -.026, .40)) @ UP, "red", .012); outline(m, HEART, T((.03, -.026, -.10)) @ UP @ Matrix.Diagonal((1.15, 1.15, 1, 1)), "red", .014); words(m, rank, .24, T((.28, -.026, -.45)) @ UP @ Matrix.Rotation(math.pi, 4, "Z"), "red", .012); return m
+def table():
+    m = Model(); cyl(m, .55, .1, (0, 0, 0), "wood2", n=20, bevel=.04); cyl(m, .16, .75, (0, 0, .08), "wood2", n=12); cyl(m, 1.28, .16, (0, 0, .78), "wood", n=40, bevel=.06); cyl(m, 1.12, .03, (0, 0, .935), "felt", n=40, bevel=.01)
+    for i in range(5):
+        x = (i - 2) * .3; box(m, (.25, .36, .018), (x, 0, .975), "white" if i < 4 else "red2", (0, 0, (R.random() - .5) * .12), .006)
+        if i < 4: outline(m, HEART if i % 2 else [(.0, .26), (.2, 0), (0, -.26), (-.2, 0)], Matrix.Translation((x, 0, .985)) @ Matrix.Diagonal((.3, .3, 1, 1)), "red" if i != 1 else "black", .004)
+    for s in (-1, 1):
+        for k in (-.09, .13): box(m, (.24, .35, .018), (k, s * .66, .975 + k * .02), "white" if s < 0 else "red2", (0, 0, k * 1.4), .006)
+    for x, y, h, c in ((.72, -.42, 6, "red"), (.86, -.18, 3, "blue"), (-.74, .44, 9, "gold"), (-.55, .62, 8, "red"), (-.88, .22, 9, "blue"), (-.68, .20, 10, "black")):
+        for i in range(h): cyl(m, .085, .032, (x + (R.random() - .5) * .02, y, .95 + i * .034), c if i % 3 else "white", n=14, bevel=.008, seg=1)
+    for a in (.3, 2.0, 3.7, 5.2): x, y = 1.85 * math.cos(a), 1.85 * math.sin(a); cyl(m, .30, .09, (x, y, .48), "red2", n=18, bevel=.04); cyl(m, .06, .48, (x, y, 0), "steel2", n=8); cyl(m, .22, .04, (x, y, 0), "steel2", n=14, bevel=.015)
+    return m
+def capsule():
+    """something small that fell a long way"""
+    m = Model(); q = Matrix.Rotation(.75, 4, "X"); tmp = Model(); lathe([(-.95, 0, .03, .03), (-.80, 0, .24, .22), (-.45, 0, .46, .42), (0, 0, .56, .50), (.45, 0, .50, .44), (.8, 0, .34, .30), (.95, 0, .16, .14)])(tmp, "steel", 20)
+    for i in range(3): a = i / 3 * math.tau + .5; box(tmp, (.10, .75, .42), (.52 * math.cos(a), .62, .48 * math.sin(a)), "steel2", (0, -a + math.pi / 2, 0), .04)
+    ball(tmp, (.30, .42, .20), (0, -.18, .40), "lamp", glow=1); tube(tmp, [(.57 * math.cos(t / 20 * math.tau), .08, .51 * math.sin(t / 20 * math.tau)) for t in range(21)], .03, "gold", 6); tube(tmp, [(.49 * math.cos(t / 20 * math.tau), .5, .43 * math.sin(t / 20 * math.tau)) for t in range(21)], .03, "gold", 6)
+    at = Matrix.Translation((0, 0, .42)) @ q
+    for p in tmp.parts: m.parts.append(([at @ v for v in p[0]], *p[1:]))
+    for i in range(22): a = i / 22 * math.tau + R.random() * .2; r = 2.0 + R.random() * .4; s = .28 + R.random() * .34; box(m, (s, s * .8, s * .7), (r * math.cos(a), r * math.sin(a), .06), ["dirt", "bark", "dirt"][i % 3], (R.random(), R.random(), R.random() * 6), .07)
+    return m
+def line():
+    m = Model()
+    for s in (-1, 1): box(m, (.12, .12, 2.3), (s * 1.5, 0, 1.15), "wood2", bevel=.03); box(m, (.10, .8, .10), (s * 1.5, 0, 2.15), "wood2", bevel=.03)
+    tube(m, [(-1.5 + t / 10 * 3, 0, 2.2 - .12 * math.sin(t / 10 * math.pi)) for t in range(11)], .015, "white", 5)
+    for x, w, h, c in ((-.95, .5, .62, "blue"), (.98, .42, .75, "cream")): box(m, (w, .03, h), (x, 0, 2.12 - h / 2), c, bevel=.012)
+    return m
+def cape():
+    m = Model(); bm = bmesh.new(); g = [[bm.verts.new(((i / 6 - .5) * (.30 + .42 * j / 8), .02 + .05 * math.cos(i / 6 * math.tau), -j / 8 * .95)) for i in range(7)] for j in range(9)]
+    for j in range(8):
+        for i in range(6): bm.faces.new((g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]))
+    return m.add(bm, Matrix(), "red", 0, True)
+def fedora():
+    m = Model(); ball(m, (.36, .42, .035), (0, 0, 0), "bark", n=26, k=8, shape=lambda v: (v[0], v[1], v[2] + abs(v[0]) ** 3 * 2.2)); ball(m, (.215, .25, .23), (0, .01, .06), "bark", n=22, k=12, shape=lambda v: (v[0] * (1 - .25 * max(0, v[2]) * max(0, -v[1])), v[1], min(v[2], .86 - .16 * math.exp(-(v[0] * 4) ** 2)))); cyl(m, .222, .06, (0, .01, .035), "black", n=22, bevel=.01); return m
+def gate():
+    """two brick piers, two smaller ones, and iron between them"""
+    m = Model(); T = Matrix.Translation
+    for x, w, h in ((-1.75, .8, 3.3), (1.75, .8, 3.3), (-4.0, .62, 2.3), (4.0, .62, 2.3)):
+        box(m, (w + .22, w + .22, .34), (x, 0, .17), "stone3", bevel=.04); rows = int(h / .2)
+        for r in range(rows):
+            off = .5 if r % 2 else 0
+            for k in range(3):
+                for s, turn in ((-1, 0), (1, 0), (-1, 1), (1, 1)): u = (k - 1 + (off - .25) * .5) * w / 3; p = (x + u, s * (w / 2 - .04), .44 + r * .2) if not turn else (x + s * (w / 2 - .04), u, .44 + r * .2); box(m, (w / 3 * .93, .12, .165) if not turn else (.12, w / 3 * .93, .165), p, ["brick", "brick2", "brick"][R.randrange(3)], bevel=.015, seg=1)
+        box(m, (w - .1, w - .1, h), (x, 0, h / 2 + .3), "stone", bevel=0); z = h + .42; box(m, (w + .26, w + .26, .2), (x, 0, z), "stone3", bevel=.05); ball(m, w * .30, (x, 0, z + .1 + w * .27), "stone3", n=18, k=12)
+    for s in (-1, 1):
+        for z in (.42, 1.75): tube(m, [(s * 2.15, 0, z), (s * 3.7, 0, z)], .035, "black", 6)
+        for i in range(7): x = s * (2.3 + i * .21); tube(m, [(x, 0, .2), (x, 0, 2.0)], .022, "black", 5); ball(m, (.04, .04, .08), (x, 0, 2.05), "gold", n=6, k=6)
+    arch = [(1.42 * math.cos(math.pi * (1 - t / 18)), 0, 3.35 + .85 * math.sin(math.pi * t / 18)) for t in range(19)]; tube(m, arch, .05, "black", 7); tube(m, [(-1.4, 0, 3.32), (1.4, 0, 3.32)], .05, "black", 7)
+    for i in range(1, 12): x = -1.4 + i * 2.8 / 12; tube(m, [(x, 0, 3.32), (x, 0, 3.35 + .85 * math.sqrt(max(0, 1 - (x / 1.42) ** 2)))], .018, "black", 5)
+    ball(m, .13, (0, 0, 4.3), "gold", n=12, k=8); return m
+def gatewing():
+    m = Model()
+    for z in (.3, 1.4, 2.6): tube(m, [(0, 0, z), (1.28, 0, z)], .035, "black", 6)
+    for i in range(8): x = .03 + i * .176; tube(m, [(x, 0, .15), (x, 0, 2.72 + .22 * math.sin(i / 7 * math.pi / 2))], .022, "black", 5); ball(m, (.038, .038, .075), (x, 0, 2.78 + .22 * math.sin(i / 7 * math.pi / 2)), "gold", n=6, k=6)
+    tube(m, [(.64 + .3 * math.cos(t / 20 * math.tau), 0, 2.0 + .3 * math.sin(t / 20 * math.tau)) for t in range(21)], .025, "gold", 6); return m
+def plinth():
+    m = Model(); box(m, (1.7, 2.3, .22), (0, 0, .11), "stone2", bevel=.05); box(m, (1.35, 1.95, .85), (0, 0, .62), "stone3", bevel=.05); box(m, (1.5, 2.1, .14), (0, 0, 1.08), "stone2", bevel=.04); return m
+def bagframe():
+    m = Model(); box(m, (.9, 2.0, .12), (-1.0, 0, .06), "steel2", bevel=.04); box(m, (.16, .16, 3.0), (-1.2, 0, 1.5), "steel2", bevel=.03); box(m, (1.5, .14, .14), (-.52, 0, 2.95), "steel2", bevel=.03); tube(m, [(-1.2, 0, 2.2), (-.5, 0, 2.92)], .05, "steel2", 6)
+    for y in (-.6, .6): box(m, (.5, .3, .22), (-1.0, y, .2), "hay2", bevel=.07)
+    return m
+def bag():
+    m = Model(); tube(m, [(0, 0, 0), (0, 0, -.45)], .02, "steel", 5); cyl(m, .30, 1.35, (0, 0, -1.82), "red2", n=24, bevel=.09, seg=3)
+    for z in (-1.65, -.68): cyl(m, .308, .08, (0, 0, z), "black", n=24, bevel=.01)
+    cyl(m, .306, .22, (0, 0, -1.28), "cream", n=24, bevel=.01); return m
+def key():
+    m = Model(); box(m, (.74, 2.1, .16), (0, 0, .08), "white", bevel=.04); return m
+def keybox():
+    m = Model(); box(m, (6.5, .34, .5), (0, 1.25, .25), "black", bevel=.05); box(m, (6.5, .12, .1), (0, -1.13, .05), "black", bevel=.02)
+    for s in (-1, 1): box(m, (.16, 2.7, .34), (s * 3.2, .05, .17), "black", bevel=.04)
+    for i in (0, 1, 3, 4, 5): box(m, (.36, 1.15, .13), (-2.33 + i * .78, .52, .22), "black", bevel=.03)
+    return m
+def arcade():
+    m = Model(); box(m, (1.0, .95, .95), (0, 0, .475), "rack", bevel=.05); box(m, (1.0, .5, 1.25), (0, .22, 1.5), "rack", bevel=.05); box(m, (1.0, .82, .42), (0, .04, 2.22), "rack3", bevel=.05)
+    box(m, (.98, .5, .1), (0, -.28, 1.0), "rack2", (.22, 0, 0), .03); box(m, (.8, .06, .66), (0, -.06, 1.52), "black", (-.16, 0, 0), .02); tube(m, [(-.24, -.36, 1.03), (-.24, -.38, 1.2)], .02, "steel", 6); ball(m, .055, (-.24, -.38, 1.23), "red", n=10, k=8)
+    for x, y in ((.08, -.36), (.22, -.32), (.34, -.38)): cyl(m, .04, .04, (x, y, 1.02), "gold", n=10, bevel=.01)
+    for s in (-1, 1): box(m, (.05, .98, 2.3), (s * .51, .0, 1.16), "red2", bevel=.02)
+    box(m, (.86, .04, .30), (0, -.385, 2.22), "lamp", bevel=.02, glow=1); words(m, "ARCADE", .2, Matrix.Translation((0, -.41, 2.22)) @ UP, "red2", .01); box(m, (.3, .04, .36), (0, -.485, .45), "steel2", bevel=.02); return m
+def screen():
+    m = Model(); box(m, (.68, .02, .52), (0, 0, 0), "led", bevel=0, glow=1); return m
+def belltower():
+    m = Model()
+    for i in range(9):
+        for k in range(4): a = (k + (i % 2) * .5) / 4 * math.tau; box(m, (1.0 - i * .02, .34, .34), (.62 * math.cos(a) * (1 - i * .02), .62 * math.sin(a) * (1 - i * .02), .17 + i * .35), ["brick", "brick2", "stone2"][(i + k) % 3], (0, 0, a + math.pi / 2), .05)
+    box(m, (1.9, 1.9, .2), (0, 0, 3.3), "stone2", bevel=.05)
+    for x in (-.72, .72): box(m, (.22, .6, 1.7), (x, 0, 4.2), "wood2", bevel=.04)
+    box(m, (1.9, .7, .24), (0, 0, 5.1), "wood2", bevel=.05); shingles(m, 1.2, 2.0, .5, (0, 0, 5.2), ["rack2", "rack", "steel2"], over=.15, rows=3, across=6); return m
+def gong():
+    m = Model(); tube(m, [(0, 0, 0), (0, 0, -.35)], .025, "rope", 5); box(m, (.42, .30, .78), (0, 0, -.72), "steel", bevel=.06); box(m, (.62, .36, .16), (0, 0, -.42), "steel2", bevel=.04); return m
+def blade_():
+    m = Model(); box(m, (.10, .03, 1.25), (0, 0, .70), "steel", bevel=.012); box(m, (.44, .09, .08), (0, 0, 1.36), "gold", bevel=.025); cyl(m, .04, .30, (0, 0, 1.38), "bark", n=8, bevel=.01); ball(m, .07, (0, 0, 1.73), "gold", n=10, k=8); return m
+def wheat():
+    m = Model()
+    for i in range(5):
+        a = i * 2.4; x, y = .09 * math.cos(a) * i ** .5, .09 * math.sin(a) * i ** .5; h = .62 + R.random() * .22; tube(m, [(x, y, 0), (x * 1.4, y * 1.4, h)], .010, "hay2", 3, close=False)
+        for k in range(5): ball(m, (.028, .028, .055), (x * 1.4 + .022 * (-1) ** k, y * 1.4, h - .06 + k * .05), "hay", n=5, k=4)
+    return m
+def longship():
+    m = Model(); n = 14; L = 3.4; sec = lambda t: (.95 * math.sin(math.pi * min(1, max(0, t))) ** .55 + .03, .25 + 1.25 * abs(t * 2 - 1) ** 3.2)
+    for r in range(4):
+        for s in (-1, 1): tube(m, [((s * sec(t / n)[0] * (.45 + .185 * r)), (t / n - .5) * 2 * L, sec(t / n)[1] * (.55 + .15 * r) - .42 + r * .17) for t in range(n + 1)], .11, ["wood2", "wood", "wood2", "wood3"][r], 6)
+    box(m, (1.3, 4.6, .08), (0, 0, -.05), "wood2", bevel=.03)
+    for s in (-1, 1): tube(m, [(0, s * (L - .1), .9), (0, s * (L + .32), 1.55), (0, s * (L + .28), 2.15), (0, s * (L - .05), 2.35), (0, s * (L - .25), 2.1)], lambda t: .13 - .05 * t, "wood3", 8)
+    for i in range(4):
+        for s in (-1, 1): cyl(m, .30, .06, (s * (.98 if i in (1, 2) else .86), -1.8 + i * 1.2, .50), ["red", "gold", "blue", "cream"][(i + (s > 0)) % 4], (0, s * math.pi / 2, 0), n=18, bevel=.02); ball(m, .08, (s * (1.05 if i in (1, 2) else .93), -1.8 + i * 1.2, .50), "steel", n=8, k=6)
+    tube(m, [(0, .1, 0), (0, .1, 3.6)], .07, "wood2", 8); tube(m, [(-1.35, .1, 3.25), (1.35, .1, 3.25)], .05, "wood2", 6); tube(m, [(-1.25, .1, 3.1), (1.25, .1, 3.1)], .13, "cream", 8); return m
+def boulder():
+    m = Model(); q = random.Random(9); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.25)
+    for v in bm.verts: v.co *= .93 + q.random() * .11
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.05, segments=1, profile=.6, affect="EDGES"); return m.add(bm, Matrix(), "stone2")
+def altar():
+    m = Model(); box(m, (1.2, 1.2, .25), (0, 0, .12), "stone2", bevel=.05); box(m, (.8, .8, .8), (0, 0, .6), "stone", bevel=.04, taper=.88); box(m, (.95, .95, .16), (0, 0, 1.05), "stone3", bevel=.04)
+    for s in (-1, 1): box(m, (.34, 1.5, 2.6), (s * 1.6, .4, 1.3), "stone2", bevel=.1); box(m, (.5, 1.6, .24), (s * 1.6, .4, 2.6), "stone3", bevel=.06)
+    return m
+def idol():
+    m = Model(); ball(m, (.17, .13, .27), (0, 0, .28), "gold", n=16, k=12, glow=.25, shape=lambda v: (v[0] * (1 - .45 * max(0, v[2])), v[1] * (1 - .45 * max(0, v[2])), v[2])); cyl(m, .13, .06, (0, 0, 0), "gold", n=14, bevel=.02)
+    for i in range(5): tube(m, [((i - 2) * .05, -.125, .08), ((i - 2) * .058, -.142, .28), ((i - 2) * .02, -.07, .5)], .008, "petal2", 4)
+    return m
+def glass():
+    m = Model(); cyl(m, .34, .07, (0, 0, 0), "glass2", n=20, bevel=.03); cyl(m, .08, .28, (0, 0, .06), "glass2", n=10); cyl(m, .22, .42, (0, 0, .32), "glass", r2=.46, n=24, bevel=.03); cyl(m, .42, .06, (0, 0, .72), "bark", n=24, bevel=.02)
+    return m
+def stand():
+    m = Model(); box(m, (2.6, 1.0, .12), (0, 0, .06), "stone2", bevel=.04); box(m, (2.4, .8, .8), (0, 0, .5), "cream", bevel=.04); box(m, (2.6, 1.0, .1), (0, 0, .94), "wood3", bevel=.03)
+    for i in range(6): box(m, (.2, .04, .74), (-1.0 + i * .4, -.41, .5), "red", bevel=.01)
+    for x in (-1.15, 1.15): box(m, (.09, .09, 2.0), (x, .38, 1.9), "white", bevel=.02)
+    for i in range(7): box(m, (.38, 1.15, .07), (-1.14 + i * .38, .05, 2.95), "red" if i % 2 else "white", (.28, 0, 0), .02)
+    return m
+def scoop(color, top=None):
+    def f():
+        m = Model(); ball(m, .30, (0, 0, 0), color, n=20, k=14, shape=lambda v: tuple(c * (1 + .035 * math.sin(9 * v[0] + 7 * v[2]) * math.cos(8 * v[1])) for c in v))
+        for i in range(10): a = i / 10 * math.tau; ball(m, (.09, .09, .06), (.25 * math.cos(a), .25 * math.sin(a), -.15), color, n=8, k=6)
+        if top: ball(m, (.28, .28, .16), (0, 0, .16), top, n=18, k=10)
+        return m
+    return f
+def cookie():
+    m = Model(); cyl(m, .30, .09, (0, 0, -.12), "black", n=24, bevel=.025); cyl(m, .27, .07, (0, 0, -.045), "white", n=24, bevel=.02); cyl(m, .30, .09, (0, 0, .02), "black", n=24, bevel=.025); return m
+def cherry():
+    m = Model(); ball(m, .15, (0, 0, 0), "red", n=16, k=10); tube(m, [(0, 0, .13), (.03, 0, .26), (.10, 0, .36)], .012, "green2", 5); return m
+def toy(color):
+    def f():
+        m = Model(); box(m, (.56, .28, .2), (0, 0, 0), color, bevel=.018, seg=1)
+        for i in range(4):
+            for j in (-1, 1): cyl(m, .048, .05, ((i - 1.5) * .14, j * .07, .1), color, n=12, bevel=.012, seg=1)
+        return m
+    return f
+def buggy():
+    """a small red truck, for the person whose site started this"""
+    m = Model(); box(m, (1.0, 1.75, .30), (0, 0, .46), "red", bevel=.09, seg=3); box(m, (.92, .80, .40), (0, .18, .80), "red", bevel=.10, seg=3, taper=.84); box(m, (.80, .82, .24), (0, .18, .84), "black", bevel=.03, taper=.9); box(m, (.72, .70, .10), (0, .18, 1.02), "cream", bevel=.04)
+    box(m, (1.06, .16, .14), (0, -.90, .40), "steel2", bevel=.04); box(m, (1.06, .16, .14), (0, .90, .40), "steel2", bevel=.04)
+    for s in (-1, 1):
+        cyl(m, .10, .05, (s * .33, -.86, .54), "lamp", (math.pi / 2, 0, 0), n=14, bevel=.01, glow=.8); box(m, (.16, .04, .08), (s * .36, .885, .55), "ledr", bevel=.01, glow=.5); box(m, (.05, .8, .05), (s * .3, .18, 1.10), "steel2", bevel=.01)
+        for y in (-.55, .55): cyl(m, .27, .22, (s * .42, y, .27), "black", (0, s * math.pi / 2, 0), n=20, bevel=.05); cyl(m, .13, .24, (s * .42, y, .27), "cream", (0, s * math.pi / 2, 0), n=12, bevel=.02)
+    tube(m, [(-.36, .62, .98), (-.36, .66, 1.75)], .012, "steel2", 5); ball(m, .04, (-.36, .66, 1.76), "gold", n=8, k=6)
+    for p in m.parts: p[0][:] = [v - Vector((0, 0, .49)) for v in p[0]]
+    return m
+def signpost():
+    m = Model(); box(m, (.17, .17, 2.7), (0, 0, 1.35), "wood2", bevel=.04)
+    for z, a, L, c, t in ((2.42, .35, 1.75, "wood3", "Providence"), (1.96, -.35, 1.30, "wood", "The river"), (1.50, .15, 1.25, "wood3", "Olathe")):
+        s = 1 if t != "Olathe" else -1; q = Matrix.Rotation(a, 4, "Z"); box(m, (L, .08, .38), tuple(q @ Vector((s * L * .34, -.1, z))), c, (0, 0, a), .03); box(m, (.27, .078, .27), tuple(q @ Vector((s * L * .84, -.1, z))), c, (0, math.pi / 4, a), .03)
+        words(m, t, .25, Matrix.Translation(tuple(q @ Vector((s * L * .36, -.142, z + .01)))) @ Matrix.Rotation(a, 4, "Z") @ UP, "cream", .008)
+    return m
+
+ALL_MORE = dict(buggy=buggy, bear_body=bear_body, bear_leg=bear_leg, bear_head=bear_head, table=table, capsule=capsule, line=line, cape=cape, fedora=fedora, gate=gate, gatewing=gatewing, plinth=plinth, bagframe=bagframe, bag=bag, key=key, keybox=keybox, arcade=arcade, screen=screen, belltower=belltower, gong=gong,
+                sword=blade_, wheat=wheat, longship=longship, boulder=boulder, altar=altar, idol=idol, glass=glass, stand=stand, scoop1=scoop("bark"), scoop2=scoop("cream", "bark"), scoop3=scoop("cheek"), cookie=cookie, cherry=cherry, toy1=toy("red"), toy2=toy("gold"), toy3=toy("blue"), toy4=toy("green"),
+                **{"card" + r: (lambda r=r: playing(r)) for r in ("10", "J", "Q", "K", "A")})
+
+# ---------------------------------------------------------------- more to find
+BOLT = [(.02, .30), (-.15, -.03), (-.02, -.03), (-.08, -.32), (.16, .06), (.03, .06), (.12, .30)]
+def flat(m, pts, mat, color, depth=.04, glow=0):
+    """a flat shape with thickness that may be concave"""
+    from mathutils.geometry import tessellate_polygon
+    bm = bmesh.new(); a = [bm.verts.new((x, y, depth / 2)) for x, y in pts]; b = [bm.verts.new((x, y, -depth / 2)) for x, y in pts]; n = len(pts)
+    for t in tessellate_polygon([[Vector((x, y, 0)) for x, y in pts]]): bm.faces.new([a[i] for i in t]); bm.faces.new([b[i] for i in t[::-1]])
+    for i in range(n): bm.faces.new((b[i], b[(i + 1) % n], a[(i + 1) % n], a[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); return m.add(bm, mat, color, glow)
+def ring(m, r, t, z, color, mat=None, n=48, w=6, glow=0):
+    k = Model(); tube(k, [(r * math.cos(i / n * math.tau), r * math.sin(i / n * math.tau), z) for i in range(n + 1)], t, color, w, glow); mat = mat or Matrix(); m.parts += [([mat @ v for v in p[0]], *p[1:]) for p in k.parts]; return m
+def pendant():
+    m = Model(); flat(m, BOLT, Matrix.Translation((0, 0, 0)) @ UP @ Matrix.Diagonal((.42, .42, 1, 1)), "petaltip", .035, .35); return m
+def strike():
+    m = Model(); q = random.Random(5); p = Vector((0, 0, 0)); pts = [p.copy()]
+    for i in range(9): p = p + Vector(((q.random() - .5) * 1.1, (q.random() - .5) * .6, 1.25)); pts.append(p.copy())
+    tube(m, pts, lambda t: .05 + .09 * t, "white", 5, 1); tube(m, [pts[4], pts[4] + Vector((.7, 0, -.6)), pts[4] + Vector((.9, .1, -1.6))], .035, "white", 4, 1); tube(m, [pts[6], pts[6] + Vector((-.8, .1, -.5)), pts[6] + Vector((-1.2, 0, -1.5))], .035, "white", 4, 1); return m
+def hilt():
+    m = Model(); cyl(m, .045, .34, (0, 0, 0), "steel", n=14, bevel=.01); cyl(m, .052, .05, (0, 0, .29), "steel2", n=14, bevel=.01); cyl(m, .052, .04, (0, 0, .02), "gold", n=14, bevel=.01); box(m, (.03, .04, .09), (0, -.05, .2), "red", bevel=.008)
+    for i in range(3): cyl(m, .049, .018, (0, 0, .08 + i * .035), "black", n=14, bevel=0)
+    return m
+def beamblade():
+    m = Model(); cyl(m, .035, 1.15, (0, 0, .34), "white", r2=.03, n=10, bevel=.02, glow=1); return m
+def anvilrock():
+    m = rock(3); [p[0].__setitem__(slice(None), [v * 1.9 for v in p[0]]) for p in m.parts]; return m
+def coil():
+    m = Model(); cyl(m, 1.3, .24, (0, 0, 0), "stone2", n=28, bevel=.06); cyl(m, .5, .5, (0, 0, .22), "wood2", n=20, bevel=.05); cyl(m, .26, 2.5, (0, 0, .7), "pumpkin2", r2=.22, n=20, bevel=.02)
+    for i in range(22): ring(m, .27 - .0016 * i, .022, .82 + i * .105, "petal2", n=18, w=4)
+    ring(m, .62, .06, .62, "gold", n=30); ring(m, .60, .22, 3.35, "steel", n=30, w=10); cyl(m, .42, .12, (0, 0, 3.29), "steel2", n=20, bevel=.03); ball(m, .16, (0, 0, 3.6), "steel", n=14, k=10); return m
+def tophat():
+    m = Model(); cyl(m, .36, .035, (0, 0, 0), "black", n=26, bevel=.015); cyl(m, .22, .42, (0, 0, .02), "black", r2=.245, n=24, bevel=.03); cyl(m, .226, .075, (0, 0, .04), "red2", n=24, bevel=.01); return m
+def hole():
+    m = Model(); ball(m, .95, (0, 0, 0), "ink", n=30, k=20, glow=0); tilt = Matrix.Rotation(-.28, 4, "X")
+    for r, t, c in ((1.45, .10, "white"), (1.75, .10, "lamp"), (2.05, .09, "petal2"), (2.32, .06, "pumpkin2")): ring(m, r, t, 0, c, tilt @ Matrix.Diagonal((1, 1, .3, 1)), 56, 6, 1)
+    ring(m, 1.08, .05, 0, "lamp", Matrix.Rotation(math.pi / 2 - .45, 4, "X"), 48, 6, 1); return m
+BOOKS = ["red", "blue", "gold", "teal", "cream", "pumpkin", "green2", "red2", "steel", "wood3", "cheek", "white"]
+def bookcase():
+    m = Model(); q = random.Random(8)
+    for x in (-1.9, 1.9): box(m, (.16, .62, 3.3), (x, 0, 1.65), "wood2", bevel=.03)
+    box(m, (4.2, .72, .18), (0, 0, 3.34), "wood2", bevel=.04); box(m, (3.8, .06, 3.2), (0, .27, 1.65), "bark", bevel=0)
+    for s in range(4):
+        z = .12 + s * .78; box(m, (3.7, .58, .1), (0, 0, z), "wood2", bevel=.02); x = -1.72
+        while x < 1.68:
+            if s == 2 and .1 < x < .75: x = .78; continue
+            w = .09 + q.random() * .11; h = .42 + q.random() * .2; lean = .16 if q.random() < .06 else 0; box(m, (w, .38, h), (x + w / 2, -.06, z + .06 + h / 2), BOOKS[q.randrange(12)], (0, lean, 0), .012, 1); q.random() < .5 and box(m, (w * 1.02, .385, .03), (x + w / 2, -.06, z + .1 + h * .7), "gold", (0, lean, 0), 0); x += w + .012
+    cyl(m, .13, .05, (.44, -.12, 1.98), "steel", (math.pi / 2, 0, 0), n=18, bevel=.01); cyl(m, .105, .055, (.44, -.12, 1.98), "white", (math.pi / 2, 0, 0), n=18, bevel=0); box(m, (.07, .03, .42), (.44, -.11, 1.98), "bark", bevel=.01); box(m, (.012, .02, .09), (.44, -.185, 2.01), "black", bevel=0); box(m, (.06, .02, .012), (.465, -.185, 1.98), "black", bevel=0); return m
+def mural():
+    m = Model(); q = random.Random(2)
+    for r in range(13):
+        for k in range(12):
+            x = -2.75 + k * .5 + (.25 if r % 2 else 0); box(m, (.47, .4, .215), (x, 0, .13 + r * .235), ["brick", "brick2", "brick"][q.randrange(3)], bevel=.02, seg=1)
+    box(m, (6.4, .56, .16), (.1, 0, 3.24), "stone3", bevel=.04); A = (.1, -.215, .55)
+    for i in range(13):
+        a = math.pi * (i + .5) / 13; box(m, (.13, .02, .75), (A[0] + 1.75 * math.cos(a), A[1], A[2] + 1.75 * math.sin(a)), "petal" if i % 2 else "petal2", (0, math.pi / 2 - a, 0), 0)
+    pts = [(1.15 * math.cos(math.pi * i / 24), 1.15 * math.sin(math.pi * i / 24)) for i in range(25)]; flat(m, pts, Matrix.Translation(A) @ UP, "petaltip", .03)
+    for i in range(8): x = -2.4 + i * .72; h = .75 + .22 * (i * 5 % 3); ball(m, (.17, .035, .19), (x, -.24, h + .33), ["fur", "skin", "fur3", "skin2"][i % 4], n=14, k=10); box(m, (.40, .035, h), (x, -.235, h / 2 - .08 + .1), ["teal", "red", "blue", "gold", "cream", "green2", "cheek", "white"][i], bevel=.012, taper=.72)
+    return m
+def moviescreen():
+    m = Model()
+    for x in (-2.7, 2.7): box(m, (.2, .2, 4.4), (x, .15, 2.2), "wood2", bevel=.04); box(m, (.14, 1.6, .14), (x, .85, 1.1), "wood2", (.75, 0, 0), .03)
+    box(m, (6.0, .18, 3.1), (0, 0, 2.95), "rack3", bevel=.05); box(m, (5.7, .06, 2.8), (0, -.09, 2.95), "white", bevel=.02)
+    for i in range(3):
+        for k in range(2): x = -2.2 + i * 2.2; y = -3.0 - k * 1.3; box(m, (1.5, .5, .1), (x, y, .42), ["red", "gold", "teal"][(i + k) % 3], bevel=.04); box(m, (1.5, .1, .5), (x, y - .26, .7), ["red", "gold", "teal"][(i + k) % 3], (.15, 0, 0), .04); [box(m, (.08, .4, .4), (x + s * .62, y, .2), "steel2", bevel=.02) for s in (-1, 1)]
+    return m
+def reel(i):
+    """what the screen shows, as flat glowing shapes"""
+    def f():
+        m = Model(); B = lambda w, h, x, z, c: box(m, (w, .02, h), (x, 0, z), c, bevel=0, glow=.3); O = lambda r, x, z, c, d=0: flat(m, [(r * math.cos(t / 28 * math.tau), r * math.sin(t / 28 * math.tau)) for t in range(28)], Matrix.Translation((x, -.02 - d, z)) @ UP, c, .02, .4)
+        if i == 0:  # a field, a small ship, a very large dark star
+            B(5.6, 2.7, 0, 0, "rack3"); O(.62, .7, .3, "ink", .02); ring(m, .78, .05, 0, "lamp", Matrix.Translation((.7, -.05, .3)) @ UP, 40, 5, 1); B(3.0, .07, .7, .3, "petaltip"); [O(.02, -2.5 + (k * 1.7) % 5, -.6 + (k * .77) % 1.8, "white", .01) for k in range(16)]; B(5.6, .5, 0, -1.1, "hay2")
+        if i == 1:  # mustard fields, arms open
+            B(5.6, 2.7, 0, 0, "glass"); B(5.6, 1.1, 0, -.8, "petal"); O(.4, 1.8, .7, "petaltip"); O(.15, -.4, .55, "skin", .03); box(m, (.34, .03, .75), (-.4, -.04, .02), "black", bevel=.02); box(m, (1.5, .03, .13), (-.4, -.045, .28), "black", bevel=.02); box(m, (.3, .03, .5), (-.4, -.04, -.55), "blue", bevel=.02)
+        if i == 2:  # a bridge, two people, carp
+            B(5.6, 2.7, 0, 0, "cheek"); O(.5, -1.6, .6, "cream"); B(5.6, .22, 0, -.25, "red2"); [B(.09, .5, -2.5 + k * .62, .05, "red2") for k in range(9)]; B(5.6, 1.0, 0, -.87, "teal"); [(O(.12, x, .55, "fur3", .03), box(m, (.26, .03, .6), (x, -.04, .15), c, bevel=.02)) for x, c in ((.5, "blue"), (.95, "white"))]; [O(.10, -1.4 + k * .9, -.85 - .15 * (k % 2), "pumpkin", .03) for k in range(4)]
+        return m
+    return f
+def dhol():
+    m = Model(); cyl(m, .36, .95, (-.475, 0, .52), "red2", (0, math.pi / 2, 0), n=24, bevel=.02); cyl(m, .44, .3, (-.15, 0, .52), "red", (0, math.pi / 2, 0), n=24, bevel=.05)
+    for s in (-1, 1): cyl(m, .37, .05, (s * .475 - .025, 0, .52), "cream", (0, math.pi / 2, 0), n=24, bevel=.015); ring(m, .37, .03, 0, "gold", Matrix.Translation((s * .46, 0, .52)) @ Matrix.Rotation(math.pi / 2, 4, "Y"), 24, 6)
+    for i in range(10): a = i / 10 * math.tau; tube(m, [(-.46, .37 * math.cos(a), .52 + .37 * math.sin(a)), (0, .45 * math.cos(a + .3), .52 + .45 * math.sin(a + .3)), (.46, .37 * math.cos(a), .52 + .37 * math.sin(a))], .014, "gold", 4)
+    for x in (-.3, .3): box(m, (.1, .7, .1), (x, 0, .08), "wood2", bevel=.02)
+    return m
+def mustard():
+    m = Model()
+    for i in range(4):
+        a = i * 2.4; x, y = .11 * math.cos(a) * i ** .5, .11 * math.sin(a) * i ** .5; h = .72 + R.random() * .28; tube(m, [(x, y, 0), (x * 1.5, y * 1.5, h)], .012, "leaf", 3, close=False)
+        for k in range(6): b = k * 2.1; ball(m, (.045, .045, .035), (x * 1.5 + .06 * math.cos(b), y * 1.5 + .06 * math.sin(b), h - .02 + (k % 3) * .06), "yellow", n=5, k=4)
+        blade(m, .26, .06, "leaf", place((x, y, .15), (0, 0, a)) @ Matrix.Rotation(.7, 4, "X"), nx=1, ny=2)
+    return m
+def tractor():
+    m = Model(); box(m, (.8, 1.5, .55), (0, -.55, .95), "blue", bevel=.08, seg=3); box(m, (.95, .9, .4), (0, .55, .8), "blue", bevel=.08); box(m, (.6, .08, .4), (0, -1.31, .95), "white", bevel=.02); cyl(m, .05, .7, (.25, -.8, 1.2), "steel2", n=8); box(m, (.5, .45, .12), (0, .6, 1.08), "black", bevel=.04); box(m, (.5, .1, .4), (0, .85, 1.3), "black", (-.15, 0, 0), .04); tube(m, [(0, .1, 1.1), (0, .2, 1.45)], .025, "steel2", 6); ring(m, .19, .025, 0, "black", Matrix.Translation((0, .21, 1.46)) @ Matrix.Rotation(-.5, 4, "X"), 18, 5)
+    for s in (-1, 1): cyl(m, .62, .3, (s * .5 - (0 if s > 0 else .3) , .65, .62), "black", (0, math.pi / 2, 0), n=24, bevel=.07); cyl(m, .3, .34, (s * .5 - (0 if s > 0 else .32), .65, .62), "red", (0, math.pi / 2, 0), n=16, bevel=.02); cyl(m, .34, .22, (s * .42 - (0 if s > 0 else .22), -1.0, .34), "black", (0, math.pi / 2, 0), n=20, bevel=.05); cyl(m, .17, .25, (s * .42 - (0 if s > 0 else .24), -1.0, .34), "red", (0, math.pi / 2, 0), n=14, bevel=.02)
+    return m
+def stage_():
+    m = Model(); box(m, (5.4, 2.4, .5), (0, 0, .25), "wood2", bevel=.05)
+    for i in range(9): box(m, (.56, 2.44, .06), (-2.4 + i * .6, 0, .52), ["wood", "wood3"][i % 2], bevel=.02)
+    for x in (-2.5, 2.5): box(m, (.13, .13, 3.6), (x, .9, 2.0), "steel2", bevel=.03)
+    box(m, (5.0, .06, 1.7), (0, .86, 2.85), "yellow", bevel=.01)
+    pts = [(.52 * math.cos(math.pi * i / 20), .52 * math.sin(math.pi * i / 20)) for i in range(21)]; flat(m, pts, Matrix.Translation((-1.5, .81, 2.5)) @ UP, "black", .02)
+    for i in range(7): a = math.pi * (i + .5) / 7; box(m, (.075, .02, .3), (-1.5 + .80 * math.cos(a), .81, 2.5 + .80 * math.sin(a)), "black", (0, math.pi / 2 - a, 0), 0)
+    words(m, "ANOTHER", .42, Matrix.Translation((.85, .81, 3.1)) @ UP, "black", .012); words(m, "SUNRISE", .42, Matrix.Translation((.85, .81, 2.6)) @ UP, "black", .012); box(m, (.5, .4, .06), (.0, -.8, .58), "rack2", bevel=.02); tube(m, [(0, -.8, .6), (0, -.8, 1.35)], .025, "steel2", 6); cyl(m, .06, .34, (0, -.74, 1.42), "white", (math.pi / 2, 0, 0), r2=.2, n=16, bevel=.01); cyl(m, .07, .12, (0, -.62, 1.42), "red", (math.pi / 2, 0, 0), n=12, bevel=.01); return m
+def rose():
+    m = Model(); tube(m, [(0, 0, 0), (.04, 0, .5), (0, 0, 1.05)], .035, "green2", 7); [blade(m, .34, .11, "green", place((0, 0, z), (0, 0, a)) @ Matrix.Rotation(.5, 4, "X"), nx=2, ny=4) for z, a in ((.4, .5), (.62, 3.4))]
+    for l, (n, r, L, t) in enumerate(((5, .02, .30, 1.15), (5, .06, .30, .85), (6, .10, .28, .5))):
+        for i in range(n): blade(m, L, .16, "red" if l % 2 else "red2", Matrix.Translation((0, 0, 1.04)) @ Matrix.Rotation((i + l * .5) / n * math.tau, 4, "Z") @ Matrix.Translation((0, r, 0)) @ Matrix.Rotation(t, 4, "X"), curl=.5, cup=.4, nx=3, ny=4)
+    return m
+def chair():
+    """a folding chair, a parka's worth of cold, and the mittens"""
+    m = Model()
+    for s in (-1, 1): tube(m, [(s * .28, .28, 0), (s * .28, -.22, .5)], .025, "steel", 6); tube(m, [(s * .28, -.26, 0), (s * .28, .22, .5), (s * .28, .30, 1.05)], .025, "steel", 6)
+    box(m, (.6, .5, .05), (0, 0, .5), "black", bevel=.02); box(m, (.58, .05, .28), (0, .29, .92), "black", (-.1, 0, 0), .02)
+    for s in (-1, 1): ball(m, (.10, .16, .06), (s * .13, -.05, .58), "wood3", n=14, k=8); ball(m, (.04, .07, .04), (s * .04, -.02, .59), "wood3", n=8, k=6); cyl(m, .085, .10, (s * .13, .20, .58), "fur3", (math.pi / 2, 0, 0), n=12, bevel=.02); [box(m, (.045, .045, .012), (s * .13 + dx, -.06 + dy, .635), "white" if (dx > 0) == (dy > 0) else "fur3", (0, 0, math.pi / 4), 0) for dx in (-.035, .035) for dy in (-.045, .045)]
+    return m
+def bus():
+    m = Model(); box(m, (1.7, 4.4, 1.75), (0, 0, 1.3), "white", bevel=.16, seg=3); box(m, (1.73, 4.43, .42), (0, 0, .72), "blue", bevel=.10); box(m, (1.735, 4.44, .09), (0, 0, 1.0), "gold", bevel=.02); box(m, (1.3, .06, .8), (0, -2.19, 1.5), "black", bevel=.05); box(m, (1.1, .07, .24), (0, -2.2, 2.0), "black", bevel=.02); words(m, "FREE", .22, Matrix.Translation((0, -2.245, 2.0)) @ UP, "lamp", .01, 1)
+    for s in (-1, 1):
+        for i in range(5): box(m, (.05, .62, .62), (s * .845, -1.55 + i * .76, 1.62), "glass", bevel=.03)
+        for y in (-1.35, 1.35): cyl(m, .34, .24, (s * .80 - (0 if s > 0 else .24) + (-.12 if s > 0 else .12), y, .34), "black", (0, math.pi / 2, 0), n=20, bevel=.05)
+        cyl(m, .10, .04, (s * .6, -2.19, .75), "lamp", (math.pi / 2, 0, 0), n=12, bevel=0, glow=.9)
+    return m
+def stopsign():
+    m = Model(); cyl(m, .05, 2.4, (0, 0, 0), "steel2", n=8); box(m, (.62, .05, .8), (0, 0, 2.2), "blue", bevel=.04); words(m, "BUS", .24, Matrix.Translation((0, -.03, 2.36)) @ UP, "white", .01); words(m, "$0", .28, Matrix.Translation((0, -.03, 2.02)) @ UP, "lamp", .01); return m
+def bike():
+    m = Model(); T = lambda *p, r=.032, c="green": tube(m, list(p), r, c, 7)
+    for y in (-.62, .62):
+        ring(m, .38, .035, 0, "black", Matrix.Translation((0, y, .40)) @ Matrix.Rotation(math.pi / 2, 4, "Y"), 30, 6); ring(m, .34, .012, 0, "steel", Matrix.Translation((0, y, .40)) @ Matrix.Rotation(math.pi / 2, 4, "Y"), 30, 5)
+        for i in range(8): a = i / 8 * math.pi; tube(m, [(0, y - .35 * math.cos(a), .40 - .35 * math.sin(a)), (0, y + .35 * math.cos(a), .40 + .35 * math.sin(a))], .006, "steel", 3)
+    T((0, .62, .40), (0, .10, .42)); T((0, .10, .42), (0, .26, .98)); T((0, .62, .40), (0, .24, .88)); T((0, .10, .42), (0, -.42, .90)); T((0, .24, .88), (0, -.42, .96)); T((0, -.62, .40), (0, -.42, .96), (0, -.38, 1.12)); T((-.27, -.30, 1.16), (0, -.38, 1.14), (.27, -.30, 1.16), r=.022, c="steel"); box(m, (.15, .30, .07), (0, .26, 1.02), "black", bevel=.03); box(m, (.42, .30, .26), (0, -.70, 1.0), "hay2", bevel=.03)
+    ball(m, (.20, .24, .17), (.0, -.70, 1.20), "green2", n=18, k=10, shape=lambda v: (v[0], v[1], max(v[2], -.25))); box(m, (.26, .06, .09), (0, -.92, 1.20), "glass2", bevel=.03); return m
+def alchemy():
+    m = Model(); [ring(m, r, .035, .03, "white", n=64, w=5, glow=.6) for r in (2.0, 1.8, .7)]
+    for k in (0, 1):
+        p = [(1.8 * math.cos(math.pi * (i * 2 / 3 + k / 3) + .52), 1.8 * math.sin(math.pi * (i * 2 / 3 + k / 3) + .52), .03) for i in range(4)]
+        for a, b in zip(p, p[1:]): tube(m, [a, b], .03, "white", 5, .6)
+    return m
+def teatable():
+    m = Model(); cyl(m, .95, .10, (0, 0, .34), "wood2", n=32, bevel=.03); cyl(m, .86, .02, (0, 0, .435), "wood3", n=32, bevel=0); [cyl(m, .06, .34, (.6 * math.cos(a), .6 * math.sin(a), 0), "wood2", n=8) for a in (.8, 2.4, 3.9, 5.5)]
+    for i in range(3): tube(m, [(-.8 + .02 * i, (i - 1) * .32, .458), (.8, (i - 1) * .32, .458)], .008, "red2", 4)
+    for i in range(6): a = i * 2.4; cyl(m, .075, .03, (.18 * i ** .5 * math.cos(a) * 1.3, .18 * i ** .5 * math.sin(a) * 1.3, .455), "cream" if i % 2 else "red2", n=14, bevel=.01)
+    cyl(m, .13, .035, (0, 0, .47), "white", n=20, bevel=.01); [blade(m, .10, .035, "white", Matrix.Translation((0, 0, .51)) @ Matrix.Rotation(i / 8 * math.tau, 4, "Z") @ Matrix.Rotation(.3, 4, "X"), nx=1, ny=3) for i in range(8)]; ball(m, .025, (0, 0, .525), "gold", n=8, k=6)
+    ball(m, (.19, .19, .16), (.52, -.1, .60), "teal", n=20, k=12); cyl(m, .10, .03, (.52, -.1, .74), "teal", n=14, bevel=.01); ball(m, .03, (.52, -.1, .79), "gold", n=8, k=6); tube(m, [(.36, -.14, .60), (.25, -.17, .66), (.21, -.18, .74)], .025, "teal", 7); tube(m, [(.68, -.06, .68), (.80, -.03, .64), (.76, -.04, .53), (.69, -.06, .52)], .017, "teal", 6)
+    for x, y in ((-.45, -.45), (.1, -.62), (-.5, .35)): cyl(m, .055, .08, (x, y, .455), "cream", r2=.07, n=14, bevel=.01)
+    for a in (.2, 2.2, 4.3): cyl(m, .34, .11, (1.45 * math.cos(a), 1.45 * math.sin(a), 0), ["green2", "red2", "gold"][int(a)//2], n=22, bevel=.05)
+    return m
+def pineapple():
+    m = Model(); ball(m, (1.05, 1.05, 1.4), (0, 0, 1.15), "petal2", n=26, k=18)
+    for r in range(8):
+        for i in range(14): ph = (r + .8) / 9.2 * math.pi; a = (i + r % 2 * .5) / 14 * math.tau; n = Vector((math.sin(ph) * math.cos(a), math.sin(ph) * math.sin(a), math.cos(ph))); ball(m, (.13, .13, .13), (1.02 * n.x, 1.02 * n.y, 1.15 + 1.37 * n.z), "petaltip" if (i + r) % 3 else "petal", n=6, k=4)
+    for l in range(3):
+        for i in range(8 - l): blade(m, 1.15 - l * .1, .2, "green" if (i + l) % 2 else "green2", Matrix.Translation((0, 0, 2.45)) @ Matrix.Rotation((i + l * .4) / (8 - l) * math.tau, 4, "Z") @ Matrix.Rotation(.7 + l * .33, 4, "X"), curl=-.25, nx=2, ny=5)
+    box(m, (.62, .16, .95), (0, -1.0, .62), "steel2", bevel=.14); cyl(m, .10, .04, (0, -1.10, .82), "steel", (math.pi / 2, 0, 0), n=12); [(cyl(m, .24, .1, (x, y, z), "blue", (math.pi / 2, 0, r), n=18, bevel=.03), cyl(m, .17, .12, (x, y, z), "glass2", (math.pi / 2, 0, r), n=18, bevel=.01)) for x, y, z, r in ((-.62, -.86, 1.62, -.62), (.68, -.80, 1.25, .70))]; return m
+def sundial():
+    m = Model(); cyl(m, 1.05, .14, (0, 0, 0), "stone2", n=30, bevel=.04); cyl(m, .3, .7, (0, 0, .12), "stone3", r2=.24, n=18, bevel=.04); cyl(m, .74, .11, (0, 0, .82), "stone3", n=32, bevel=.03); flat(m, [(-.45, 0), (.45, 0), (.45, .5)], Matrix.Translation((0, 0, .93)) @ UP, "gold", .04)
+    for i in range(9): a = math.pi * (1 + i / 8); box(m, (.045, .15, .02), (.6 * math.cos(a), .6 * math.sin(a), .935), "gold", (0, 0, a - math.pi / 2), 0)
+    return m
+def carp():
+    m = Model(); ball(m, (.10, .30, .12), (0, 0, 0), "pumpkin", n=14, k=10); ball(m, (.085, .13, .075), (0, -.03, .055), "white", n=12, k=8); blade(m, .22, .12, "pumpkin", Matrix.Translation((0, .24, 0)) @ Matrix.Rotation(math.pi / 2, 4, "Y"), nx=2, ny=3); [ball(m, .016, (s * .07, -.22, .03), "black", n=6, k=4) for s in (-1, 1)]; return m
+def web():
+    m = Model(); n = 10
+    for i in range(n): a = i / n * math.tau; tube(m, [(0, 0, -.10), (2.0 * math.cos(a), 2.0 * math.sin(a), .1)], .016, "white", 4, .2)
+    for r in range(1, 7): k = r / 6.5 * 2.0; tube(m, [q for i in range(n + 1) for q in ((k * math.cos(i / n * math.tau), k * math.sin(i / n * math.tau), -.10 + .2 * (r / 6.5) ** 2), (k * .92 * math.cos((i + .5) / n * math.tau), k * .92 * math.sin((i + .5) / n * math.tau), -.10 + .19 * (r / 6.5) ** 2))], .013, "white", 4, .2)
+    return m
+def webposts():
+    m = Model(); [box(m, (.16, .16, .95), (2.0 * math.cos(a), 2.0 * math.sin(a), .47), "wood2", bevel=.03) for a in (i / 5 * math.tau for i in range(5))]; return m
+def spotlight():
+    m = Model(); [box(m, (.56, .28, .2), (x, y, .1 + z), c, bevel=.018, seg=1) for x, y, z, c in ((-.28, -.14, 0, "black"), (.28, -.14, 0, "rack"), (-.28, .14, 0, "rack"), (.28, .14, 0, "black"), (0, -.14, .2, "black"), (0, .14, .2, "rack"))]
+    [cyl(m, .048, .05, (x, y, z), c, n=10, bevel=.01, seg=1) for x, z, c in ((-.42, .2, "black"), (.42, .2, "rack"), (-.14, .4, "black"), (.14, .4, "rack")) for y in (-.2, .2)]; q = Matrix.Translation((0, 0, .85)); cyl(m, .52, .6, (0, .1, .7), "rack2", (-.7, 0, 0), n=26, bevel=.05); cyl(m, .45, .03, (0, .1 + .6 * math.sin(.7), .7 + .6 * math.cos(.7)), "lamp", (-.7, 0, 0), n=26, bevel=.01, glow=1); return m
+def bat():
+    m = Model(); ball(m, (.05, .09, .05), (0, 0, 0), "black", n=8, k=6)
+    for s in (-1, 1): flat(m, [(0, .06), (s * .22, .12), (s * .42, .02), (s * .33, -.02), (s * .26, -.09), (s * .16, -.03), (s * .08, -.09), (0, -.05)], Matrix(), "black", .012)
+    return m
+def pedestal():
+    m = Model(); cyl(m, 1.15, .2, (0, 0, 0), "stone2", n=32, bevel=.05); cyl(m, .95, .2, (0, 0, .18), "stone3", n=32, bevel=.05); ring(m, .8, .025, .39, "gold", n=40); return m
+
+ALL_MORE.update(pendant=pendant, strike=strike, hilt=hilt, beamblade=beamblade, anvilrock=anvilrock, coil=coil, tophat=tophat, hole=hole, bookcase=bookcase, mural=mural, moviescreen=moviescreen, reel0=reel(0), reel1=reel(1), reel2=reel(2), dhol=dhol, mustard=mustard, tractor=tractor, stage=stage_, rose=rose, chair=chair,
+                bus=bus, stopsign=stopsign, bike=bike, alchemy=alchemy, teatable=teatable, pineapple=pineapple, sundial=sundial, carp=carp, web=web, webposts=webposts, spotlight=spotlight, bat=bat, pedestal=pedestal)
+
 ALL = dict(crop=crop, cropfar=cropfar, drop=drop, post=post, tallstem=tallstem, tallface=tallface, tallpetal=tallpetal, you_body=you_body, you_leg=you_leg, you_arm=you_arm, you_head=you_head, you_eye=you_eye, castle=castle, flag=flag, tower=tower, bulb=bulb, lantern=lantern, lamp=lamp, lever=lever, stick=stick,
            scalebase=scalebase, beam=beam, pan=pan, firm=firm, state=state, greenhouse=greenhouse, shade=shade, house=house, window=window, center=center, fan=fan, pole=pole, mailbox=mailbox, bridge=bridge, booth=booth, arm=arm, fence=fence, crate=crate, hay=hay, pumpkin=pumpkin,
-           windmill=windmill, rotor=rotor, trunk=trunk, rock1=lambda: rock(1), rock2=lambda: rock(2), signpost=signpost, well=well, bench=bench, reed=reed, scarecrow=scarecrow)
-FLOAT = {"drop", "tallface", "tallpetal", "you_leg", "you_arm", "you_head", "you_eye", "flag", "bulb", "stick", "beam", "pan", "shade", "fan", "arm", "rotor", "crate", "hay", "pumpkin", "you_body", "tallstem", "bridge"}  # nothing under these to shade them
+           windmill=windmill, rotor=rotor, trunk=trunk, rock1=lambda: rock(1), rock2=lambda: rock(2), signpost=signpost, well=well, bench=bench, reed=reed, scarecrow=scarecrow, **ALL_MORE)
+FLOAT = {"pendant", "strike", "hilt", "beamblade", "tophat", "hole", "reel0", "reel1", "reel2", "pineapple", "carp", "web", "bat", "buggy", "bear_body", "bear_leg", "bear_head", "cape", "fedora", "gatewing", "bag", "screen", "gong", "boulder", "idol", "longship", "scoop1", "scoop2", "scoop3", "cookie", "cherry", "toy1", "toy2", "toy3", "toy4", "card10", "cardJ", "cardQ", "cardK", "cardA", "drop", "tallface", "tallpetal", "you_leg", "you_arm", "you_head", "you_eye", "flag", "bulb", "stick", "beam", "pan", "shade", "fan", "arm", "rotor", "crate", "hay", "pumpkin", "you_body", "tallstem", "bridge"}  # nothing under these to shade them
 
 def bake(name):
     m = ALL[name](); verts, tris, nors, cols, fx = [], [], [], [], []
