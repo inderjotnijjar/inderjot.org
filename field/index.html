@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GZYP5SBQM3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-GZYP5SBQM3');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walk the field · Inderjot “Indy” Singh</title>
+<meta name="description" content="Five questions about technology and power, planted in a field of sunflowers at sunrise. Walk up to one and it opens.">
+<meta property="og:title" content="Walk the field · Inderjot Singh">
+<meta property="og:description" content="Five questions about technology and power, planted in a field of sunflowers at sunrise. Walk up to one and it opens.">
+<meta property="og:url" content="https://inderjot.org/field/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Inderjot Singh">
+<meta property="og:image" content="https://inderjot.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Inderjot Singh: Technology is supposed to bridge the gap. Who gets carried across, and who pays for the bridge?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Walk the field · Inderjot Singh">
+<meta name="twitter:description" content="Five questions about technology and power, planted in a field of sunflowers at sunrise. Walk up to one and it opens.">
+<meta name="twitter:image" content="https://inderjot.org/og-image.png">
+<link rel="canonical" href="https://inderjot.org/field/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--d:"Newsreader",Georgia,serif;--gold:#F6B93B;--sun:#FF7A1F;--soil:#24160D}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#1B2B5E;color:#FFF8EC;font:17px/1.55 "Public Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2,p,ol{margin:0}h1,h2{font-family:var(--d);font-weight:500;letter-spacing:-.012em;line-height:1.08;text-wrap:balance}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity 1s}
+.ready #view{opacity:1}.going #view{cursor:grab}.going #view:active{cursor:grabbing}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font:600 15px "Public Sans",sans-serif;border:0;background:rgba(36,22,13,.78);color:#FFF8EC;cursor:pointer;text-decoration:none}
+.btn.p{background:var(--sun);color:#1F140D}
+[hidden]{display:none!important}
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;gap:10px;padding:16px clamp(16px,3vw,32px);pointer-events:none}
+header>*{pointer-events:auto}
+#hello{position:fixed;z-index:4;left:clamp(16px,5vw,72px);top:18vh;max-width:min(560px,calc(100vw - 32px));text-shadow:0 1px 18px rgba(10,10,30,.6);transition:opacity .6s}
+#hello h1{font-size:clamp(44px,7vw,84px)}
+#hello p{margin:16px 0 26px;font-size:clamp(17px,1.6vw,20px);max-width:42ch}
+.going #hello{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+#start[disabled]{opacity:.6}
+.tag{position:fixed;left:0;top:0;z-index:2;font:500 20px/1.15 var(--d);text-align:center;width:max-content;max-width:220px;text-shadow:0 1px 10px rgba(10,10,30,.9);opacity:0;pointer-events:none;transition:opacity .3s}
+#bar{position:fixed;z-index:4;inset:auto 0 0;padding:16px clamp(16px,3vw,32px) max(20px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;flex-wrap:wrap;opacity:0;visibility:hidden}
+.going #bar{opacity:1;visibility:visible;transition:opacity .6s .4s}
+#dots{display:flex;gap:8px}#dots i{width:12px;height:12px;border-radius:50%;border:2px solid #FFF8EC;box-shadow:0 0 6px rgba(10,10,30,.5)}#dots i.on{background:var(--gold);border-color:var(--gold)}
+#hint{font-size:14px;text-shadow:0 1px 8px rgba(10,10,30,.95)}
+#walk{display:none;user-select:none;-webkit-user-select:none;touch-action:none}
+.touch #walk{display:inline-flex}.touch .keys,body:not(.touch) .fingers{display:none}
+#card,#end{position:fixed;z-index:3;right:clamp(16px,4vw,56px);top:50%;width:min(400px,calc(100vw - 32px));background:rgba(36,22,13,.88);border-radius:20px;padding:26px;opacity:0;visibility:hidden;transform:translateY(calc(-50% + 14px));transition:opacity .4s,transform .4s,visibility 0s .4s}
+#card.on,#end.on{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity .5s .25s,transform .5s .25s}
+#card h2,#end h2{font-size:clamp(26px,2.6vw,34px)}#card p,#end p{margin:12px 0 16px}
+#card a,#end a:not(.btn){color:#FFD27A;font-weight:600}
+#list{display:none}
+.plain{overflow:auto;background:var(--soil)}
+.plain #view,.plain #tags,.plain #card,.plain #end,.plain #bar,.plain #hello{display:none}
+.plain #list{display:block;max-width:720px;margin:0 auto;padding:110px 20px 80px}
+#list h1{font-size:clamp(34px,5vw,52px)}#list ol{list-style:none;padding:0;margin-top:28px}#list li{padding:24px 0;border-top:1px solid #5A3B28}#list li h2{font-size:28px}#list li p{margin:10px 0 12px;max-width:62ch}#list li a{color:#FFD27A;font-weight:600}
+@media(max-width:720px){#card,#end{top:auto;right:16px;bottom:148px;padding:18px 20px;transform:translateY(14px);font-size:16px}#card.on,#end.on{transform:none}#card h2,#end h2{font-size:24px}#card p,#end p{margin:8px 0 10px}#hello{top:14vh}.tag{font-size:17px}#hint{width:100%;order:3}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="A field of sunflowers at sunrise with five tall ones along a path"></canvas>
+<header><a class="btn" href="../">&larr; Back to the site</a><button type="button" class="btn" id="read" aria-pressed="false">Read it as a list</button></header>
+<main>
+  <div id="hello">
+    <h1>Walk the field</h1>
+    <p>I planted the five questions I keep coming back to. Walk up to one and it opens.</p>
+    <button type="button" class="btn p" id="start">Start walking</button>
+  </div>
+  <div id="tags"></div>
+  <div id="card" aria-live="polite" inert><div id="cardbody"></div></div>
+  <div id="end" inert><h2>Good morning.</h2><p>That’s all five, and I don’t have the answers yet. If you’re working on one of them, I’d like to hear about it.</p><a class="btn p" href="../#contact">Write to me</a></div>
+  <div id="bar">
+    <button type="button" class="btn p" id="next">Walk to the next flower</button>
+    <button type="button" class="btn" id="walk">Hold to walk</button>
+    <span id="dots" aria-hidden="true"></span>
+    <span id="hint"><span class="keys">Or use the arrow keys, scroll to walk, and drag to look around.</span><span class="fingers">Drag to look around.</span></span>
+  </div>
+  <section id="list" aria-label="The five questions">
+    <h1>Five questions I keep coming back to</h1>
+    <p id="noview" hidden style="margin-top:14px">Your browser can’t draw the field, so here is what’s planted in it.</p>
+    <ol>
+    <li><h2>Technofeudalism, or just capitalism?</h2><p>Have the owners of AI’s machines become new lords who collect rent, or is this capitalism with better tools? How should an economy work when its newest tools hand more power to the people who already own the most?</p><a href="../#model">See the same tool under two sets of rules &rarr;</a></li>
+    <li><h2>Concentration or safety?</h2><p>A few labs are easier to watch. Power is safer spread out. Can we have both?</p><a href="../ai-governance/">My test case: AI governance &rarr;</a></li>
+    <li><h2>The firm or the state?</h2><p>If governments help build the machines and share the profits, is more governance a cure or part of the problem?</p><a href="../us-china/">My test case: US–China compute &rarr;</a></li>
+    <li><h2>Ownership or design?</h2><p>Does the harm come from who owns a system, or from how it was built and used?</p><a href="../writing/sunless-space/">A paper I wrote: The Sunless Space &rarr;</a></li>
+    <li><h2>Outcomes or voice?</h2><p>If a decision leaves people better off but nobody asked them, was it just? And when what helps a family in Wisconsin isn’t what helps a family across the world, whose good counts?</p><a href="../#cloud">What I found in Wisconsin: Who pays for the cloud? &rarr;</a></li>
+    </ol>
+  </section>
+</main>
+<noscript><style>body{overflow:auto;background:#24160D}#list{display:block;max-width:720px;margin:auto;padding:110px 20px}#hello,#read,#view{display:none}</style></noscript>
+<script type="module" src="field.js"></script>
+</body>
+</html>

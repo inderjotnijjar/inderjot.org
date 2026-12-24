@@ -152,6 +152,13 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
 .qs li a{display:inline-block;margin-top:12px;font-size:14px;font-weight:600}
 .qs>p{color:var(--mute);max-width:70ch;margin-top:10px}
 
+.door{position:relative;display:block;margin-top:28px;border-radius:20px;overflow:hidden;color:#FFF8EC;text-decoration:none;background:#1B2B5E}
+main .qs .door{color:#FFF8EC}
+.door img{display:block;width:100%;height:clamp(220px,30vw,360px);object-fit:cover;transition:transform .8s ease-out}
+.door:hover img{transform:scale(1.03)}
+.door span{position:absolute;left:clamp(18px,3vw,36px);top:clamp(18px,3vw,32px);max-width:32ch;text-shadow:0 1px 14px rgba(10,10,30,.8)}
+.door b{display:block;font:500 clamp(30px,3.6vw,46px)/1.1 var(--d);margin-bottom:6px}
+
 /* work */
 .feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);margin-top:40px;padding-top:36px;border-top:2px solid var(--ink)}
 .meta{font-size:15px;color:var(--mute);margin-top:8px}
@@ -345,7 +352,7 @@ footer .c{font-size:14px;text-align:right}
   <h2>What I’ve been working on</h2>
   <div class="feat">
     <div>
-      <h3>Who pays for the cloud?</h3>
+      <h3 id="cloud">Who pays for the cloud?</h3>
       <p class="meta">Independent research, Jan–May 2026 · continuing in Prof. John Eason's Justice Policy Lab</p>
       <p class="d">AI runs on electricity, and someone has to pay for the new power plants and grid upgrades. Using utility commission filings and EIA, NREL, and IPUMS data, I compared what three Wisconsin utilities charged households from 2019 to 2024.</p>
       <p class="d">All three rose about 24 to 26 percent. The one that serves the state’s data center corridor rose fastest after 2022 and ended up the most expensive.</p>
@@ -406,6 +413,7 @@ footer .c{font-size:14px;text-align:right}
     <li><b>Ownership or design?</b><span>Does the harm come from who owns a system, or from how it was built and used?</span></li>
     <li><b>Outcomes or voice?</b><span>If a decision leaves people better off but nobody asked them, was it just? And when what helps a family in Wisconsin isn’t what helps a family across the world, whose good counts?</span></li>
   </ol>
+  <a class="door" href="field/"><img src="field/door.jpg" alt="" width="1200" height="520" loading="lazy"><span><b>Walk the field</b>I planted these five in a field of sunflowers. Go find them.</span></a>
 </div></section>
 
 <section id="next" class="next"><div class="w start">
