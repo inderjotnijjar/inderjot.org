@@ -299,7 +299,7 @@ footer .c{font-size:14px;text-align:right}
   <h3 class="mean">What I mean by Computational Justice</h3>
   <div class="fw">
     <div class="fwtext">
-      <p>Computing is the strongest tool people have ever built. It put an English teacher in my mom’s hand. It has also gathered wealth and power into a few companies, in a country where the richest 1 percent now hold <a href="https://www.bloomberg.com/news/articles/2026-01-21/us-inequality-hits-postwar-high-as-wealth-of-the-richest-surges">nearly a third of everything</a>, the most since World War II.</p>
+      <p>Computing is the strongest tool people have ever built. It put an English teacher in my mom’s hand. It has also gathered wealth and power into a few companies, in a country where the richest 1 percent now hold <a href="https://www.bloomberg.com/news/articles/2026-01-21/us-inequality-hits-postwar-high-as-wealth-of-the-richest-surges">nearly a third of its wealth</a>, the most since World War II.</p>
       <p>I don’t believe poverty is a law of nature. People built the systems that produce it. I’m going to keep working on them until fewer kids are born holding a losing hand.</p>
     </div>
     <ul class="parts4">
@@ -435,7 +435,7 @@ footer .c{font-size:14px;text-align:right}
     <div class="part"><div class="w1" style="font-style:italic">rain's light</div><div class="g">how I also read it</div><p>A sunflower needs both rain and light to grow, and I grew up in the Sunflower State. That’s why it’s my mark.</p></div>
   </div>
   <div class="nick">
-    <p>That's also how I think about my work. Good policy and governance are a lot like the weather: you mostly notice them when they fail, and when they work, other people get room to grow. I'd rather help make those conditions than be the flower.</p>
+    <p>Rain and light are also how I think about my work. Good policy and governance are a lot like the weather: you mostly notice them when they fail, and when they work, other people get room to grow. I'd rather help make those conditions than be the flower.</p>
     <p>Most people just call me <b>Indy</b>. Yes, like Indiana Jones.</p>
   </div>
 </div></section>
@@ -685,17 +685,17 @@ draw();
 const MAX = 843;
 const cloud = {
   timeline:{label:"Over time", items:[
-    {id:"2014",l:"2014",v:"58 TWh",t:58,n:"Pre-AI baseline: U.S. data center demand stayed relatively flat for years as efficiency gains offset cloud growth (Shehabi et al., 2024)."},
-    {id:"2023",l:"2023",v:"176 TWh · 4.4%",t:176,n:"Demand tripled over the decade as GPU-heavy AI servers scaled up, reaching 4.4% of total U.S. electricity (Shehabi et al., 2024)."},
-    {id:"2024",l:"2024",v:"192 TWh · 4.7%",t:192,n:"Latest historical year in LBNL's 2025 Update: electricity use jumped 14% year-over-year, reaching 4.7% of U.S. electricity (Smith et al., 2026)."},
-    {id:"2028",l:"2028 (proj.)",v:"464 TWh",t:464,lo:325,hi:580,n:"LBNL's 2025 Update Reference Case puts 2028 at 464 TWh, right in the middle of the 2024 report's 325–580 TWh (6.7–12.0%) range."},
-    {id:"2030",l:"2030 (proj.)",v:"649 TWh · 11.8%",t:649,lo:521,hi:843,n:"Reference Case reaches 11.8% of U.S. electricity (range: 9.5–15.3%), making data centers responsible for 33% of all U.S. load growth from 2024–2030."}]},
+    {id:"2014",l:"2014",v:"58 TWh",t:58,n:"Demand stayed close to flat for years. Cloud computing kept growing, but the machines got more efficient at about the same pace (Shehabi et al., 2024)."},
+    {id:"2023",l:"2023",v:"176 TWh · 4.4%",t:176,n:"About three times the 2014 figure, and 4.4% of all U.S. electricity. Servers packed with AI chips are a big part of why (Shehabi et al., 2024)."},
+    {id:"2024",l:"2024",v:"192 TWh · 4.7%",t:192,n:"Up 14% in a single year. This is the latest year in the lab’s data (Smith et al., 2026)."},
+    {id:"2028",l:"2028 (proj.)",v:"464 TWh",t:464,lo:325,hi:580,n:"The lab’s main estimate. Its earlier report, from 2024, expected somewhere between 325 and 580."},
+    {id:"2030",l:"2030 (proj.)",v:"649 TWh · 11.8%",t:649,lo:521,hi:843,n:"The lab’s main estimate, inside a range of 521 to 843. Data centers would use 11.8% of U.S. electricity and make up a third of all the growth in demand from 2024 to 2030."}]},
   scenarios:{label:"2030 scenarios", items:[
-    {id:"low",l:"Low uncertainty bound",v:"521 TWh · 9.5%",t:521,n:"Compounded low-end scenario (-19.6% vs. Reference Case) combining slower shipments, shorter accelerator lifetimes, and consolidated deployment."},
-    {id:"cons",l:"Consolidated deployment",v:"578 TWh · 10.5%",t:578,n:"Shifting more workloads into hyperscale facilities with lower cooling overhead cuts 2030 demand by 10.8% relative to the Reference Case."},
-    {id:"ref",l:"Reference Case",v:"649 TWh · 11.8%",t:649,n:"LBNL's central 2030 estimate based on tracked GPU/ASIC shipments and equipment power, driving one-third of projected U.S. load growth."},
-    {id:"inf",l:"High inference energy",v:"782 TWh · 14.2%",t:782,n:"The single largest upside driver (+20.6%): higher AI inference utilization and idle server power push data centers past 14% of U.S. electricity."},
-    {id:"high",l:"High uncertainty bound",v:"843 TWh · 15.3%",t:843,n:"Compounded upper bound (+29.9% vs. Reference Case), where aggressive utility buildouts pose the sharpest cost-shifting risk for residential ratepayers."}]}
+    {id:"low",l:"Low end",v:"521 TWh · 9.5%",t:521,n:"What happens if everything holds demand down at once: fewer chips shipped, chips retired sooner, and more work moved into large, efficient data centers."},
+    {id:"cons",l:"Larger data centers",v:"578 TWh · 10.5%",t:578,n:"What happens if more work moves into the largest data centers, which spend less power on cooling. It cuts 2030 demand by 10.8%."},
+    {id:"ref",l:"Main estimate",v:"649 TWh · 11.8%",t:649,n:"The lab’s main estimate for 2030, based on how many AI chips are being shipped and how much power they draw."},
+    {id:"inf",l:"AI use takes more power",v:"782 TWh · 14.2%",t:782,n:"What happens if running AI models takes more power than expected. No other single change adds as much: 20.6%."},
+    {id:"high",l:"High end",v:"843 TWh · 15.3%",t:843,n:"What happens if everything pushes demand up at once. The more that gets built, the bigger the risk that families end up paying for it on their electric bills."}]}
 };
 let cm = "timeline"; const cs = {timeline:"2030", scenarios:"ref"};
 const pct = x => (x / MAX * 100).toFixed(1) + "%";
