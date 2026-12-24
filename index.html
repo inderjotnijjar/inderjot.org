@@ -66,7 +66,7 @@ section{padding-block:clamp(64px,9vw,112px)}
 /* hero */
 .hero{position:relative;padding:0;height:230vh;color:#fff;background:#1A0E08}
 .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.stick>canvas,.stick img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stick>video,.stick img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,10,30,.78) 0%,rgba(14,10,30,.42) 38%,rgba(14,10,30,0) 62%,rgba(20,10,4,.45) 100%)}
 .hero .w{position:relative;padding-top:clamp(84px,14vh,150px)}
 .who{font-size:16px;opacity:.92}
@@ -241,7 +241,7 @@ footer .c{font-size:14px;text-align:right}
 <section class="hero" id="top">
   <div class="stick">
     <img class="poster" src="media/sunrise.jpg" alt="" id="hposter">
-    <canvas id="vh" aria-hidden="true"></canvas>
+    <video id="vh" muted playsinline preload="auto" aria-hidden="true"></video>
     <div class="scrim"></div>
     <div class="w" id="hcopy">
       <p class="who">Olathe, Kansas to Providence, Rhode Island</p>
@@ -502,10 +502,11 @@ const GA = Math.PI * (3 - Math.sqrt(5));
 /* gentle wheel and link scrolling (Lenis, lib/); touch screens and reduced motion keep the browser's own */
 if (window.Lenis && !reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) new Lenis({autoRaf:true, lerp:.12, anchors:true});
 
-/* footage that plays as you scroll: still frames drawn on a canvas, because jumping around inside a video stutters */
+/* footage that plays as you scroll: the hero is a video, the sunflower is still frames on a canvas */
 const clamp = x => Math.max(0, Math.min(1, x));
 const vd = document.getElementById("vd");
-const tall = matchMedia("(max-aspect-ratio: 4/5)").matches;
+/* the tall sunflower clip is for phones only; every wider window gets the sunrise */
+const tall = matchMedia("(max-width: 600px) and (max-aspect-ratio: 4/5)").matches;
 /* a .frames file is a count, then each frame's byte length (uint32, little-endian), then the WebP frames */
 const clip = canvas => {
   const ctx = canvas.getContext("2d"), ready = new Map(), busy = new Set();
@@ -541,10 +542,18 @@ const clip = canvas => {
     }
   };
 };
-const hero = clip(document.getElementById("vh")), bloom = clip(document.getElementById("vb"));
+const vh = document.getElementById("vh");
+const hero = {
+  /* load the clip whole, so the browser can jump to any frame */
+  load: url => fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { vh.src = URL.createObjectURL(b); }).catch(() => { vh.src = url; }),
+  seek: p => { const t = p * (vh.duration - .05); if (vh.duration && !vh.seeking && Math.abs(vh.currentTime - t) > .02) vh.currentTime = t; }
+};
+/* phones only show video frames after a first play; play and pause once on the first touch */
+addEventListener("touchstart", () => { const q = vh.play(); if (q) q.then(() => vh.pause()).catch(() => {}); }, {once:true, passive:true});
+const bloom = clip(document.getElementById("vb"));
 const poster = document.getElementById("hposter");
 if (tall) poster.src = "media/sunrise-tall.jpg";
-hero.load(tall ? "media/sunrise-tall.frames" : "media/sunrise.frames");
+hero.load(tall ? "media/sunrise-tall.mp4" : "media/sunrise.mp4");
 const closer = document.getElementById("closer");
 const early = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { early.disconnect(); bloom.load(tall ? "media/bloom-small.frames" : "media/bloom.frames"); } }, {rootMargin:"300% 0px"});
 early.observe(closer);
