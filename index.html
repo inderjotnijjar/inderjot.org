@@ -678,23 +678,29 @@ new IntersectionObserver(es => { if (es[0].isIntersecting && !reduce) { if (!vd.
       o.x0 = o.x; o.y0 = o.y; o.el = put(c.outerHTML, c.offsetLeft, c.offsetTop, w); c.style.visibility = "hidden"; return o;
     });
     /* the water: everything on it is a function of x and time, moving right */
-    const speed = wide * 1.2, nose = wide * .42, tail = wide * .6;
+    const speed = wide * 1.2, nose = wide * .42;
     const swell = (x, t, k) => 7 * Math.sin(x / 58 - t * 7 + k) + 4 * Math.sin(x / 23 - t * 11 + k * 2.3);
-    const front = t => speed * t - 10, back = t => speed * 1.06 * (t - 1.1) - tail;
-    const girth = (x, t) => { const a = unit((front(t) - x) / nose), b = unit((x - back(t)) / tail); return half * Math.sqrt(1 - (1 - a) * (1 - a)) * Math.sqrt(soft(b)); };
+    const front = t => speed * t - 10, back = t => speed * 1.06 * (t - 1.1) - wide * .2;
+    const girth = (x, t) => { const a = unit((front(t) - x) / nose); return half * Math.sqrt(1 - (1 - a) * (1 - a)); };
+    const rim = (y, t, k) => { const q = Math.abs(y - mid) / half; return back(t) + wide * (.07 * Math.sin(y / 41 + t * 2.2 + k) + .035 * Math.sin(y / 17 - t * 3 + k * 2) + .09 * q ** 5); }; /* the water ends in a ragged edge */
     const mainstream = (x, t) => mid + 30 * Math.sin(x / 95 - t * 5) * (1 - girth(x, t) / half); /* it winds where it narrows */
+    const trail = Array.from({length:22}, (_, i) => ({v:-.92 + 1.84 * (i + Math.random()) / 22, gap:rnd(-.06, .2) * wide, len:rnd(.08, .24) * wide, fat:rnd(1.4, 5), col:["#5AB4E5", "#3454D1", "#FFFBF3"][i % 3]})); /* and a few streaks run after it */
     const strokes = Array.from({length:Math.round(44 + wide / 12)}, () => { const v = rnd(-.95, .95); return {v, at:rnd(0, 1), len:rnd(.12, .36) * wide, fat:rnd(1.2, 4.4), rate:(1.12 - .3 * v * v) * rnd(.94, 1.1), col:Math.random() < .07 ? "#F6B93B" : Math.abs(v) > .62 ? (Math.random() < .5 ? "#FFFBF3" : "#3454D1") : ["#5AB4E5", "#5AB4E5", "#3454D1", "#FFFBF3"][Math.floor(rnd(0, 4))]}; });
     const drops = Array.from({length:34}, () => ({t:rnd(.02, .85), v:rnd(-.9, .9), vx:rnd(1, 1.5) * speed, vy:rnd(-190, 40), r:rnd(1.4, 4.2), blue:Math.random() < .4}));
     const bank = (t, grow, lag) => { /* outline of the water, or of a deeper band inside it */
-      const a = Math.max(-20, back(t) + lag), b = Math.min(wide + 20, front(t) - lag); if (b <= a) return false;
-      const n = Math.ceil((b - a) / 7), xs = Array.from({length:n + 1}, (_, i) => a + (b - a) * (i / n));
-      const edge = (x, side) => { const h = girth(x + lag * (2 * unit((x - a) / (b - a)) - 1), t) * grow; return mainstream(x, t) + side * h + swell(x, t, side * 1.7 + grow * 4) * Math.min(1, h / 40); };
-      g.beginPath(); xs.forEach(x => g.lineTo(x, edge(x, -1))); xs.reverse().forEach(x => g.lineTo(x, edge(x, 1))); g.closePath(); return true;
+      const b = Math.min(wide + 20, front(t) - lag), h = half * grow, k = grow * 2, end = y => Math.min(b, Math.max(-30, rim(y, t, k) + lag)), a1 = end(mid - h), a2 = end(mid + h); if (b <= -30) return false;
+      const edge = (x, side) => { const r = girth(x + lag * (2 * unit((x + 30) / (b + 30)) - 1), t) * grow; return mainstream(x, t) + side * r + swell(x, t, side * 1.7 + grow * 4) * Math.min(1, r / 40); };
+      const n = Math.ceil((b - Math.min(a1, a2)) / 7); g.beginPath();
+      for (let i = 0; i <= n; i++) { const x = a1 + (b - a1) * i / n; g.lineTo(x, edge(x, -1)); }
+      for (let i = 0; i <= n; i++) { const x = b + (a2 - b) * i / n; g.lineTo(x, edge(x, 1)); }
+      const y1 = edge(a2, 1), y2 = edge(a1, -1);
+      for (let i = 1; i < 48; i++) { const y = y1 + (y2 - y1) * i / 48; g.lineTo(end(mid + h * (1 - i / 24)), y); }
+      g.closePath(); return true;
     };
     const brush = (x, len, fat, y) => { g.beginPath(); for (let i = 0; i <= 14; i++) g.lineTo(x + len * i / 14, y(x + len * i / 14) - fat * Math.sin(Math.PI * i / 14)); for (let i = 14; i >= 0; i--) g.lineTo(x + len * i / 14, y(x + len * i / 14) + fat * .6 * Math.sin(Math.PI * i / 14)); g.fill(); };
     const paint = t => {
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, wide, high); g.translate(0, -y0);
-      if (back(t) > wide) return;
+      if (back(t) > wide * 1.4) return;
       g.save();
       if (bank(t, 1, 0)) {
         g.fillStyle = "#5AB4E5"; g.fill(); g.strokeStyle = "#FFFBF3"; g.lineWidth = 5; g.lineJoin = "round"; g.stroke(); g.clip();
@@ -706,6 +712,7 @@ new IntersectionObserver(es => { if (es[0].isIntersecting && !reduce) { if (!vd.
         [[.012, 4, [26, 9, 7, 12]], [.03, 2.5, [14, 16, 5, 13]], [.055, 1.6, [9, 24]]].forEach(([l, w, dash]) => { if (front(t) < wide + nose && bank(t, .985 - l, wide * l)) { g.save(); g.lineWidth = w; g.setLineDash(dash); g.lineDashOffset = t * 60; g.stroke(); g.restore(); } });
       }
       g.restore();
+      trail.forEach(s => { g.fillStyle = s.col; const x = rim(mid + s.v * half, t, 2) - s.gap - s.len; if (x < wide) brush(x, s.len, s.fat, q => mid + s.v * half + swell(q, t, s.v * 3)); });
       cards.forEach(c => { if (!c.age || c.x > wide + c.w) return; g.fillStyle = "#FFFBF3"; const r = c.h * .62; /* the wake each card leaves */
         [-1, 1].forEach(k => { brush(c.x - r * 2.1, r * 1.9, 2.4, q => c.y + k * (r * .55 + (c.x - q) * .16) + swell(q, t, k) * .4); brush(c.x - r * 1.5, r * 1.2, 1.5, q => c.y + k * (r * .25 + (c.x - q) * .1) + swell(q, t, k + 1) * .4); }); });
       drops.forEach(d => { const a = t - d.t; if (a < 0 || a > .6) return; g.fillStyle = d.blue ? "#5AB4E5" : "#FFFBF3"; g.beginPath(); g.arc(front(d.t) - nose * (1 - Math.sqrt(1 - d.v * d.v)) + d.vx * a, mid + d.v * half * .9 + d.vy * a + 330 * a * a, d.r * (1 - a / .6), 0, TAU); g.fill(); });
