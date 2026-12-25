@@ -23,13 +23,13 @@ export default ({T, U, V, paint, put, many, mesh, scene, puff, api, spot, beats,
 
   /* ---------- a very small planet ---------- */
   { const X = 48, Z = 25, R = 2.3, H = 2.7, ball = put("planet", X, Z, {y:H}), axis = V(), q = new T.Quaternion(), tilt = V(.35, 1, .2).normalize(), tune = waltz((n, v) => api.play(n, v)); wall([X, Z, 1.75]);
-    let on = false, gone = 0, spin = 0, dim = 0, first = true, twinkle = 0, intro = 0, rolling = 0;
-    const roll = (dt, vx, vz) => { const v = Math.hypot(vx, vz); if (v < .05) return; /* the ground goes the other way */ ball.quaternion.premultiply(q.setFromAxisAngle(axis.set(-vz / v, 0, vx / v), v * dt / R)).normalize(); gone += v * dt; if (gone > TAU * R) api.medal("planet"); if (v > .8) rolling = CLIPS.planet.grace; };
-    const leave = () => { on = false; intro = rolling = 0; api.pin(null); tune.stop(); api.loop("planet", false); }, off = () => { leave(); api.shove(-7, 3); };
+    let on = false, gone = 0, spin = 0, dim = 0, first = true, twinkle = 0, intro = 0, rolling = 0, speed = 0;
+    const roll = (dt, vx, vz) => { const v = speed = Math.hypot(vx, vz); if (v < .05) return; /* the ground goes the other way */ ball.quaternion.premultiply(q.setFromAxisAngle(axis.set(-vz / v, 0, vx / v), v * dt / R)).normalize(); gone += v * dt; if (gone > TAU * R) api.medal("planet"); if (v > .8) rolling = CLIPS.planet.grace; };
+    const leave = () => { on = false; intro = rolling = speed = 0; api.pin(null); tune.stop(); api.loop("planet", false); }, off = () => { leave(); api.shove(-7, 3); };
     const s = spot(X, Z, () => api.w(on ? "planet down" : "planet"), () => { if (on) { api.play("bell", 0); off(); return; } on = true; gone = rolling = 0; tune.stop(); api.pin({x:X, z:Z, y:H + R - .05, move:roll}); intro = api.loop("planet", false) ? 0 : 5.6; if (intro) api.play("overture"); puff(X, H + R + .4, Z, 60, {speed:3, up:1.6, life:1.6}); if (first) { first = false; api.say(X, H + R + 2.9, Z, api.w("planet says"), 4); } }, {r:3.5, y:H + R + .5});
     beats.push((dt, me) => { const d = Math.hypot(me.x - X, me.z - Z); if (on && d > 1.5) leave(); api.waltzing = on; if (api.live && d < CLIPS.planet.near) api.cue("planet");
-      /* your file sounds while the planet is turning under you, and waits while you stand still. If it only arrives during the overture, it lets that finish */
-      const yours = api.loop("planet", !!(api.live && on && rolling > 0 && intro <= 0)); rolling -= dt;
+      /* your file sounds while the planet is turning under you, faster or slower with your feet, and waits while you stand still. If it only arrives during the overture, it lets that finish */
+      const yours = api.loop("planet", !!(api.live && on && rolling > 0 && intro <= 0), speed / 8.8); rolling -= dt;
       s.r = on ? 1 : 3.5; s.y = on ? H + R + 2.9 : H + R + .5; spin += ((on ? 0 : .16) - spin) * ease(dt, 2); if (spin > .002) ball.quaternion.premultiply(q.setFromAxisAngle(tilt, spin * dt));
       dim += ((on ? 1 : 0) - dim) * ease(dt, 1.4); if (dim > .01) U.uGloom.value = Math.max(U.uGloom.value, .46 * dim); if (!on) return; api.look(1.28, .6);
       if ((twinkle -= dt) < 0) { twinkle = .16; const a = Math.random() * TAU, r = 3 + Math.random() * 2.6; puff(X + Math.cos(a) * r, 1.6 + Math.random() * 6, Z + Math.sin(a) * r, 2, {speed:.18, up:.06, life:2.4}); }

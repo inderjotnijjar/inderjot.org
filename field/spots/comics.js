@@ -12,7 +12,7 @@ export const PICNIC_BEARS = {
   lunchboxes:["picnicbear_lunch1", "picnicbear_lunch2", "picnicbear_lunch3"],
 };
 /* Where a bear sits when it isn't in the middle: [to the right, toward you], in metres from the middle of the seat. */
-export const PICNIC_SPOTS = {picnicbear_lunch1:[-.84, .02], picnicbear_lunch2:[-.18, -.05], picnicbear_lunch3:[.47, -.04]};
+export const PICNIC_SPOTS = {picnicbear_lunch1:[-1.07, .02], picnicbear_lunch2:[-.41, -.05], picnicbear_lunch3:[.17, -.05]};
 
 /* The pink picnic bear's colours. Change a hex and reload; nothing needs rebuilding. */
 export const BEAR_PALETTES = {
