@@ -438,11 +438,11 @@ def picnic():
 #   noodles      def picnicbear_noodles():
 #   strawberry   def picnicbear_strawberry():    here already
 #   stick        def picnicbear_teddy():         here already
-#   lunchboxes   def picnicbear_lunch1():  picnicbear_lunch2():  picnicbear_lunch3():    they all show at once, so draw each one where it should sit
+#   lunchboxes   def picnicbear_lunch1():  picnicbear_lunch2():  picnicbear_lunch3():    they all show at once, so draw each one in the middle: PICNIC_SPOTS in comics.js stands them side by side
 # To add one: write it below with @model on the line above, like the two here, then run  python3 extras.py picnicbear_honey  in this folder and commit ../world.bin with it.
 # Until a bear is in world.bin its turn is skipped and whoever is there stays.
 # Where to draw: (0, 0, 0) is the middle of the seat and z = 0 is the top of the blanket. Facing -y, feet out in front.
-# Room to use: x -.55 to .60, y -.50 to .30, z 0 to 1.25. Past that are the noodles in front, the honey on the -x side and the stick on the other. A stack of three can go up to z 1.9.
+# Room to use: x -.55 to .60, y -.50 to .30, z 0 to 1.25. Past that are the noodles in front, the honey on the -x side and the stick on the other.
 SEAT = T(-.15, .45, .04) @ R(-.12, "Z")   # the same spot is SEAT in ../spots/comics.js
 @model
 def picnicbear_strawberry():
@@ -1532,14 +1532,15 @@ def picnicbear_noodles():
     tube(m, [(bx - .012, by, bz + .145), (bx - .052, by - .012, bz + .210), (bx - .082, by, bz + .145)], .010, NOOD, 6)
 
     return m
-# ---------------------------------------------------------------- We Bare Bears: The Bear Stack
-# All three models render simultaneously at the picnic blanket:
-#   picnicbear_lunch3 = Ice Bear (bottom, z = 0.00 -> 0.62)
-#   picnicbear_lunch2 = Panda    (middle, z = 0.54 -> 1.16)
-#   picnicbear_lunch1 = Grizz    (top,    z = 1.08 -> 1.80)
+# ---------------------------------------------------------------- three bears for the lunchboxes
+# All three show at once, standing side by side on the blanket. Draw each one in the middle, with its paws at z = 0:
+#   picnicbear_lunch1 = brown bear
+#   picnicbear_lunch2 = panda
+#   picnicbear_lunch3 = polar bear
+# How far apart they stand is PICNIC_SPOTS in ../spots/comics.js
 
-def _wbb_torso(m, z_base, col, n=26):
-    """Smooth 10-point horizontal We Bare Bears pill torso along Y (-0.25 front -> +0.26 back)."""
+def _bear_torso(m, z_base, col, n=26):
+    """Smooth 10-point horizontal pill torso along Y (-0.25 front -> +0.26 back)."""
     zc = z_base + 0.34
     lathe(m, [
         (-.245, zc + .010, .085, .075),
@@ -1554,9 +1555,9 @@ def _wbb_torso(m, z_base, col, n=26):
     ], col, n)
 
 
-def _wbb_quad_legs(m, z_base, col, pad_col, claw_col=None, wave_left=False):
-    """Four sturdy Bear-Stack legs planting paws cleanly on `z_base` (with optional waving left arm)."""
-    # Hind legs (+Y) straddling the bear below / blanket
+def _bear_legs(m, z_base, col, pad_col, claw_col=None, wave_left=False):
+    """Four sturdy legs planting paws cleanly on `z_base` (with optional waving left arm)."""
+    # Hind legs (+Y) on the blanket
     for s in (-1, 1):
         tube(m, [(s * .175, .165, z_base + .29), (s * .185, .160, z_base + .15), (s * .185, .130, z_base + .055)],
              lambda t: .082 - .010 * t, col, 14)
@@ -1575,7 +1576,7 @@ def _wbb_quad_legs(m, z_base, col, pad_col, claw_col=None, wave_left=False):
         for dx in (-.030, 0.0, .030):
             ball(m, (.012, .022, .012), (-.185 + dx, -.312, z_base + .030), claw_col, n=6, k=5)
 
-    # Front left leg (+X): either planted cleanly or lifted high in a cheerful Grizz wave
+    # Front left leg (+X): either planted cleanly or lifted high in a cheerful wave
     if not wave_left:
         tube(m, [(.175, -.155, z_base + .30), (.185, -.165, z_base + .15), (.185, -.190, z_base + .055)],
              lambda t: .080 - .010 * t, col, 14)
@@ -1593,7 +1594,7 @@ def _wbb_quad_legs(m, z_base, col, pad_col, claw_col=None, wave_left=False):
 
 @model
 def picnicbear_lunch3():
-    """Ice Bear (We Bare Bears — Stack Bottom): stoic white polar bear on all fours + vintage metal lunchbox."""
+    """Polar bear: stoic and white, on all fours, with a vintage metal lunchbox."""
     m = Model()
     W     = hexc("F6F9FD")
     ICE   = hexc("DCE5F0")
@@ -1605,8 +1606,8 @@ def picnicbear_lunch3():
     TEAL  = hexc("3E9AA4")
 
     z0 = 0.0
-    _wbb_torso(m, z0, W, n=28)
-    _wbb_quad_legs(m, z0, W, PAD, claw_col=CLAW, wave_left=False)
+    _bear_torso(m, z0, W, n=28)
+    _bear_legs(m, z0, W, PAD, claw_col=CLAW, wave_left=False)
     # Cute round white polar bear tail puff at back
     ball(m, (.056, .052, .054), (0.0, .278, z0 + .355), W, n=12, k=8)
 
@@ -1628,7 +1629,7 @@ def picnicbear_lunch3():
     # Crisp black nose + specular glint
     _glossy_nose(m, 0.0, z0 + .398, my, .034, .022, .022, INK, pad=0.015)
 
-    # Signature stoic Ice Bear deadpan eyes + heavy-lidded upper brow bars
+    # Stoic deadpan eyes + heavy-lidded upper brow bars
     for s in (-1, 1):
         ex, ez = s * .066, z0 + .440
         _bead_eye(m, ex, ez, hy, .018, .014, .019, INK, s=s, yaw=0.20, pad=0.016)
@@ -1659,7 +1660,7 @@ def picnicbear_lunch3():
 
 @model
 def picnicbear_lunch2():
-    """Panda (We Bare Bears — Stack Middle): blushing black-and-white panda perched cleanly on Ice Bear's back."""
+    """Panda: blushing, black and white, on all fours."""
     m = Model()
     W      = hexc("F6F3EB")
     B      = hexc("222228")
@@ -1668,11 +1669,9 @@ def picnicbear_lunch2():
     MOUTH  = hexc("46181E")
     TONGUE = hexc("E67484")
     PAD    = hexc("7E7A76")
-    PHONE  = hexc("2A303B")
-    SCR    = hexc("7EE2FF")
 
-    z0 = 0.54  # Paws nestle 2 cm into Ice Bear's plush back (top at z = 0.56)
-    _wbb_torso(m, z0, W, n=28)
+    z0 = 0.0
+    _bear_torso(m, z0, W, n=28)
     # Sleek black panda shoulder/chest saddle band wrapping 360° around front torso
     lathe(m, [
         (-.220, z0 + .352, .182, .162),
@@ -1680,16 +1679,9 @@ def picnicbear_lunch2():
         (-.085, z0 + .350, .258, .220),
         (-.040, z0 + .346, .256, .218),
     ], B, 26)
-    _wbb_quad_legs(m, z0, B, PAD, wave_left=False)
+    _bear_legs(m, z0, B, PAD, wave_left=False)
     # Cute round black tail puff
     ball(m, (.056, .052, .054), (0.0, .275, z0 + .348), B, n=12, k=8)
-
-    # Glowing smartphone tucked cleanly beside his right front paw on Ice Bear's shoulder
-    with m.under(T(-.245, -.255, z0 + .095) @ R(.32, "X") @ R(.28, "Z")):
-        box(m, (.082, .016, .132), (0, 0, 0), PHONE, bevel=.008)
-        box(m, (.068, .008, .112), (0, -.007, .004), SCR, bevel=.002, glow=.70)
-        box(m, (.040, .005, .014), (-.008, -.011, .032), "white", bevel=.002, glow=.45)
-        box(m, (.038, .005, .014), (.008, -.011, .008), BLUSH, bevel=.002, glow=.45)
 
     # Soft rounded white Panda head
     hc, hr = (0.0, -.235, z0 + .402), (.198, .184, .180)
@@ -1740,7 +1732,7 @@ def picnicbear_lunch2():
 
 @model
 def picnicbear_lunch1():
-    """Grizz (We Bare Bears — Stack Top): enthusiastic chestnut grizzly atop Panda, waving & grinning wide."""
+    """Brown bear: enthusiastic chestnut grizzly, waving & grinning wide."""
     m = Model()
     BRN    = hexc("86512E")
     BRN2   = hexc("653A1E")
@@ -1750,13 +1742,13 @@ def picnicbear_lunch1():
     TONGUE = hexc("E3656C")
     INK    = hexc("1A110C")
 
-    z0 = 1.08  # Paws nestle 2 cm into Panda's plush back (top at z = 1.10); ears reach z ≈ 1.79 <= 1.90
-    _wbb_torso(m, z0, BRN, n=28)
-    _wbb_quad_legs(m, z0, BRN, PAD, wave_left=True)
+    z0 = 0.0
+    _bear_torso(m, z0, BRN, n=28)
+    _bear_legs(m, z0, BRN, PAD, wave_left=True)
     # Cute round brown grizzly tail puff
     ball(m, (.058, .054, .056), (0.0, .275, z0 + .348), BRN, n=12, k=8)
 
-    # Enthusiastic Grizz head leaning eagerly forward
+    # Enthusiastic head leaning eagerly forward
     hc, hr = (0.0, -.230, z0 + .412), (.200, .186, .182)
     ball(m, hr, hc, BRN, n=30, k=18, shape=_cheek_shape(lower=0.10, upper=0.05))
     hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.10, upper=0.05)
@@ -1780,7 +1772,7 @@ def picnicbear_lunch1():
         brow_xz = [(s * .042, z0 + .496), (s * .070, z0 + .508), (s * .098, z0 + .496)]
         tube(m, _arc(brow_xz, hy, pad=0.015), .0065, BRN2, 6)
 
-    # Big enthusiastic open Grizz grin + white upper teeth bar + plump pink tongue + cheek dimples
+    # Big enthusiastic open grin + white upper teeth bar + plump pink tongue + cheek dimples
     mz = z0 + .342
     my_m = my(0.0, mz, pad=0.006)
     ball(m, (.058, .020, .036), (0.0, my_m, mz), MOUTH, n=16, k=10,

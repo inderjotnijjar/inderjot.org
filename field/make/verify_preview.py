@@ -138,9 +138,9 @@ if __name__ == "__main__":
         ("picnicbear_noodles",
          combine(extras.picnicbear_noodles()),
          (0.66, 1.12)),
-        ("picnicbear_stack_all3",
-         combine(extras.picnicbear_lunch3(), extras.picnicbear_lunch2(), extras.picnicbear_lunch1()),
-         (1.30, 1.80)),
+        ("picnicbear_lunch1", combine(extras.picnicbear_lunch1()), (0.25, 0.70)),
+        ("picnicbear_lunch2", combine(extras.picnicbear_lunch2()), (0.25, 0.70)),
+        ("picnicbear_lunch3", combine(extras.picnicbear_lunch3()), (0.25, 0.70)),
     ]
     for name, parts, z_rng in targets:
         audit_clearance(name, parts, z_rng)
