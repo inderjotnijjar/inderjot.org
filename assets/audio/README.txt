@@ -2,7 +2,7 @@ Drop your own sound files here, with exactly these names:
 
 headphones.mp3   your song. It loops quietly the whole time the headphones are on.
 spot_city.mp3    a short clip for taking the headphones, used only when there's no headphones.mp3
-spot_planet.mp3  loops round the tiny planet
+spot_planet.mp3  plays on the tiny planet, only while it's rolling under you
 
 Any of them can be missing. The field then plays the sound it makes itself.
 Volume, fades and length are set in CLIPS, at the top of field/clips.js. For a quieter or louder song, change volume on the headphones line.
