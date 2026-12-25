@@ -238,11 +238,11 @@ main .qs .door{color:#FFF8EC}
 .shelf [aria-pressed=true] i{text-decoration:underline 2px var(--sun);text-underline-offset:5px}
 .said{display:grid;margin-top:22px;min-height:60px}
 .said>*{grid-area:1/1;visibility:hidden}.said>.now{visibility:visible}
-.said>p,.said>span{justify-self:center;text-align:center;font:500 clamp(20px,1.1rem + .4vw,24px)/1.35 var(--d);max-width:46ch;text-wrap:balance}
+.said>p,.said>span{place-self:start center;text-align:center;font:500 clamp(20px,1.1rem + .4vw,24px)/1.35 var(--d);max-width:46ch;text-wrap:balance}
 .said>p{color:var(--mute)}
 .said .grid3{margin-top:0}
 @media(max-width:639px){.shelf{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:22px}.shelf li{grid-column:span 2}.shelf li:nth-child(n+4){grid-column:span 3}
-.shelf li:nth-child(-n+3) svg{aspect-ratio:120/130}.shelf li:nth-child(n+4) svg{width:min(100%,124px)}.shelf b{font-size:14px}.shelf b i{padding:0 4px}
+.shelf li:nth-child(-n+3) svg{aspect-ratio:120/130}.shelf li:nth-child(n+4) svg{width:min(100%,108px)}.shelf b{font-size:14px}.shelf b i{padding:0 4px}
 .shelf li:nth-child(4) b::before{border-radius:3px 0 0 3px}.shelf li:nth-child(3) b::before{border-radius:0 3px 3px 0}
 .shelf li:is(:nth-child(3),:nth-child(4)) b::after{content:""}.shelf li:nth-child(3) b::after{left:auto;right:18%;transform:scaleX(-1)}
 .said .grid3{gap:12px}.said .grid3 div{padding:0;background:none}.said .grid3 span{margin-top:2px}}
