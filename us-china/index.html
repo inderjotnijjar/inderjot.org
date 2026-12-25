@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0D0C0B);--s1:light-dark(#FFFFFF,#151311);--s2:light-dark(#EAE3D6,#1D1A17);--line:light-dark(#D9D0C1,#2B2723);--ink:light-dark(#18120E,#F2F1ED);--mute:light-dark(#62584E,#A59D93);--acc:light-dark(#A85F00,#F6B93B);--saffron:#F39200;--gold:#F6B93B;--royal:#3454D1;--sky:#5AB4E5;--navy:#1B2B5E;--serif:"Newsreader",Georgia,serif}
+:root{color-scheme:dark;--bg:light-dark(#F4F1EA,#0D0C0B);--s1:light-dark(#FFFFFF,#151311);--s2:light-dark(#EAE3D6,#1D1A17);--line:light-dark(#D9D0C1,#2B2723);--ink:light-dark(#18120E,#F2F1ED);--mute:light-dark(#62584E,#A59D93);--acc:light-dark(#A85F00,#F6B93B);--saffron:#F39200;--gold:#F6B93B;--royal:#3454D1;--sky:#5AB4E5;--navy:#1B2B5E;--serif:"Newsreader",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;font-family:var(--serif);font-weight:500;line-height:1.08;letter-spacing:-.015em}
@@ -42,7 +42,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav .w{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:16px}
 .nav a{text-decoration:none;font-size:15px;color:var(--mute)}.nav a:hover{color:var(--ink)}
-.nav .home{color:var(--ink);font-weight:600}
+.nav .home{color:var(--ink);font-weight:600;margin-right:auto}
 
 /* hero: one center — the question */
 .hero{background:radial-gradient(80% 70% at 85% 100%,rgba(243,146,0,.22),transparent 65%)}
@@ -146,12 +146,15 @@ p{text-wrap:pretty}
 .nav{background:color-mix(in srgb,var(--bg) 90%,transparent)}
 main a:not(.btn){color:light-dark(#3454D1,#8FA8FF)}
 </style>
+<link rel="stylesheet" href="../theme.css">
+<script src="../theme.js"></script>
 </head>
 <body>
 
 <header class="nav"><div class="w">
   <a class="home" href="../index.html">Inderjot Singh</a>
   <a href="../index.html#work">&larr; All work</a>
+  <button class="mode" type="button" aria-label="Switch to light mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2Z"/></svg></button>
 </div></header>
 
 <section class="hero"><div class="w">

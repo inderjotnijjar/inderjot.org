@@ -1,0 +1,10 @@
+/* The sun and moon button, and which of the two color sets a page uses. Dark is each page's own default; theme.js sets data-theme. */
+:root[data-theme=light]{color-scheme:light}
+.mode{display:none;place-items:center;flex:none;width:44px;height:44px;margin-block:-6px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer}
+:root[data-theme] .mode{display:grid}
+.mode:hover{color:var(--ink)}
+.mode:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.mode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme=dark] .mode .moon,:root[data-theme=light] .mode .sun{display:none}
+/* paper is white */
+@media print{:root,:root[data-theme]{color-scheme:light}}
