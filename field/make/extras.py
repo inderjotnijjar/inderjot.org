@@ -41,182 +41,218 @@ def eyeshell(m, eye, hole, outer, face, color, trim, flare):
 flowerface = lambda x, z: -.133 * math.sqrt(max(.05, 1 - (x * x + z * z) / .37 ** 2)) - .012
 bearface = lambda x, z: -.04 - .27 * math.sqrt(max(.05, 1 - (x / .30) ** 2 - ((z - .02) / .265) ** 2)) - .008
 
+# ---------------------------------------------------------------- shared surface-projection & anatomy helpers
+
 def _ey(cx, cy, cz, rx, ry, rz, x, z, pad=0.0):
-    """Exact front (-Y) surface of an ellipsoid at (x, z), proud by `pad`."""
+    """Exact front (-Y) surface of an ellipsoid at (x, z), proud toward -Y by `pad`."""
     u = ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2
     return cy - ry * math.sqrt(max(0.0, 1.0 - min(0.985, u))) - pad
 
-def _cheek_shape(lower=0.11, upper=0.06):
-    """Subtle pear-cheek head sculpt: fuller lower cheeks, gently narrower crown."""
+
+def _cheek_shape(lower=0.11, upper=0.06, chin=0.0):
+    """Organic head sculpt: fuller lower cheeks, gently narrower crown, optional subtle chin taper."""
     def f(v):
-        sx = 1.0 + lower * max(0.0, -v[2]) - upper * max(0.0, v[2])
-        return (v[0] * sx, v[1], v[2])
+        z = v[2]
+        sx = 1.0 + lower * max(0.0, -z) - upper * max(0.0, z) - chin * max(0.0, -z - 0.55)
+        return (v[0] * sx, v[1], z)
     return f
 
-def _cy(cx, cy, cz, rx, ry, rz, x, z, pad=0.0, lower=0.11, upper=0.06):
-    """Exact front (-Y) surface of a `_cheek_shape` head at (x, z)."""
+
+def _cy(cx, cy, cz, rx, ry, rz, x, z, pad=0.0, lower=0.11, upper=0.06, chin=0.0):
+    """Exact front (-Y) surface of a `_cheek_shape` head at (x, z), proud by `pad`."""
     vz = max(-0.98, min(0.98, (z - cz) / rz))
-    sx = 1.0 + lower * max(0.0, -vz) - upper * max(0.0, vz)
+    sx = 1.0 + lower * max(0.0, -vz) - upper * max(0.0, vz) - chin * max(0.0, -vz - 0.55)
     vx = (x - cx) / (rx * sx)
     u = vx * vx + vz * vz
     return cy - ry * math.sqrt(max(0.0, 1.0 - min(0.985, u))) - pad
 
-def _arc(pts_xz, surf_fn, pad=0.004):
-    """Convert [(x, z), ...] into 3D points hugging `surf_fn(x, z, pad)`."""
+
+def _arc(pts_xz, surf_fn, pad=0.012):
+    """Project [(x, z), ...] onto `surf_fn(x, z, pad)` so curves hug the face cleanly."""
     return [(x, surf_fn(x, z, pad), z) for x, z in pts_xz]
 
-def _paw_pads(m, x, y, z, col, s=1.0, rot=(0, 0, 0)):
-    """Main foot/palm pad + 3 cute toe beans."""
-    with m.under(T(x, y, z) @ R(rot[2], "Z") @ R(rot[1], "Y") @ R(rot[0], "X")):
-        ball(m, (.048 * s, .016 * s, .042 * s), (0, 0, -.012 * s), col, n=10, k=6)
-        for dx, dz in ((-.036, .036), (0, .048), (.036, .036)):
-            ball(m, (.017 * s, .013 * s, .019 * s), (dx * s, -.002 * s, dz * s), col, n=8, k=5)
-def _ey(cx, cy, cz, rx, ry, rz, x, z, pad=0.0):
-    """Exact front (-Y) surface of an ellipsoid at (x, z), proud by `pad`."""
-    u = ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2
-    return cy - ry * math.sqrt(max(0.0, 1.0 - min(0.985, u))) - pad
-
-def _cheek_shape(lower=0.11, upper=0.06):
-    """Subtle pear-cheek head sculpt: fuller lower cheeks, gently narrower crown."""
-    def f(v):
-        sx = 1.0 + lower * max(0.0, -v[2]) - upper * max(0.0, v[2])
-        return (v[0] * sx, v[1], v[2])
-    return f
-
-def _cy(cx, cy, cz, rx, ry, rz, x, z, pad=0.0, lower=0.11, upper=0.06):
-    """Exact front (-Y) surface of a `_cheek_shape` head at (x, z)."""
-    vz = max(-0.98, min(0.98, (z - cz) / rz))
-    sx = 1.0 + lower * max(0.0, -vz) - upper * max(0.0, vz)
-    vx = (x - cx) / (rx * sx)
-    u = vx * vx + vz * vz
-    return cy - ry * math.sqrt(max(0.0, 1.0 - min(0.985, u))) - pad
-
-def _arc(pts_xz, surf_fn, pad=0.004):
-    """Convert [(x, z), ...] into 3D points hugging `surf_fn(x, z, pad)`."""
-    return [(x, surf_fn(x, z, pad), z) for x, z in pts_xz]
 
 def _paw_pads(m, x, y, z, col, s=1.0, rot=(0, 0, 0)):
-    """Main foot/palm pad + 3 cute toe beans."""
+    """Plump main foot/palm pad + 3 rounded toe beans facing -Y in local space."""
     with m.under(T(x, y, z) @ R(rot[2], "Z") @ R(rot[1], "Y") @ R(rot[0], "X")):
-        ball(m, (.048 * s, .016 * s, .042 * s), (0, 0, -.012 * s), col, n=10, k=6)
-        for dx, dz in ((-.036, .036), (0, .048), (.036, .036)):
-            ball(m, (.017 * s, .013 * s, .019 * s), (dx * s, -.002 * s, dz * s), col, n=8, k=5)
+        ball(m, (.048 * s, .016 * s, .042 * s), (0, 0, -.012 * s), col, n=12, k=8)
+        for dx, dz in ((-.036, .036), (0.0, .048), (.036, .036)):
+            ball(m, (.017 * s, .013 * s, .019 * s), (dx * s, -.003 * s, dz * s), col, n=8, k=6)
+
+
+def _bead_eye(m, ex, ez, surf_fn, rx, ry, rz, col, s=1, yaw=0.22, pitch=0.0, pad=0.018):
+    """Glossy multi-layer bead eye (dome + 2 glowing white catchlights) strictly proud of face."""
+    ey = surf_fn(ex, ez, pad=pad)
+    rot = (pitch, 0.0, s * yaw)
+    ball(m, (rx, ry, rz), (ex, ey, ez), col, rot, n=16, k=12)
+    # Dual specular catchlights (upper-left main + lower-right accent, consistent light direction)
+    hx1, hz1 = ex - rx * 0.28, ez + rz * 0.34
+    hy1 = _ey(ex, ey, ez, rx, ry, rz, hx1, hz1, pad=0.005)
+    ball(m, (rx * 0.32, ry * 0.42, rz * 0.34), (hx1, hy1, hz1), "white", rot, n=8, k=6, glow=.85)
+    hx2, hz2 = ex + rx * 0.30, ez - rz * 0.34
+    hy2 = _ey(ex, ey, ez, rx, ry, rz, hx2, hz2, pad=0.004)
+    ball(m, (rx * 0.16, ry * 0.34, rz * 0.16), (hx2, hy2, hz2), "white", rot, n=6, k=5, glow=.85)
+
+
+def _glossy_nose(m, x, z, surf_fn, rx, ry, rz, col, pad=0.018):
+    """Sculpted triangular-oval bear nose (broader top, softly tapered bottom) + specular glint."""
+    ny = surf_fn(x, z, pad=pad)
+    ball(m, (rx, ry, rz), (x, ny, z), col, n=16, k=12,
+         shape=lambda v: (v[0] * (1.0 + 0.24 * v[2]), v[1], v[2] * (1.0 - 0.12 * max(0.0, v[2]))))
+    hx, hz = x - rx * 0.26, z + rz * 0.30
+    hy = _ey(x, ny, z, rx, ry, rz, hx, hz, pad=0.003)
+    ball(m, (rx * 0.26, ry * 0.24, rz * 0.24), (hx, hy, hz), "white", n=8, k=6, glow=.45)
+# ---------------------------------------------------------------- PvZ GW2 Sunflower (you_head + animated eyes)
+
+EYE_AT = (.118, -.136, .052)   # makeYou in you.js mounts flower_eye_l/r here for blinking & tracking
+
 
 @hang
 def you_head():
-    """PvZ Garden Warfare 2 Sunflower head (high detail, no eyelashes)"""
+    """PvZ Garden Warfare 2 Sunflower head: 32 sculpted 3D petals, back calyx, caramel cushion face, wide smile."""
     m = Model()
-    RIM    = hexc("864415")
-    FACE   = hexc("BE6E27")
-    CHEEK  = hexc("CD7E33")
-    SOCK   = hexc("783B12")
-    EYE    = hexc("110A08")
-    MOUTH  = hexc("351506")
-    PET_F  = hexc("FFCB18")
-    PET_B  = hexc("EEA110")
-    PET_C  = hexc("DF8A0C")
-    CALYX  = hexc("499A2B")
-    CALYX2 = hexc("34761D")
+    RIM    = hexc("864315")
+    FACE   = hexc("C47328")
+    CHEEK  = hexc("D68838")
+    SOCK   = hexc("9B511B")
+    MOUTH  = hexc("341106")
+    CREASE = hexc("4B1C09")
+    TONGUE = hexc("E0625C")
+    PET_F  = hexc("FFD019")
+    PET_B  = hexc("F0A110")
+    PET_A  = hexc("DF800B")
+    CALYX  = hexc("499C2A")
+    CALYX2 = hexc("35781D")
 
     def _petal_shape(v):
         z = v[2]
-        # Narrow root tucked into brown rim -> plump mid-belly -> softly pointed rounded tip
-        w = 0.62 + 0.44 * math.sin((z + 1.0) * 0.5 * math.pi * 0.88)
-        if z > 0.22:
-            w *= max(0.16, 1.0 - 0.72 * ((z - 0.22) / 0.78) ** 1.65)
-        cup = 0.24 * (z + 0.25) ** 2
-        ridge = -0.18 * (1.0 - min(1.0, abs(v[0]))) * max(0.0, 1.0 - z * z)
-        return (v[0] * w, v[1] * (0.90 - 0.35 * max(0.0, z)) + cup + ridge, z)
+        # Narrow root tucked into sienna rim -> lush plump belly -> softly pointed rounded leaf tip
+        w = 0.58 + 0.48 * math.sin((z + 1.0) * 0.5 * math.pi * 0.88)
+        if z > 0.20:
+            w *= max(0.18, 1.0 - 0.72 * ((z - 0.20) / 0.80) ** 1.60)
+        cup = 0.22 * (z + 0.25) ** 2
+        ridge = -0.16 * (1.0 - min(1.0, abs(v[0]))) * max(0.0, 1.0 - z * z)
+        thick = 0.92 - 0.34 * max(0.0, z)
+        return (v[0] * w, v[1] * thick + cup + ridge, z)
 
-    # Back leafy-green calyx dome + 12 radiating sepal leaves
-    ball(m, (.315, .155, .305), (0, .035, 0), CALYX, n=28, k=14,
-         shape=lambda v: (v[0], max(-0.18, v[1]), v[2]))
+    # 360° Back: leafy green calyx dome + stem collar + 12 radiating curved sepal leaves
+    ball(m, (.318, .155, .308), (0, .062, -.004), CALYX, n=28, k=16,
+         shape=lambda v: (v[0], max(-0.16, v[1]), v[2]))
+    cyl(m, .092, .065, (0, .078, -.325), CALYX2, n=16, bevel=.015)
     for i in range(12):
-        a = i / 12 * TAU + 0.12
-        with m.under(R(a, "Y") @ T(0, .105, .25) @ R(-0.52, "X")):
-            blade(m, .23, .072, CALYX2 if i % 2 else CALYX, UP, curl=.18, nx=2, ny=4)
+        a = i / 12 * TAU + 0.14
+        with m.under(R(a, "Y") @ T(0, .128, .255) @ R(-0.54, "X")):
+            blade(m, .235, .076, CALYX2 if i % 2 else CALYX, UP, curl=.20, cup=.22, nx=3, ny=5)
 
-    # Dense double-ring of 32 sculpted plump 3D golden petals (front + staggered back)
+    # Lush double ring of 32 sculpted plump 3D golden petals + 16 marigold base accents
     for layer_idx, (count, phase, py, r0, pw, pt, pL, tilt, col) in enumerate((
-        (16, 0.0,          -.005, .285, .104, .034, .195, -0.05, PET_F),
-        (16, math.pi / 16,  .046, .280, .106, .034, .205, -0.16, PET_B),
+        (16, 0.0,           .020, .290, .106, .035, .198, -0.05, PET_F),
+        (16, math.pi / 16,  .068, .285, .108, .035, .208, -0.17, PET_B),
     )):
         for i in range(count):
             a = i / count * TAU + phase
-            # Subtle organic pitch variation so it reads alive, not mechanical
-            t_var = tilt + (0.025 if i % 2 else -0.015)
+            t_var = tilt + (0.024 if i % 2 else -0.016)
+            L_var = pL * (1.0 + 0.035 * math.sin(i * 3.1 + layer_idx))
             with m.under(R(a, "Y") @ T(0, py, r0) @ R(t_var, "X")):
-                ball(m, (pw, pt, pL), (0, 0, pL * 0.80), col, n=12, k=10, shape=_petal_shape)
+                ball(m, (pw, pt, L_var), (0, 0, L_var * 0.78), col, n=12, k=10, shape=_petal_shape)
                 if layer_idx == 0:
-                    # Warm marigold-amber base highlight where petals meet the brown rim
-                    ball(m, (pw * 0.62, pt * 0.92, .062), (0, -.004, .025), PET_C, n=8, k=6)
+                    ball(m, (pw * 0.62, pt * 0.90, .062), (0, -.004, .026), PET_A, n=8, k=6)
 
-    # Outer toasted-sienna brown rim + plump caramel face cushion
-    ball(m, (.338, .138, .318), (0, -.018, -.005), RIM, n=32, k=16,
+    # Outer toasted-sienna face rim framing the face against the petals
+    ball(m, (.344, .126, .326), (0, .006, -.004), RIM, n=34, k=18,
          shape=_cheek_shape(lower=0.06, upper=0.03))
 
-    fc = (0.0, -.058, -.006)
-    fr = (.304, .118, .288)
-    ball(m, fr, fc, FACE, n=34, k=18, shape=_cheek_shape(lower=0.07, upper=0.04))
-    fy = lambda x, z, pad=0.0: _cy(fc[0], fc[1], fc[2], fr[0], fr[1], fr[2], x, z, pad, lower=0.07, upper=0.04)
+    # Main plump caramel face cushion — mathematically aligned so fy(±0.118, 0.052) = -0.1252
+    # keeping EYE_AT (y = -0.136) and legacy you_eye (y = -0.142) strictly proud of the face!
+    fc = (0.0, -.022, -.004)
+    fr = (.312, .114, .296)
+    ball(m, fr, fc, FACE, n=36, k=20, shape=_cheek_shape(lower=0.065, upper=0.035))
+    fy = lambda x, z, pad=0.0: _cy(fc[0], fc[1], fc[2], fr[0], fr[1], fr[2], x, z, pad, lower=0.065, upper=0.035)
 
-    # Soft sculpted warm cheeks + subtle lower-chin rounding
+    # Layer 1: Warm sunlit cheek puffs + soft lower chin cushion + subtle eye-socket rims (NO static black eyes!)
     for s in (-1, 1):
-        cx, cz = s * .172, -.058
-        ball(m, (.072, .024, .052), (cx, fy(cx, cz, -.008), cz), CHEEK, (0, s * -.16, 0), n=14, k=8)
-    ball(m, (.105, .020, .042), (0, fy(0, -.168, -.008), -.168), CHEEK, n=14, k=8)
+        cx, cz = s * .176, -.052
+        ball(m, (.070, .020, .050), (cx, fy(cx, cz, -.004), cz), CHEEK, (0, 0, s * .30), n=16, k=10)
+        # Subtle recessed warm-sienna socket contour behind the animated blinking flower_eye_l/r
+        ex, ez = s * EYE_AT[0], EYE_AT[2]
+        ball(m, (.074, .016, .110), (ex, fy(ex, ez, .004), ez), SOCK, (0, s * -.08, s * .18), n=22, k=14)
+        # Soft curved upper brow contour
+        brow_xz = [(s * .072, .168), (s * .118, .178), (s * .162, .162)]
+        tube(m, _arc(brow_xz, fy, pad=0.005), lambda t: .006 + .004 * math.sin(t * math.pi), SOCK, 6)
+    ball(m, (.102, .018, .038), (0, fy(0, -.188, -.004), -.188), CHEEK, n=14, k=8)
 
-    # Huge glossy GW2 almond-oval black eyes + twin crisp white catchlights (NO eyelashes)
-    for s in (-1, 1):
-        ex, ez = s * .115, .058
-        ey = fy(ex, ez, pad=0.002)
-        # Subtle recessed caramel eye-socket rim for depth
-        ball(m, (.078, .022, .115), (ex, ey + .009, ez), SOCK, (0, s * -.10, 0), n=22, k=14)
-        # Main glossy jet-black eye dome
-        er = (.071, .030, .107)
-        ball(m, er, (ex, ey, ez), EYE, (0, s * -.10, 0), n=24, k=16)
-        # Upper-left main glossy oval catchlight + smaller lower-right dot (same light direction both eyes)
-        hx1, hz1 = ex - .022, ez + .042
-        hy1 = _ey(ex, ey, ez, er[0], er[1], er[2], hx1, hz1, pad=0.002)
-        ball(m, (.022, .010, .027), (hx1, hy1, hz1), "white", (0, 0, .22), n=12, k=8, glow=.32)
-        hx2, hz2 = ex + .023, ez - .044
-        hy2 = _ey(ex, ey, ez, er[0], er[1], er[2], hx2, hz2, pad=0.002)
-        ball(m, (.010, .006, .010), (hx2, hy2, hz2), "white", n=8, k=6, glow=.32)
+    # Layer 2–3: Wide joyful open GW2 smile (dark cavity + coral-pink tongue + crisp lip arcs + cheek dimples)
+    # Dark open mouth cavity curved across the lower face
+    mz = -.118
+    my_c = fy(0.0, mz, pad=0.004)
+    ball(m, (.128, .022, .054), (0.0, my_c, mz), MOUTH, n=24, k=14,
+         shape=lambda v: (
+             v[0],
+             v[1] + 0.95 * (v[0] ** 2),  # wrap backward along the curved caramel face
+             min(v[2], 0.18 + 0.62 * (v[0] ** 2))
+         ))
+    # Warm coral-pink tongue nestled inside the lower mouth cavity
+    ball(m, (.076, .018, .028), (0.0, fy(0.0, mz - .022, pad=0.012), mz - .022), TONGUE, n=16, k=10,
+         shape=lambda v: (v[0], v[1] + 0.55 * (v[0] ** 2), v[2]))
 
-    # Wide, deep, joyful closed GW2 smile hugging the exact face curvature
-    smile_xz = [
-        (-.162, -.056), (-.140, -.084), (-.110, -.110), (-.075, -.130),
-        (-.038, -.142), (0.0,   -.146), (.038,  -.142), (.075,  -.130),
-        (.110,  -.110), (.140,  -.084), (.162,  -.056),
+    # Crisp upper smile rim hugging the face curve
+    upper_smile_xz = [
+        (-.162, -.058), (-.136, -.080), (-.102, -.097), (-.064, -.108),
+        (-.030, -.113), (0.0,   -.115), (.030,  -.113), (.064,  -.108),
+        (.102,  -.097), (.136,  -.080), (.162,  -.058),
     ]
-    tube(m, _arc(smile_xz, fy, pad=0.003),
-         lambda t: .0062 + .0058 * math.sin(t * math.pi), MOUTH, 8)
+    tube(m, _arc(upper_smile_xz, fy, pad=0.015),
+         lambda t: .0055 + .0050 * math.sin(t * math.pi), CREASE, 8)
 
-    # Crisp curved corner cheek dimples cupping both ends of the smile
+    # Soft lower lip boundary curve
+    lower_smile_xz = [
+        (-.134, -.088), (-.098, -.132), (-.052, -.158), (0.0, -.166),
+        (.052,  -.158), (.098,  -.132), (.134,  -.088),
+    ]
+    tube(m, _arc(lower_smile_xz, fy, pad=0.012),
+         lambda t: .0045 + .0035 * math.sin(t * math.pi), CREASE, 7)
+
+    # Twin crisp curved corner cheek dimples cupping both ends of the smile
     for s in (-1, 1):
         dimple_xz = [
-            (s * .148, -.040),
-            (s * .166, -.054),
-            (s * .175, -.072),
-            (s * .170, -.088),
+            (s * .148, -.038),
+            (s * .168, -.054),
+            (s * .177, -.074),
+            (s * .171, -.092),
         ]
-        tube(m, _arc(dimple_xz, fy, pad=0.003),
-             lambda t: .0045 + .0025 * math.sin(t * math.pi), MOUTH, 6)
+        tube(m, _arc(dimple_xz, fy, pad=0.014),
+             lambda t: .0042 + .0032 * math.sin(t * math.pi), CREASE, 6)
 
     return m
-EYE_AT = (.118, -.136, .052)   # the middle of an eye. makeYou in you.js puts them back here, and blinks and moves them
+
+
 def flower_eye(s):
-    # Big glossy black oval eyes (tilted slightly inward), white catchlights
-    m = Model(); EYE = hexc("140C0A")
-    ball(m, (.068, .026, .102), (s * .118, -.136, .052), EYE, (0, s * -.09, 0), n=20, k=14)
-    # Upper-left main catchlight + smaller lower-right dot
-    ball(m, (.020, .009, .024), (s * .118 - .020, -.157, .092), "white", n=10, k=8, glow=.35)
-    ball(m, (.010, .006, .010), (s * .118 + .022, -.156, .008), "white", n=8, k=6, glow=.35)
+    """Animated GW2 Sunflower eye (left s=-1, right s=+1): huge glossy almond dome + twin glowing catchlights."""
+    m = Model()
+    EYE = hexc("100A08")
+    ex, ey, ez = s * EYE_AT[0], EYE_AT[1], EYE_AT[2]
+    er = (.070, .025, .106)
+    rot = (0.0, s * -.08, s * .18)
+
+    # Layer 3: Huge glossy jet-black almond-oval dome (front vertex reaches y ≈ -0.161)
+    ball(m, er, (ex, ey, ez), EYE, rot, n=28, k=18)
+
+    # Layer 4: Crisp twin specular white catchlights (consistent upper-left key light on both eyes)
+    hx1, hz1 = ex - .021, ez + .040
+    hy1 = _ey(ex, ey, ez, er[0], er[1], er[2], hx1, hz1, pad=0.005)
+    ball(m, (.022, .010, .029), (hx1, hy1, hz1), "white", (0, 0, .24 + s * .14), n=14, k=10, glow=.85)
+
+    hx2, hz2 = ex + .022, ez - .042
+    hy2 = _ey(ex, ey, ez, er[0], er[1], er[2], hx2, hz2, pad=0.004)
+    ball(m, (.011, .007, .011), (hx2, hy2, hz2), "white", rot, n=10, k=8, glow=.85)
     return m
+
+
 @hang
 def flower_eye_l(): return flower_eye(-1)
 @hang
 def flower_eye_r(): return flower_eye(1)
+
 @hang
 def mane():
     m = Model()
@@ -1185,537 +1221,577 @@ def hal9000():
     for i in range(7):
         box(m, (.38, .024, .018), (0, -.116, .26 + i * .06), "rack3", bevel=0)
     return m
-# ---------------------------------------------------------------- picnic bears (high detail)
+# ---------------------------------------------------------------- picnic bears (production detail)
 
 @model
 def picnicbear_honey():
-    """Winnie the Pooh: chubby pear tummy, cropped red shirt, sculpted HUNNY pot with dripping honey"""
+    """Winnie the Pooh: chubby pear tummy, cropped red shirt, sculpted HUNNY pot with dripping honey & dipper."""
     m = Model()
-    GOLD  = hexc("E8A124")
-    GOLD2 = hexc("D18718")
-    PAD   = hexc("F4CB78")
-    RED   = hexc("CC232A")
-    RED2  = hexc("A31920")
-    POT   = hexc("8F552E")
-    POT2  = hexc("6E3E1F")
-    HONEY = hexc("F6B418")
-    INK   = hexc("22140D")
+    GOLD   = hexc("F0A922")
+    GOLD2  = hexc("C97E12")
+    PAD    = hexc("F7CE72")
+    BLUSH  = hexc("E87C5A")
+    RED    = hexc("CE2229")
+    RED2   = hexc("9E161C")
+    POT    = hexc("8E522B")
+    POT2   = hexc("6B3A1B")
+    HONEY  = hexc("F7B918")
+    HSHINE = hexc("FFE169")
+    LABEL  = hexc("F6E9C8")
+    DIPPER = hexc("B87A42")
+    MOUTH  = hexc("4A1A14")
+    TONGUE = hexc("DF6969")
+    INK    = hexc("1A100C")
 
-    # Lathed chubby pear-shaped tummy (z = 0.0 -> 0.58)
+    # 10-point lathed pear-shaped tummy (z = 0.00 -> 0.60) + front plump belly + plush tail
     spin(m, [
-        (.16, .00), (.26, .06), (.305, .17), (.305, .28),
-        (.275, .39), (.235, .49), (.175, .56), (.11, .59),
-    ], S(1.0, .94, 1.0), GOLD, 26)
-    # Cute rounded tummy-bottom highlight
-    ball(m, (.22, .16, .17), (0, -.16, .18), GOLD, n=16, k=10)
+        (.165, .000), (.245, .045), (.298, .125), (.312, .210), (.304, .295),
+        (.280, .375), (.248, .455), (.205, .525), (.152, .575), (.105, .600),
+    ], S(1.0, .94, 1.0), GOLD, 28)
+    ball(m, (.225, .155, .165), (0, -.162, .185), GOLD, n=18, k=12)
+    ball(m, (.058, .058, .054), (0, .275, .145), GOLD, n=12, k=8)
 
-    # Cropped red t-shirt wrapping cleanly OVER upper torso + rolled hem & collar
+    # Cropped red t-shirt hugging upper chest + rolled hem, collar, and front collar seam
     spin(m, [
-        (.296, .335), (.292, .38), (.262, .47), (.215, .545), (.150, .582),
-    ], S(1.0, .95, 1.0), RED, 26)
-    ring(m, .295, .015, .338, RED2, S(1.0, .95, 1.0), 26, 6)
-    ring(m, .152, .016, .580, RED2, S(1.0, .95, 1.0), 20, 6)
+        (.304, .332), (.300, .380), (.272, .455), (.226, .528), (.166, .578), (.138, .592),
+    ], S(1.0, .95, 1.0), RED, 28)
+    ring(m, .303, .016, .335, RED2, S(1.0, .95, 1.0), 28, 7)
+    ring(m, .150, .017, .586, RED2, S(1.0, .95, 1.0), 22, 7)
+    box(m, (.014, .014, .042), (0, -.188, .542), RED2, (.28, 0, 0), .004)
 
-    # Iconic Pooh head: fuller lower cheeks, gently narrower crown
-    hc, hr = (0.0, -.03, .765), (.232, .212, .224)
-    ball(m, hr, hc, GOLD, n=28, k=16, shape=_cheek_shape(lower=0.14, upper=0.08))
-    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.14, upper=0.08)
+    # Iconic Pooh head: fuller lower cheeks, narrower rounded crown
+    hc, hr = (0.0, -.032, .775), (.234, .214, .226)
+    ball(m, hr, hc, GOLD, n=32, k=18, shape=_cheek_shape(lower=0.16, upper=0.10))
+    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.16, upper=0.10)
 
-    # Prominent rounded muzzle + chubby cheeks
-    mc, mr = (0.0, -.208, .715), (.112, .106, .084)
-    ball(m, mr, mc, GOLD, n=20, k=14)
+    # Rounded golden muzzle + chubby sculpted cheeks
+    mc, mr = (0.0, -.206, .722), (.114, .106, .084)
+    ball(m, mr, mc, GOLD, n=24, k=16)
     my = lambda x, z, pad=0.0: _ey(mc[0], mc[1], mc[2], mr[0], mr[1], mr[2], x, z, pad)
     for s in (-1, 1):
-        ball(m, (.082, .058, .068), (s * .145, hy(s * .145, .695, -.018), .695), GOLD, n=14, k=10)
+        ball(m, (.084, .062, .068), (s * .148, hy(s * .148, .705, -.016), .705), GOLD, n=16, k=10)
+        # Layer 1: Soft warm peach cheek blush
+        bx, bz = s * .142, .722
+        ball(m, (.034, .012, .022), (bx, hy(bx, bz, pad=0.008), bz), BLUSH, (0, 0, s * .36), n=12, k=8)
 
-    # Round ears with recessed inner ear bowls
+    # Round golden ears with recessed deeper-gold inner bowls
     for s in (-1, 1):
-        ball(m, (.070, .038, .070), (s * .172, .005, .938), GOLD, (0, s * -.18, 0), n=14, k=10)
-        ball(m, (.042, .022, .042), (s * .174, -.024, .938), GOLD2, (0, s * -.18, 0), n=10, k=6)
+        ball(m, (.072, .040, .072), (s * .176, .002, .948), GOLD, (0, s * -.20, s * .12), n=16, k=12)
+        ball(m, (.044, .024, .044), (s * .178, -.026, .948), GOLD2, (0, s * -.20, s * .12), n=12, k=8)
 
-    # Black oval button nose + tiny specular shine
-    nz = .752
-    ny = my(0, nz, pad=0.008)
-    ball(m, (.044, .030, .030), (0, ny, nz), INK, n=14, k=10)
-    ball(m, (.011, .007, .008), (-.012, ny - .026, nz + .010), "white", n=6, k=4)
+    # Layer 2–4: Sculpted black button nose + specular highlight
+    _glossy_nose(m, 0.0, .758, my, .044, .028, .030, INK, pad=0.016)
 
-    # Expressive glossy black eyes + tiny catchlights + high curved Pooh eyebrows
+    # Layer 3–4: Glossy black bead eyes with twin catchlights + high curved Pooh eyebrows
     for s in (-1, 1):
-        ex, ez = s * .078, .808
-        ey = hy(ex, ez, pad=0.004)
-        ball(m, (.022, .018, .027), (ex, ey, ez), INK, n=12, k=8)
-        ball(m, (.007, .005, .008), (ex - .006, ey - .016, ez + .009), "white", n=6, k=4, glow=.3)
-        brow_xz = [(s * .045, .866), (s * .076, .878), (s * .108, .868)]
-        tube(m, _arc(brow_xz, hy, pad=0.004), .007, INK, 6)
+        _bead_eye(m, s * .076, .816, hy, .022, .018, .028, INK, s=s, yaw=0.22, pad=0.016)
+        brow_xz = [(s * .042, .872), (s * .076, .888), (s * .112, .874)]
+        tube(m, _arc(brow_xz, hy, pad=0.015),
+             lambda t: .0052 + .0030 * math.sin(t * math.pi), INK, 7)
 
-    # Gentle happy curved smile + dimples hugging the muzzle
-    smile_xz = [(-.074, .676), (-.044, .656), (0.0, .648), (.044, .656), (.074, .676)]
-    tube(m, _arc(smile_xz, my, pad=0.004), .007, INK, 7)
+    # Warm smiling mouth + happy peek of open mouth/tongue + twin dimples hugging the muzzle
+    mz = .666
+    ball(m, (.044, .016, .026), (0.0, my(0.0, mz, pad=0.008), mz), MOUTH, n=14, k=8,
+         shape=lambda v: (v[0], v[1], min(v[2], .16 + .45 * v[0] ** 2)))
+    ball(m, (.026, .012, .014), (0.0, my(0.0, mz - .010, pad=0.013), mz - .010), TONGUE, n=10, k=6)
+    smile_xz = [(-.076, .688), (-.044, .668), (0.0, .660), (.044, .668), (.076, .688)]
+    tube(m, _arc(smile_xz, my, pad=0.015),
+         lambda t: .0055 + .0025 * math.sin(t * math.pi), INK, 7)
     for s in (-1, 1):
-        tube(m, _arc([(s * .068, .684), (s * .078, .675), (s * .082, .666)], my, pad=0.004), .005, INK, 5)
+        tube(m, _arc([(s * .068, .696), (s * .080, .686), (s * .084, .676)], my, pad=0.014), .0048, INK, 5)
 
-    # Short puffy red sleeves + chubby arms curving forward to hug the honey pot
+    # Short puffy red sleeves + cuffs + chubby arms hugging the ceramic HUNNY pot
     for s in (-1, 1):
-        tube(m, [(s * .22, -.02, .50), (s * .28, -.13, .44)], lambda t: .086 - .006 * t, RED, 12)
-        ring(m, .078, .012, 0, RED2, T(s * .28, -.13, .44) @ R(.55, "X") @ R(s * -.4, "Y"), 14, 5)
-        tube(m, [(s * .27, -.13, .43), (s * .25, -.29, .30), (s * .17, -.42, .20)],
-             lambda t: .068 - .008 * t, GOLD, 12)
-        ball(m, (.066, .064, .060), (s * .158, -.435, .195), GOLD, n=12, k=8)
+        tube(m, [(s * .215, -.02, .51), (s * .285, -.13, .445)], lambda t: .088 - .006 * t, RED, 14)
+        ring(m, .080, .013, 0, RED2, T(s * .285, -.13, .445) @ R(.58, "X") @ R(s * -.42, "Y"), 16, 6)
+        tube(m, [(s * .275, -.13, .435), (s * .265, -.29, .305), (s * .175, -.415, .205)],
+             lambda t: .070 - .009 * t, GOLD, 14)
+        ball(m, (.066, .064, .058), (s * .160, -.430, .200), GOLD, n=14, k=10)
+        ball(m, (.024, .022, .022), (s * .128, -.448, .232), GOLD, n=8, k=6)  # thumb bud
 
-    # Sculpted bulbous ceramic HUNNY pot sitting cleanly in front of his lap (y = -0.43)
-    py_pot = -.435
+    # Bulbous ceramic HUNNY pot nestled in lap (y = -0.39)
+    py_pot = -.395
     spin(m, [
-        (.085, .005), (.125, .035), (.154, .115), (.152, .185),
-        (.112, .250), (.134, .282), (.130, .302), (.098, .300), (.095, .265),
-    ], T(0, py_pot, 0), POT, 24)
-    ring(m, .130, .014, .292, POT2, T(0, py_pot, 0), 24, 6)
+        (.086, .004), (.128, .035), (.158, .105), (.160, .165), (.146, .222),
+        (.112, .258), (.138, .288), (.134, .308), (.102, .306), (.096, .270),
+    ], T(0, py_pot, 0), POT, 28)
+    ring(m, .134, .014, .298, POT2, T(0, py_pot, 0), 26, 6)
 
-    # Glossy golden honey pool + 3 thick dripping ribbons running down the front lip
-    ball(m, (.106, .106, .036), (0, py_pot, .296), HONEY, n=16, k=8)
-    for dx, depth, r_drip in ((0.0, .145, .022), (-.052, .195, .017), (.046, .210, .016)):
+    # Brimming glossy golden honey pool + 5 thick oozing honey drips + wooden honey dipper
+    ball(m, (.108, .108, .038), (0, py_pot, .300), HONEY, n=18, k=10)
+    ball(m, (.036, .024, .014), (-.030, py_pot - .030, .326), HSHINE, n=10, k=6, glow=.35)
+    for ang_deg, depth, r_drip in ((0, .148, .021), (-24, .195, .016), (22, .208, .016), (-52, .225, .014), (48, .218, .014)):
+        ang = math.radians(ang_deg)
+        sx_d, sy_d = math.sin(ang), -math.cos(ang)
         pts = [
-            (dx, py_pot - .085, .305),
-            (dx, py_pot - .142, .295),
-            (dx, py_pot - .145, .255),
-            (dx, py_pot - .165, depth + .03),
-            (dx, py_pot - .168, depth),
+            (sx_d * .085, py_pot + sy_d * .085, .312),
+            (sx_d * .144, py_pot + sy_d * .144, .300),
+            (sx_d * .146, py_pot + sy_d * .146, .262),
+            (sx_d * .164, py_pot + sy_d * .164, depth + .032),
+            (sx_d * .168, py_pot + sy_d * .168, depth),
         ]
-        tube(m, pts, lambda t, rd=r_drip: rd * (0.75 + 0.45 * t), HONEY, 8)
-        ball(m, r_drip * 1.15, (dx, py_pot - .168, depth - .005), HONEY, n=8, k=6)
+        tube(m, pts, lambda t, rd=r_drip: rd * (0.72 + 0.45 * t), HONEY, 8)
+        ball(m, r_drip * 1.18, (sx_d * .168, py_pot + sy_d * .168, depth - .005), HONEY, n=8, k=6)
 
-    # Curved cream label patch on front of pot + tiny 3D "HUNNY" letters
-    box(m, (.136, .016, .062), (0, py_pot - .156, .135), "cream", bevel=.005)
-    # H - U - N - N - Y strokes on y = py_pot - .166
-    ly = py_pot - .166
+    # Jaunty wooden honey dipper sticking out of the pot
+    tube(m, [(.025, py_pot + .01, .28), (.115, py_pot - .03, .43)], .010, DIPPER, 8)
+    for k in range(3):
+        ring(m, .026 - .003 * abs(k - 1), .008, 0, DIPPER,
+             T(.095 + .012 * k, py_pot - .022 - .005 * k, .40 + .018 * k) @ R(-.52, "Y") @ R(.22, "X"), 12, 5)
+
+    # Curved parchment label patch on pot front + crisp 3D "HUNNY" lettering (classic backwards N)
+    box(m, (.142, .016, .064), (0, py_pot - .160, .132), LABEL, bevel=.005)
+    ly = py_pot - .170
     for x0, x1, z0, z1 in (
         # H
-        (-.052, -.052, .120, .150), (-.036, -.036, .120, .150), (-.052, -.036, .135, .135),
+        (-.055, -.055, .117, .147), (-.038, -.038, .117, .147), (-.055, -.038, .132, .132),
         # U
-        (-.026, -.026, .122, .150), (-.011, -.011, .122, .150), (-.026, -.011, .122, .122),
+        (-.028, -.028, .119, .147), (-.012, -.012, .119, .147), (-.028, -.012, .119, .119),
         # N (backwards classic Pooh style)
-        (-.001, -.001, .120, .150), (.014, .014, .120, .150), (-.001, .014, .122, .148),
+        (-.002, -.002, .117, .147), (.014,  .014,  .117, .147), (-.002, .014,  .119, .145),
         # N
-        (.024, .024, .120, .150), (.039, .039, .120, .150), (.024, .039, .148, .122),
+        (.024,  .024,  .117, .147), (.040,  .040,  .117, .147), (.024,  .040,  .145, .119),
         # Y
-        (.048, .054, .150, .136), (.060, .054, .150, .136), (.054, .054, .136, .120),
+        (.049,  .056,  .147, .133), (.063,  .056,  .147, .133), (.056,  .056,  .133, .117),
     ):
-        tube(m, [(x0, ly, z0), (x1, ly, z1)], .0026, INK, 4)
+        tube(m, [(x0, ly, z0), (x1, ly, z1)], .0028, INK, 4)
 
-    # Chubby seated legs spread around the pot + cute foot pads
+    # Chubby seated legs splayed around the pot + cute foot pads
     for s in (-1, 1):
-        tube(m, [(s * .17, -.08, .13), (s * .28, -.28, .12)], lambda t: .105 - .012 * t, GOLD, 14)
-        ball(m, (.096, .112, .092), (s * .32, -.38, .12), GOLD, (0, 0, s * -.35), n=14, k=10)
-        _paw_pads(m, s * .355, -.472, .12, PAD, s=1.1, rot=(0, 0, s * -.35))
+        tube(m, [(s * .175, -.07, .125), (s * .285, -.27, .115)], lambda t: .108 - .012 * t, GOLD, 16)
+        ball(m, (.096, .112, .092), (s * .325, -.37, .115), GOLD, (0, 0, s * -.35), n=16, k=12)
+        _paw_pads(m, s * .362, -.462, .115, PAD, s=1.12, rot=(0, 0, s * -.35))
 
     return m
 
 
 @model
 def picnicbear_noodles():
-    """Po (Kung Fu Panda): rotund panda in patchwork trousers & sash holding a steaming noodle bowl"""
+    """Po (Kung Fu Panda): rotund panda in patchwork trousers & sash holding a steaming noodle bowl & chopsticks."""
     m = Model()
-    W      = hexc("F5F1E6")
-    B      = hexc("222227")
-    PANTS  = hexc("745236")
-    PATCH1 = hexc("566B43")
-    PATCH2 = hexc("9C7B52")
-    PATCH3 = hexc("8F4634")
-    SASH   = hexc("D19538")
-    SASH2  = hexc("8C581E")
-    GREEN  = hexc("4DA832")
-    BOWL   = hexc("EDE5D4")
-    B_RED  = hexc("B82928")
-    NOOD   = hexc("F0D27A")
-    WOOD   = hexc("C49658")
-    PAD    = hexc("D8B89C")
-    INK    = hexc("151518")
+    W      = hexc("F5F0E4")
+    B      = hexc("202026")
+    PANTS  = hexc("725036")
+    PATCH1 = hexc("566C44")
+    PATCH2 = hexc("9D7950")
+    PATCH3 = hexc("8F4432")
+    SASH   = hexc("D89A34")
+    SASH_R = hexc("B53428")
+    GREEN  = hexc("4DB836")
+    GREEN2 = hexc("246A1B")
+    MOUTH  = hexc("3B1012")
+    TONGUE = hexc("DF6268")
+    BOWL   = hexc("F0E8D8")
+    B_RED  = hexc("BA2828")
+    BROTH  = hexc("E2A83B")
+    NOOD   = hexc("F4D57A")
+    SCALL  = hexc("48A432")
+    NARUTO = hexc("F27E92")
+    YOLK   = hexc("F6B624")
+    WOOD   = hexc("C89958")
+    PAD    = hexc("CFAF94")
+    INK    = hexc("121216")
 
-    # Big jovial pear-shaped white panda belly
+    # 10-point lathed jovial white panda torso + plush rear white tail puff
     spin(m, [
-        (.20, .00), (.31, .06), (.365, .18), (.360, .30),
-        (.325, .42), (.270, .53), (.205, .60), (.13, .64),
-    ], S(1.0, .93, 1.0), W, 28)
+        (.200, .000), (.295, .048), (.358, .135), (.372, .225), (.360, .315),
+        (.328, .410), (.285, .495), (.235, .568), (.178, .618), (.125, .650),
+    ], S(1.0, .93, 1.0), W, 30)
+    ball(m, (.066, .064, .060), (0, .335, .155), W, n=12, k=8)
 
-    # Black panda upper chest & shoulder band
+    # Black panda upper chest & shoulder band wrapping 360°
     spin(m, [
-        (.328, .445), (.285, .535), (.222, .605), (.152, .642),
-    ], S(1.0, .94, 1.0), B, 26)
+        (.332, .445), (.292, .528), (.238, .592), (.172, .635), (.135, .652),
+    ], S(1.0, .94, 1.0), B, 28)
 
-    # Patchwork Kung Fu trousers + sewn fabric patches cleanly outside surface
+    # Patchwork Kung Fu trousers (z = 0.00 -> 0.34) + 5 fabric patches front & back
     spin(m, [
-        (.22, .00), (.33, .06), (.382, .18), (.376, .305), (.358, .335),
-    ], S(1.0, .94, 1.0), PANTS, 26)
-    box(m, (.09, .018, .085), (-.14, -.335, .18), PATCH1, (0, 0, .35), .008)
-    box(m, (.085, .018, .075), (.16, -.325, .15), PATCH2, (0, 0, -.40), .008)
-    box(m, (.075, .018, .070), (0, -.360, .14), PATCH3, (0, 0, .05), .008)
+        (.220, .000), (.318, .052), (.376, .145), (.384, .240), (.372, .315), (.356, .342),
+    ], S(1.0, .94, 1.0), PANTS, 28)
+    for loc_p, rot_p, sz_p, col_p in (
+        ((-.155, -.330, .185), (0, 0,  .38), (.092, .018, .086), PATCH1),
+        (( .165, -.322, .155), (0, 0, -.42), (.086, .018, .078), PATCH2),
+        (( .000, -.362, .140), (0, 0,  .06), (.078, .018, .072), PATCH3),
+        ((-.140,  .332, .180), (0, 0, -.36), (.088, .018, .080), PATCH2),
+        (( .145,  .328, .160), (0, 0,  .38), (.084, .018, .076), PATCH1),
+    ):
+        box(m, sz_p, loc_p, col_p, rot_p, .008)
 
-    # Thick golden-ochre waist sash + striped knot + hanging tails
-    ring(m, .362, .030, .325, SASH, S(1.0, .94, 1.0), 28, 8)
-    ring(m, .368, .010, .342, SASH2, S(1.0, .94, 1.0), 26, 5)
-    ring(m, .368, .010, .308, SASH2, S(1.0, .94, 1.0), 26, 5)
-    ball(m, (.058, .042, .048), (0, -.368, .320), SASH, n=12, k=8)
+    # Thick golden-ochre waist sash + crimson trim stripes + knot + hanging tails
+    ring(m, .366, .031, .330, SASH, S(1.0, .94, 1.0), 30, 8)
+    ring(m, .372, .010, .348, SASH_R, S(1.0, .94, 1.0), 28, 6)
+    ring(m, .372, .010, .312, SASH_R, S(1.0, .94, 1.0), 28, 6)
+    ball(m, (.060, .044, .050), (0, -.372, .325), SASH, n=14, k=10)
     for s in (-1, 1):
-        tube(m, [(s * .022, -.372, .305), (s * .058, -.382, .225), (s * .078, -.386, .145)],
-             lambda t: .028 + .008 * t, SASH, 8)
+        tube(m, [(s * .024, -.376, .310), (s * .060, -.386, .225), (s * .082, -.388, .140)],
+             lambda t: .028 + .009 * t, SASH, 8)
+        tube(m, [(s * .076, -.396, .165), (s * .084, -.398, .140)], .012, SASH_R, 6)
 
-    # Expressive Po head: wide chubby cheeks + signature fuzzy white top tuft
-    hc, hr = (0.0, -.04, .820), (.262, .232, .242)
-    ball(m, hr, hc, W, n=28, k=16, shape=_cheek_shape(lower=0.14, upper=0.10))
-    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.14, upper=0.10)
-    # Fuzzy top tuft
-    ball(m, (.048, .044, .058), (0, -.04, 1.068), W, (.15, 0, 0), n=10, k=8)
-    ball(m, (.032, .030, .042), (.028, -.035, 1.055), W, (0, -.3, 0), n=8, k=6)
+    # Expressive Po head: wide cheeks + signature 3-tuft fuzzy crown + side cheek fur tufts
+    hc, hr = (0.0, -.042, .832), (.264, .234, .244)
+    ball(m, hr, hc, W, n=32, k=18, shape=_cheek_shape(lower=0.16, upper=0.12))
+    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.16, upper=0.12)
+    # 3-piece fuzzy white top tuft
+    ball(m, (.048, .044, .064), (0.0, -.042, 1.084), W, (.16, 0, 0), n=12, k=8)
+    ball(m, (.032, .030, .048), (.030, -.036, 1.070), W, (0, -.32, 0), n=10, k=6)
+    ball(m, (.028, .026, .042), (-.028, -.038, 1.066), W, (0, .30, 0), n=10, k=6)
 
-    # Round black panda ears
+    # Large round black panda ears + subtle cheek fur tufts
     for s in (-1, 1):
-        ball(m, (.082, .042, .082), (s * .195, -.01, 1.005), B, (0, s * -.22, 0), n=14, k=10)
+        ball(m, (.084, .044, .084), (s * .198, -.010, 1.018), B, (0, s * -.22, s * .14), n=16, k=12)
+        ball(m, (.046, .036, .034), (s * .268, -.055, .755), W, (0, 0, s * .25), n=10, k=6)
 
-    # Broad white muzzle + cheek mounds
-    mc, mr = (0.0, -.230, .762), (.125, .106, .086)
-    ball(m, mr, mc, W, n=20, k=14)
+    # Broad white panda muzzle + sculpted cheek cushions
+    mc, mr = (0.0, -.232, .772), (.128, .106, .086)
+    ball(m, mr, mc, W, n=24, k=16)
     my = lambda x, z, pad=0.0: _ey(mc[0], mc[1], mc[2], mr[0], mr[1], mr[2], x, z, pad)
     for s in (-1, 1):
-        ball(m, (.095, .062, .072), (s * .165, hy(s * .165, .748, -.020), .748), W, n=14, k=10)
+        ball(m, (.096, .062, .072), (s * .168, hy(s * .168, .758, -.018), .758), W, n=16, k=10)
 
-    # Angled oval black panda eye patches + vivid emerald-green eyes + raised brows
+    # Layer 1–4: Angled black eye patches -> sclera -> emerald iris -> pupil -> twin catchlights -> raised brows
     for s in (-1, 1):
-        px, pz = s * .096, .852
-        py = hy(px, pz, pad=0.002)
-        ball(m, (.068, .022, .082), (px, py, pz), B, (0, s * -.28, 0), n=16, k=10)
-        # Bright sclera, green iris, black pupil, crisp highlight strictly proud of patch
-        ex, ez = s * .086, .858
-        ey = py - .022
-        ball(m, (.026, .014, .031), (ex, ey, ez), "white", n=12, k=8)
-        ball(m, (.017, .011, .021), (ex - s * .002, ey - .009, ez), GREEN, n=10, k=8)
-        ball(m, (.010, .008, .013), (ex - s * .002, ey - .015, ez), INK, n=8, k=6)
-        ball(m, (.005, .004, .006), (ex - .006, ey - .020, ez + .008), "white", n=6, k=4, glow=.35)
-        # Happy arched black eyebrow
-        brow_xz = [(s * .050, .935), (s * .095, .948), (s * .138, .930)]
-        tube(m, _arc(brow_xz, hy, pad=0.006), .010, B, 7)
+        px, pz = s * .098, .864
+        py = hy(px, pz, pad=0.008)
+        rot_p = (0.0, s * -.28, s * .24)
+        ball(m, (.070, .022, .084), (px, py, pz), B, rot_p, n=20, k=14)
 
-    # Broad panda nose + big joyful open smile with pink tongue & upper teeth
-    nz = .802
-    ny = my(0, nz, pad=0.006)
-    ball(m, (.048, .030, .032), (0, ny, nz), INK, n=14, k=10)
-    ball(m, (.012, .007, .008), (-.014, ny - .026, nz + .010), "white", n=6, k=4)
-    # Dark open mouth cavity + tongue + teeth bar
-    mz = .718
-    my_m = my(0, mz, pad=-.002)
-    ball(m, (.074, .024, .048), (0, my_m, mz), INK, n=16, k=10,
-         shape=lambda v: (v[0], v[1], min(v[2], .22 + .35 * v[0] ** 2)))
-    ball(m, (.046, .018, .024), (0, my_m - .012, mz - .022), "pink", n=12, k=6)
-    box(m, (.082, .012, .014), (0, my_m - .016, mz + .018), "white", bevel=.004)
-    smile_xz = [(-.086, .736), (-.045, .712), (0.0, .704), (.045, .712), (.086, .736)]
-    tube(m, _arc(smile_xz, my, pad=0.006), .007, INK, 6)
+        ex, ez = s * .088, .870
+        ey_s = py - .018
+        rot_e = (0.0, 0.0, s * .20)
+        # Sclera
+        ball(m, (.028, .014, .033), (ex, ey_s, ez), "white", rot_e, n=14, k=10)
+        # Dark iris outer ring + vivid emerald green iris + jet-black pupil
+        ball(m, (.020, .011, .024), (ex - s * .002, ey_s - .009, ez), GREEN2, rot_e, n=12, k=8)
+        ball(m, (.017, .010, .021), (ex - s * .002, ey_s - .012, ez), GREEN, rot_e, n=12, k=8)
+        ball(m, (.010, .008, .013), (ex - s * .002, ey_s - .017, ez), INK, rot_e, n=10, k=8)
+        # Dual crisp catchlights
+        ball(m, (.006, .004, .007), (ex - .007, ey_s - .024, ez + .009), "white", n=6, k=5, glow=.85)
+        ball(m, (.003, .003, .003), (ex + .006, ey_s - .023, ez - .007), "white", n=5, k=4, glow=.85)
 
-    # Seated black legs with rolled trouser cuffs + detailed panda foot pads
+        # Joyful arched black eyebrow
+        brow_xz = [(s * .048, .948), (s * .096, .964), (s * .142, .944)]
+        tube(m, _arc(brow_xz, hy, pad=0.016),
+             lambda t: .009 + .004 * math.sin(t * math.pi), B, 8)
+
+    # Glossy broad panda nose + vertical philtrum + big open grin with teeth & coral tongue
+    _glossy_nose(m, 0.0, .812, my, .048, .030, .032, INK, pad=0.015)
+    tube(m, _arc([(0.0, .792), (0.0, .754)], my, pad=0.013), .0055, INK, 5)
+
+    mz = .726
+    my_m = my(0.0, mz, pad=0.006)
+    ball(m, (.078, .024, .050), (0.0, my_m, mz), MOUTH, n=18, k=12,
+         shape=lambda v: (v[0], v[1] + 0.45 * (v[0] ** 2), min(v[2], .22 + .35 * v[0] ** 2)))
+    ball(m, (.048, .018, .024), (0.0, my_m - .014, mz - .022), TONGUE, n=14, k=8)
+    box(m, (.084, .012, .015), (0.0, my_m - .018, mz + .018), "white", bevel=.004)
+    smile_xz = [(-.088, .744), (-.046, .718), (0.0, .710), (.046, .718), (.088, .744)]
+    tube(m, _arc(smile_xz, my, pad=0.015), .0072, INK, 7)
+
+    # Seated black legs + rolled trouser cuffs + detailed panda foot pads
     for s in (-1, 1):
-        tube(m, [(s * .21, -.08, .13), (s * .33, -.29, .12)], lambda t: .115 - .012 * t, B, 14)
-        ring(m, .118, .022, 0, PANTS, T(s * .25, -.16, .13) @ R(math.pi / 2, "X") @ R(s * -.45, "Z"), 16, 6)
-        ball(m, (.108, .122, .102), (s * .36, -.39, .12), B, (0, 0, s * -.38), n=14, k=10)
-        _paw_pads(m, s * .405, -.490, .12, PAD, s=1.22, rot=(0, 0, s * -.38))
+        tube(m, [(s * .21, -.07, .125), (s * .33, -.28, .115)], lambda t: .116 - .012 * t, B, 16)
+        ring(m, .120, .022, 0, PANTS, T(s * .25, -.15, .125) @ R(math.pi / 2, "X") @ R(s * -.45, "Z"), 18, 6)
+        ball(m, (.108, .122, .102), (s * .365, -.38, .115), B, (0, 0, s * -.38), n=16, k=12)
+        _paw_pads(m, s * .410, -.482, .115, PAD, s=1.22, rot=(0, 0, s * -.38))
 
-    # Left arm (+X) cradling the large steaming noodle bowl cleanly in front of belly
-    bx, by, bz = .15, -.475, .41
-    tube(m, [(.28, -.03, .54), (.34, -.22, .45), (.28, -.41, .41)], lambda t: .086 - .012 * t, B, 12)
-    ball(m, (.074, .072, .064), (.255, -.455, .41), B, n=12, k=8)
+    # Left arm (+X) cradling the large steaming ramen bowl cleanly in front
+    bx, by, bz = .155, -.460, .410
+    tube(m, [(.285, -.03, .55), (.345, -.22, .455), (.285, -.40, .410)], lambda t: .088 - .012 * t, B, 14)
+    ball(m, (.074, .072, .064), (.260, -.442, .410), B, n=14, k=10)
 
-    # Lathed ceramic ramen bowl + crimson rim band + coiled golden noodles + garnish + steam
+    # Lathed porcelain ramen bowl + crimson bands + broth + 7 noodle coils + garnishes + rising steam
     spin(m, [
-        (.072, .00), (.098, .022), (.138, .072), (.158, .125),
-        (.148, .132), (.136, .105),
-    ], T(bx, by, bz), BOWL, 24)
-    ring(m, .155, .010, bz + .122, B_RED, T(bx, by, 0), 24, 6)
-    ring(m, .134, .007, bz + .072, B_RED, T(bx, by, 0), 24, 5)
-    # Broth & heaped golden ramen noodles
-    ball(m, (.136, .136, .036), (bx, by, bz + .112), NOOD, n=16, k=8)
-    for k in range(5):
-        ang = k / 5 * TAU
-        r_n = .055 + .028 * (k % 2)
-        pts = [(bx + math.cos(ang + t * 2.4) * r_n, by + math.sin(ang + t * 2.4) * r_n,
-                bz + .132 + .018 * math.sin(t * math.pi)) for t in (0, .25, .5, .75, 1.0)]
-        tube(m, pts, .013, NOOD, 6)
-    # Green scallion rings + cute narutomaki fishcake slice
-    for dx, dy in ((-.045, -.035), (.042, -.025), (.008, .048)):
-        cyl(m, .016, .010, (bx + dx, by + dy, bz + .142), "green", n=8, bevel=.002)
-    cyl(m, .034, .014, (bx - .055, by + .022, bz + .142), "white", (.3, .2, 0), n=12, bevel=.003)
-    ball(m, .014, (bx - .055, by + .016, bz + .156), "pink", n=8, k=5)
-    # Rising white steam curls
-    for sx, sy, sh in ((-.035, .01, .16), (.028, -.015, .19), (0.0, .035, .14)):
-        pts = [(bx + sx + .018 * math.sin(i * 1.4), by + sy, bz + .175 + i * sh / 4) for i in range(5)]
+        (.074, .000), (.098, .022), (.138, .072), (.160, .126),
+        (.150, .134), (.138, .106),
+    ], T(bx, by, bz), BOWL, 26)
+    ring(m, .158, .010, bz + .124, B_RED, T(bx, by, 0), 26, 6)
+    ring(m, .136, .007, bz + .072, B_RED, T(bx, by, 0), 26, 5)
+    ball(m, (.138, .138, .034), (bx, by, bz + .108), BROTH, n=18, k=10)
+    for k in range(7):
+        ang = k / 7 * TAU
+        r_n = .042 + .038 * (k % 3) * 0.5
+        pts = [(bx + math.cos(ang + t * 2.5) * r_n, by + math.sin(ang + t * 2.5) * r_n,
+                bz + .130 + .020 * math.sin(t * math.pi)) for t in (0, .25, .5, .75, 1.0)]
+        tube(m, pts, .012, NOOD, 6)
+    # Green scallions, pink narutomaki fishcake, and soft-boiled egg half
+    for dx, dy in ((-.048, -.038), (.046, -.026), (.012, .052), (-.018, -.056)):
+        cyl(m, .015, .010, (bx + dx, by + dy, bz + .142), SCALL, n=8, bevel=.002)
+    cyl(m, .034, .014, (bx - .055, by + .025, bz + .142), "white", (.28, .20, 0), n=14, bevel=.003)
+    ball(m, .014, (bx - .055, by + .020, bz + .156), NARUTO, n=8, k=6)
+    ball(m, (.034, .026, .014), (bx + .056, by + .032, bz + .144), "white", (0, -.25, .4), n=12, k=8)
+    ball(m, (.018, .016, .012), (bx + .056, by + .030, bz + .154), YOLK, n=10, k=6)
+    # Wispy rising white steam curls
+    for sx_s, sy_s, sh in ((-.038, .010, .17), (.030, -.016, .20), (.002, .038, .15)):
+        pts = [(bx + sx_s + .018 * math.sin(i * 1.45), by + sy_s, bz + .178 + i * sh / 4) for i in range(5)]
         tube(m, pts, lambda t: .011 * (1.0 - .55 * t), "white", 6)
 
-    # Right arm (-X) lifting twin bamboo chopsticks into the noodle bowl
-    tube(m, [(-.28, -.03, .54), (-.32, -.24, .54), (-.18, -.42, .56)], lambda t: .084 - .012 * t, B, 12)
-    ball(m, (.070, .068, .064), (-.155, -.445, .565), B, n=12, k=8)
+    # Right arm (-X) lifting twin bamboo chopsticks + dangling golden noodle loop
+    tube(m, [(-.285, -.03, .55), (-.325, -.24, .545), (-.185, -.415, .565)], lambda t: .086 - .012 * t, B, 14)
+    ball(m, (.070, .068, .064), (-.158, -.440, .570), B, n=14, k=10)
     for dy, dz in ((-.012, .008), (.012, -.008)):
-        tube(m, [(-.22, -.45 + dy, .61 + dz), (bx - .01, by + dy * .6, bz + .145)], .007, WOOD, 6)
-    # Lifted noodle loop hanging from chopstick tips
-    tube(m, [(bx - .01, by, bz + .145), (bx - .05, by - .01, bz + .205), (bx - .08, by, bz + .145)], .010, NOOD, 6)
+        tube(m, [(-.225, -.445 + dy, .615 + dz), (bx - .012, by + dy * .6, bz + .145)], .007, WOOD, 6)
+    tube(m, [(bx - .012, by, bz + .145), (bx - .052, by - .012, bz + .210), (bx - .082, by, bz + .145)], .010, NOOD, 6)
 
     return m
+# ---------------------------------------------------------------- We Bare Bears: The Bear Stack
+# All three models render simultaneously at the picnic blanket:
+#   picnicbear_lunch3 = Ice Bear (bottom, z = 0.00 -> 0.62)
+#   picnicbear_lunch2 = Panda    (middle, z = 0.54 -> 1.16)
+#   picnicbear_lunch1 = Grizz    (top,    z = 1.08 -> 1.80)
+
+def _wbb_torso(m, z_base, col, n=26):
+    """Smooth 10-point horizontal We Bare Bears pill torso along Y (-0.25 front -> +0.26 back)."""
+    zc = z_base + 0.34
+    lathe(m, [
+        (-.245, zc + .010, .085, .075),
+        (-.215, zc + .012, .178, .155),
+        (-.155, zc + .014, .232, .198),
+        (-.075, zc + .010, .248, .212),
+        ( .015, zc + .004, .250, .214),
+        ( .105, zc + .002, .246, .210),
+        ( .180, zc + .000, .225, .192),
+        ( .230, zc - .004, .165, .145),
+        ( .258, zc - .006, .082, .075),
+    ], col, n)
+
+
+def _wbb_quad_legs(m, z_base, col, pad_col, claw_col=None, wave_left=False):
+    """Four sturdy Bear-Stack legs planting paws cleanly on `z_base` (with optional waving left arm)."""
+    # Hind legs (+Y) straddling the bear below / blanket
+    for s in (-1, 1):
+        tube(m, [(s * .175, .165, z_base + .29), (s * .185, .160, z_base + .15), (s * .185, .130, z_base + .055)],
+             lambda t: .082 - .010 * t, col, 14)
+        ball(m, (.080, .105, .054), (s * .185, .105, z_base + .050), col, n=14, k=10)
+        _paw_pads(m, s * .185, .105, z_base + .006, pad_col, s=0.82, rot=(-math.pi / 2, 0, 0))
+        if claw_col:
+            for dx in (-.032, 0.0, .032):
+                ball(m, (.012, .022, .012), (s * .185 + dx, .005, z_base + .030), claw_col, n=6, k=5)
+
+    # Front right leg (-X) planted cleanly
+    tube(m, [(-.175, -.155, z_base + .30), (-.185, -.165, z_base + .15), (-.185, -.190, z_base + .055)],
+         lambda t: .080 - .010 * t, col, 14)
+    ball(m, (.078, .102, .052), (-.185, -.215, z_base + .050), col, n=14, k=10)
+    _paw_pads(m, -.185, -.215, z_base + .006, pad_col, s=0.80, rot=(-math.pi / 2, 0, 0))
+    if claw_col:
+        for dx in (-.030, 0.0, .030):
+            ball(m, (.012, .022, .012), (-.185 + dx, -.312, z_base + .030), claw_col, n=6, k=5)
+
+    # Front left leg (+X): either planted cleanly or lifted high in a cheerful Grizz wave
+    if not wave_left:
+        tube(m, [(.175, -.155, z_base + .30), (.185, -.165, z_base + .15), (.185, -.190, z_base + .055)],
+             lambda t: .080 - .010 * t, col, 14)
+        ball(m, (.078, .102, .052), (.185, -.215, z_base + .050), col, n=14, k=10)
+        _paw_pads(m, .185, -.215, z_base + .006, pad_col, s=0.80, rot=(-math.pi / 2, 0, 0))
+        if claw_col:
+            for dx in (-.030, 0.0, .030):
+                ball(m, (.012, .022, .012), (.185 + dx, -.312, z_base + .030), claw_col, n=6, k=5)
+    else:
+        tube(m, [(.195, -.145, z_base + .34), (.310, -.205, z_base + .46), (.345, -.265, z_base + .60)],
+             lambda t: .076 - .010 * t, col, 14)
+        ball(m, (.068, .056, .068), (.352, -.278, z_base + .632), col, n=14, k=10)
+        _paw_pads(m, .352, -.334, z_base + .632, pad_col, s=0.88)
 
 
 @model
-def picnicbear_lunch1():
-    """Grizz (We Bare Bears): friendly chestnut grizzly waving cheerfully with a club sandwich"""
+def picnicbear_lunch3():
+    """Ice Bear (We Bare Bears — Stack Bottom): stoic white polar bear on all fours + vintage metal lunchbox."""
     m = Model()
-    BRN   = hexc("83502E")
-    BRN2  = hexc("683D20")
-    MUZ   = hexc("9C6842")
-    PAD   = hexc("B88760")
-    BREAD = hexc("E4BC7A")
-    CRUST = hexc("A66C32")
-    LETT  = hexc("59AD36")
-    TOM   = hexc("D9302C")
-    CHEE  = hexc("F5C428")
-    INK   = hexc("1E130D")
+    W     = hexc("F6F9FD")
+    ICE   = hexc("DCE5F0")
+    PAD   = hexc("C9D4E2")
+    CLAW  = hexc("E8EEF5")
+    INK   = hexc("16181F")
+    LBOX  = hexc("C92830")
+    LBOX2 = hexc("9A1B22")
+    TEAL  = hexc("3E9AA4")
 
-    # Smooth We Bare Bears pill/bean torso
-    spin(m, [
-        (.18, .00), (.28, .06), (.320, .18), (.315, .32),
-        (.285, .46), (.245, .56), (.195, .62),
-    ], S(1.0, .92, 1.0), BRN, 26)
+    z0 = 0.0
+    _wbb_torso(m, z0, W, n=28)
+    _wbb_quad_legs(m, z0, W, PAD, claw_col=CLAW, wave_left=False)
+    # Cute round white polar bear tail puff at back
+    ball(m, (.056, .052, .054), (0.0, .278, z0 + .355), W, n=12, k=8)
 
-    # Continuous rounded Grizz head
-    hc, hr = (0.0, -.03, .755), (.244, .220, .226)
-    ball(m, hr, hc, BRN, n=28, k=16, shape=_cheek_shape(lower=0.09, upper=0.04))
-    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.09, upper=0.04)
+    # Sleek polar bear head facing forward (-Y)
+    hc, hr = (0.0, -.235, z0 + .405), (.196, .186, .178)
+    ball(m, hr, hc, W, n=30, k=18, shape=_cheek_shape(lower=0.08, upper=0.06))
+    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.08, upper=0.06)
 
-    # Round brown ears with darker inner ear
+    # Neat rounded ears with cool pale-ice inner bowls
     for s in (-1, 1):
-        ball(m, (.068, .038, .068), (s * .176, -.005, .928), BRN, (0, s * -.16, 0), n=14, k=10)
-        ball(m, (.040, .022, .040), (s * .176, -.032, .928), BRN2, (0, s * -.16, 0), n=10, k=6)
+        ball(m, (.056, .032, .056), (s * .142, -.205, z0 + .548), W, (0, s * -.16, s * .12), n=14, k=10)
+        ball(m, (.032, .018, .032), (s * .142, -.228, z0 + .548), ICE, (0, s * -.16, s * .12), n=10, k=6)
 
-    # Lighter warm-tan rounded muzzle
-    mc, mr = (0.0, -.212, .712), (.110, .098, .080)
-    ball(m, mr, mc, MUZ, n=20, k=14)
+    # Refined polar snout
+    mc, mr = (0.0, -.372, z0 + .372), (.082, .078, .062)
+    ball(m, mr, mc, W, n=22, k=14)
     my = lambda x, z, pad=0.0: _ey(mc[0], mc[1], mc[2], mr[0], mr[1], mr[2], x, z, pad)
 
-    # Broad black grizzly nose + specular glint
-    nz = .748
-    ny = my(0, nz, pad=0.008)
-    ball(m, (.044, .028, .030), (0, ny, nz), INK, n=14, k=10)
-    ball(m, (.011, .007, .008), (-.012, ny - .024, nz + .009), "white", n=6, k=4)
+    # Crisp black nose + specular glint
+    _glossy_nose(m, 0.0, z0 + .398, my, .034, .022, .022, INK, pad=0.015)
 
-    # Friendly glossy black bead eyes + sparkle highlights + happy raised brows
+    # Signature stoic Ice Bear deadpan eyes + heavy-lidded upper brow bars
     for s in (-1, 1):
-        ex, ez = s * .080, .806
-        ey = hy(ex, ez, pad=0.005)
-        ball(m, (.022, .018, .025), (ex, ey, ez), INK, n=12, k=8)
-        ball(m, (.007, .005, .008), (ex - .006, ey - .016, ez + .008), "white", n=6, k=4, glow=.35)
-        brow_xz = [(s * .050, .856), (s * .082, .866), (s * .112, .856)]
-        tube(m, _arc(brow_xz, hy, pad=0.004), .007, BRN2, 6)
+        ex, ez = s * .066, z0 + .440
+        _bead_eye(m, ex, ez, hy, .018, .014, .019, INK, s=s, yaw=0.20, pad=0.016)
+        # Calm horizontal deadpan eyelid/brow line
+        tube(m, _arc([(s * .044, z0 + .466), (s * .088, z0 + .466)], hy, pad=0.015), .0055, ICE, 6)
 
-    # Big enthusiastic open grin + pink tongue + white upper teeth
-    mz = .670
-    my_m = my(0, mz, pad=-.002)
-    ball(m, (.066, .022, .042), (0, my_m, mz), INK, n=14, k=10,
-         shape=lambda v: (v[0], v[1], min(v[2], .22 + .35 * v[0] ** 2)))
-    ball(m, (.040, .016, .020), (0, my_m - .012, mz - .019), "pink", n=10, k=6)
-    box(m, (.070, .010, .012), (0, my_m - .016, mz + .016), "white", bevel=.003)
-    tube(m, _arc([(-.076, .688), (-.038, .666), (0.0, .658), (.038, .666), (.076, .688)], my, pad=0.006), .006, INK, 6)
+    # Composed vertical philtrum + stoic calm mouth
+    tube(m, _arc([(0.0, z0 + .382), (0.0, z0 + .348)], my, pad=0.013), .0045, INK, 5)
+    tube(m, _arc([(-.034, z0 + .346), (0.0, z0 + .344), (.034, z0 + .346)], my, pad=0.013), .0052, INK, 6)
 
-    # Left arm (+X, viewer's right) raised high in a cheerful wave with visible palm pads
-    tube(m, [(.25, -.02, .51), (.36, -.09, .69), (.39, -.15, .83)], lambda t: .082 - .010 * t, BRN, 12)
-    ball(m, (.074, .060, .074), (.395, -.16, .865), BRN, n=12, k=8)
-    _paw_pads(m, .395, -.218, .865, PAD, s=0.92)
-
-    # Right arm (-X) holding up a detailed multi-layer club sandwich cleanly in front
-    tube(m, [(-.25, -.02, .51), (-.29, -.22, .45), (-.24, -.39, .41)], lambda t: .082 - .010 * t, BRN, 12)
-    ball(m, (.068, .068, .064), (-.235, -.42, .405), BRN, n=12, k=8)
-    with m.under(T(-.21, -.455, .455) @ R(.38, "X") @ R(-.25, "Z")):
-        tri = [(-.085, -.065), (.085, -.065), (0.0, .095)]
-        flat(m, tri, T(0, 0, -.028), BREAD, .020)
-        flat(m, tri, T(0, 0, -.032), CRUST, .006)
-        flat(m, [(-.092, -.070), (.092, -.070), (0.0, .102)], T(0, 0, -.006), LETT, .012)
-        cyl(m, .052, .012, (0, .005, .004), TOM, n=12, bevel=.003)
-        box(m, (.105, .105, .010), (0, -.005, .016), CHEE, (0, 0, .4), .002)
-        flat(m, tri, T(0, 0, .026), BREAD, .020)
-        # Toothpick + olive garnish
-        cyl(m, .005, .065, (0, .005, .035), "wood", n=6, bevel=0)
-        ball(m, .016, (0, .005, .092), LETT, n=8, k=6)
-
-    # Chunky seated brown legs + tan foot pads
-    for s in (-1, 1):
-        tube(m, [(s * .17, -.08, .13), (s * .26, -.28, .12)], lambda t: .108 - .010 * t, BRN, 14)
-        ball(m, (.098, .114, .094), (s * .29, -.38, .12), BRN, (0, 0, s * -.28), n=14, k=10)
-        _paw_pads(m, s * .322, -.482, .12, PAD, s=1.1, rot=(0, 0, s * -.28))
+    # Vintage crimson-and-chrome metal lunchbox + mini teal thermos resting neatly beside his left paw
+    with m.under(T(.41, -.18, 0.0) @ R(.24, "Z")):
+        box(m, (.21, .12, .12), (0, 0, .062), LBOX, bevel=.020)
+        box(m, (.218, .128, .042), (0, 0, .142), LBOX2, bevel=.016)
+        box(m, (.222, .132, .014), (0, 0, .122), "chrome", bevel=.004)
+        box(m, (.036, .018, .032), (0, -.066, .124), "chrome", bevel=.004)
+        box(m, (.018, .022, .010), (0, -.070, .122), "steel2", bevel=.002)
+        box(m, (.042, .006, .028), (-.056, -.062, .064), "yellow", (0, .16, 0), .002)
+        box(m, (.036, .006, .026), (.054, -.062, .058), "sky", (0, -.18, 0), .002)
+        for s in (-1, 1):
+            box(m, (.018, .020, .018), (s * .048, 0, .170), "chrome", bevel=.004)
+        tube(m, [(-.048, 0, .172), (-.036, 0, .212), (0, 0, .220), (.036, 0, .212), (.048, 0, .172)], .010, INK, 8)
+        cyl(m, .030, .138, (.148, .01, 0.0), TEAL, n=14, bevel=.007)
+        cyl(m, .032, .036, (.148, .01, .136), "chrome", n=14, bevel=.007)
 
     return m
 
 
 @model
 def picnicbear_lunch2():
-    """Panda (We Bare Bears): shy black-and-white panda blushing while holding his glowing smartphone"""
+    """Panda (We Bare Bears — Stack Middle): blushing black-and-white panda perched cleanly on Ice Bear's back."""
     m = Model()
-    W     = hexc("F5F3EC")
-    B     = hexc("232328")
-    INK   = hexc("141418")
-    BLUSH = hexc("F496A8")
-    PAD   = hexc("8F8B86")
-    PHONE = hexc("2C323D")
-    SCR   = hexc("7EE2FF")
+    W      = hexc("F6F3EB")
+    B      = hexc("222228")
+    INK    = hexc("121216")
+    BLUSH  = hexc("F595A8")
+    MOUTH  = hexc("46181E")
+    TONGUE = hexc("E67484")
+    PAD    = hexc("7E7A76")
+    PHONE  = hexc("2A303B")
+    SCR    = hexc("7EE2FF")
 
-    # Soft rounded white body + sleek black upper chest/shoulder band
-    spin(m, [
-        (.18, .00), (.28, .06), (.315, .18), (.308, .31),
-        (.278, .44), (.238, .54), (.185, .60),
-    ], S(1.0, .92, 1.0), W, 26)
-    spin(m, [
-        (.292, .405), (.252, .515), (.200, .595), (.155, .615),
-    ], S(1.0, .93, 1.0), B, 26)
+    z0 = 0.54  # Paws nestle 2 cm into Ice Bear's plush back (top at z = 0.56)
+    _wbb_torso(m, z0, W, n=28)
+    # Sleek black panda shoulder/chest saddle band wrapping 360° around front torso
+    lathe(m, [
+        (-.220, z0 + .352, .182, .162),
+        (-.160, z0 + .354, .240, .206),
+        (-.085, z0 + .350, .258, .220),
+        (-.040, z0 + .346, .256, .218),
+    ], B, 26)
+    _wbb_quad_legs(m, z0, B, PAD, wave_left=False)
+    # Cute round black tail puff
+    ball(m, (.056, .052, .054), (0.0, .275, z0 + .348), B, n=12, k=8)
 
-    # Rounded Panda head
-    hc, hr = (0.0, -.03, .735), (.242, .218, .222)
-    ball(m, hr, hc, W, n=28, k=16, shape=_cheek_shape(lower=0.10, upper=0.05))
-    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.10, upper=0.05)
+    # Glowing smartphone tucked cleanly beside his right front paw on Ice Bear's shoulder
+    with m.under(T(-.245, -.255, z0 + .095) @ R(.32, "X") @ R(.28, "Z")):
+        box(m, (.082, .016, .132), (0, 0, 0), PHONE, bevel=.008)
+        box(m, (.068, .008, .112), (0, -.007, .004), SCR, bevel=.002, glow=.70)
+        box(m, (.040, .005, .014), (-.008, -.011, .032), "white", bevel=.002, glow=.45)
+        box(m, (.038, .005, .014), (.008, -.011, .008), BLUSH, bevel=.002, glow=.45)
 
-    # Round black ears
+    # Soft rounded white Panda head
+    hc, hr = (0.0, -.235, z0 + .402), (.198, .184, .180)
+    ball(m, hr, hc, W, n=30, k=18, shape=_cheek_shape(lower=0.11, upper=0.06))
+    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.11, upper=0.06)
+
+    # Round black panda ears
     for s in (-1, 1):
-        ball(m, (.068, .036, .068), (s * .174, -.005, .908), B, (0, s * -.16, 0), n=14, k=10)
+        ball(m, (.058, .032, .058), (s * .146, -.205, z0 + .545), B, (0, s * -.18, s * .12), n=14, k=10)
 
     # Soft white muzzle
-    mc, mr = (0.0, -.208, .695), (.100, .090, .074)
-    ball(m, mr, mc, W, n=20, k=14)
+    mc, mr = (0.0, -.368, z0 + .368), (.082, .072, .062)
+    ball(m, mr, mc, W, n=22, k=14)
     my = lambda x, z, pad=0.0: _ey(mc[0], mc[1], mc[2], mr[0], mr[1], mr[2], x, z, pad)
 
-    # Classic vertical/tilted oval black panda eye patches + shiny cute eyes + rosy cheek blushes
+    # Layer 1–4: Angled black panda eye patches + big shiny anime eyes + twin catchlights + rosy blushes
     for s in (-1, 1):
-        px, pz = s * .088, .778
-        py = hy(px, pz, pad=0.002)
-        ball(m, (.056, .022, .074), (px, py, pz), B, (0, s * -.20, 0), n=16, k=10)
-        # Bright expressive eyes inside patches
-        ex, ez = s * .082, .784
-        ey = py - .020
-        ball(m, (.019, .012, .022), (ex, ey, ez), INK, n=10, k=8)
-        ball(m, (.008, .006, .010), (ex - .005, ey - .010, ez + .007), "white", n=6, k=4, glow=.4)
-        ball(m, (.004, .004, .004), (ex + .006, ey - .010, ez - .006), "white", n=5, k=4, glow=.35)
-        # Signature shy rosy anime cheek blushes right under eye patches
-        bx_c, bz_c = s * .136, .706
-        ball(m, (.034, .012, .020), (bx_c, hy(bx_c, bz_c, pad=0.002), bz_c), BLUSH, (0, s * -.18, 0), n=10, k=6)
+        px, pz = s * .072, z0 + .436
+        py = hy(px, pz, pad=0.008)
+        ball(m, (.048, .020, .064), (px, py, pz), B, (0.0, s * -.22, s * .22), n=18, k=12)
 
-    # Neat black button nose + gentle shy smile
-    nz = .726
-    ny = my(0, nz, pad=0.007)
-    ball(m, (.036, .024, .024), (0, ny, nz), INK, n=12, k=8)
-    ball(m, (.009, .005, .006), (-.010, ny - .021, nz + .007), "white", n=6, k=4)
-    smile_xz = [(-.042, .668), (-.020, .658), (0.0, .656), (.020, .658), (.042, .668)]
-    tube(m, _arc(smile_xz, my, pad=0.005), .006, INK, 6)
+        # Big glossy dark eye inside patch with two bright anime catchlights
+        ex, ez = s * .068, z0 + .440
+        ey_e = py - .016
+        ball(m, (.019, .012, .022), (ex, ey_e, ez), INK, (0, 0, s * .18), n=12, k=8)
+        ball(m, (.008, .006, .010), (ex - .005, ey_e - .011, ez + .007), "white", n=8, k=6, glow=.85)
+        ball(m, (.004, .004, .005), (ex + .006, ey_e - .011, ez - .006), "white", n=6, k=5, glow=.85)
 
-    # Both black arms curving forward to hold his glowing smartphone cleanly in front of lap
-    for s in (-1, 1):
-        tube(m, [(s * .25, -.02, .49), (s * .24, -.24, .42), (s * .095, -.40, .39)],
-             lambda t: .076 - .010 * t, B, 12)
-        ball(m, (.058, .056, .054), (s * .085, -.42, .395), B, n=10, k=8)
+        # Sweet softly-angled eyebrow
+        brow_xz = [(s * .042, z0 + .504), (s * .076, z0 + .512), (s * .108, z0 + .500)]
+        tube(m, _arc(brow_xz, hy, pad=0.014), .0055, B, 6)
 
-    # Detailed glowing smartphone (tilted slightly upward so screen catches the eye)
-    with m.under(T(0, -.44, .425) @ R(.36, "X")):
-        box(m, (.105, .020, .165), (0, 0, 0), PHONE, bevel=.009)
-        box(m, (.088, .010, .140), (0, .008, .004), SCR, bevel=.003, glow=.65)
-        # Cute chat-bubble tiles on the glowing screen
-        box(m, (.052, .006, .018), (-.010, .014, .042), "white", bevel=.002, glow=.4)
-        box(m, (.050, .006, .018), (.012, .014, .014), BLUSH, bevel=.002, glow=.4)
-        box(m, (.044, .006, .018), (-.014, .014, -.014), "white", bevel=.002, glow=.4)
-        # Rear dual camera module visible from the front
-        box(m, (.032, .008, .042), (.025, -.011, .048), "steel2", bevel=.003)
-        ball(m, .007, (.025, -.016, .058), INK, n=6, k=4)
-        ball(m, .007, (.025, -.016, .038), INK, n=6, k=4)
+        # Signature rosy pink anime cheek blushes right under outer eye patches
+        bx_c, bz_c = s * .114, z0 + .376
+        ball(m, (.030, .011, .018), (bx_c, hy(bx_c, bz_c, pad=0.010), bz_c), BLUSH, (0, 0, s * .32), n=12, k=8)
 
-    # Seated black legs + soft paw pads
-    for s in (-1, 1):
-        tube(m, [(s * .17, -.08, .13), (s * .26, -.28, .12)], lambda t: .104 - .010 * t, B, 14)
-        ball(m, (.094, .110, .090), (s * .29, -.38, .12), B, (0, 0, s * -.28), n=14, k=10)
-        _paw_pads(m, s * .320, -.478, .12, PAD, s=1.08, rot=(0, 0, s * -.28))
+    # Neat black button nose + shy happy open smile with tiny pink tongue
+    _glossy_nose(m, 0.0, z0 + .394, my, .032, .022, .022, INK, pad=0.015)
+    tube(m, _arc([(0.0, z0 + .376), (0.0, z0 + .352)], my, pad=0.012), .0042, INK, 5)
+    mz = z0 + .342
+    ball(m, (.030, .014, .020), (0.0, my(0.0, mz, pad=0.006), mz), MOUTH, n=12, k=8,
+         shape=lambda v: (v[0], v[1], min(v[2], .22 + .35 * v[0] ** 2)))
+    ball(m, (.018, .010, .011), (0.0, my(0.0, mz - .008, pad=0.011), mz - .008), TONGUE, n=8, k=6)
+    tube(m, _arc([(-.038, z0 + .354), (0.0, z0 + .342), (.038, z0 + .354)], my, pad=0.014), .0055, INK, 6)
 
     return m
 
 
 @model
-def picnicbear_lunch3():
-    """Ice Bear (We Bare Bears): stoic glacial-white polar bear sitting beside his vintage metal lunchbox"""
+def picnicbear_lunch1():
+    """Grizz (We Bare Bears — Stack Top): enthusiastic chestnut grizzly atop Panda, waving & grinning wide."""
     m = Model()
-    W     = hexc("F5F8FC")
-    ICE   = hexc("DCE4EE")
-    PAD   = hexc("CBD4E0")
-    INK   = hexc("16181E")
-    LBOX  = hexc("C92830")
-    LBOX2 = hexc("9A1B22")
-    TEAL  = hexc("429EA6")
+    BRN    = hexc("86512E")
+    BRN2   = hexc("653A1E")
+    MUZ    = hexc("A16C45")
+    PAD    = hexc("BA8A62")
+    MOUTH  = hexc("481515")
+    TONGUE = hexc("E3656C")
+    INK    = hexc("1A110C")
 
-    # Upright, composed, slightly taller polar bear torso
-    spin(m, [
-        (.18, .00), (.28, .06), (.318, .19), (.314, .34),
-        (.290, .48), (.252, .58), (.198, .64),
-    ], S(1.0, .92, 1.0), W, 26)
+    z0 = 1.08  # Paws nestle 2 cm into Panda's plush back (top at z = 1.10); ears reach z ≈ 1.79 <= 1.90
+    _wbb_torso(m, z0, BRN, n=28)
+    _wbb_quad_legs(m, z0, BRN, PAD, wave_left=True)
+    # Cute round brown grizzly tail puff
+    ball(m, (.058, .054, .056), (0.0, .275, z0 + .348), BRN, n=12, k=8)
 
-    # Sleek, slightly flatter-crowned polar bear head
-    hc, hr = (0.0, -.03, .780), (.240, .222, .218)
-    ball(m, hr, hc, W, n=28, k=16, shape=_cheek_shape(lower=0.08, upper=0.05))
-    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.08, upper=0.05)
+    # Enthusiastic Grizz head leaning eagerly forward
+    hc, hr = (0.0, -.230, z0 + .412), (.200, .186, .182)
+    ball(m, hr, hc, BRN, n=30, k=18, shape=_cheek_shape(lower=0.10, upper=0.05))
+    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.10, upper=0.05)
 
-    # Neat rounded polar bear ears with cool pale-ice inner bowls
+    # Round brown ears with recessed darker inner bowls
     for s in (-1, 1):
-        ball(m, (.064, .036, .064), (s * .172, -.005, .946), W, (0, s * -.15, 0), n=14, k=10)
-        ball(m, (.036, .020, .036), (s * .172, -.030, .946), ICE, (0, s * -.15, 0), n=10, k=6)
+        ball(m, (.058, .034, .058), (s * .148, -.200, z0 + .558), BRN, (0, s * -.18, s * .12), n=14, k=10)
+        ball(m, (.034, .020, .034), (s * .148, -.224, z0 + .558), BRN2, (0, s * -.18, s * .12), n=10, k=6)
 
-    # Refined polar bear snout
-    mc, mr = (0.0, -.220, .738), (.098, .100, .074)
-    ball(m, mr, mc, W, n=20, k=14)
+    # Warm tan rounded grizzly muzzle
+    mc, mr = (0.0, -.366, z0 + .376), (.092, .080, .068)
+    ball(m, mr, mc, MUZ, n=22, k=14)
     my = lambda x, z, pad=0.0: _ey(mc[0], mc[1], mc[2], mr[0], mr[1], mr[2], x, z, pad)
 
-    # Crisp angular-rounded jet-black nose
-    nz = .768
-    ny = my(0, nz, pad=0.007)
-    ball(m, (.038, .026, .026), (0, ny, nz), INK, n=14, k=10)
-    ball(m, (.009, .006, .006), (-.010, ny - .022, nz + .008), "white", n=6, k=4)
+    # Broad glossy black nose + specular glint
+    _glossy_nose(m, 0.0, z0 + .406, my, .038, .024, .025, INK, pad=0.015)
 
-    # Signature stoic Ice Bear deadpan eyes + calm straight upper brows + tiny composed mouth
+    # Friendly glossy black bead eyes + twin catchlights + cheerful raised eyebrows
     for s in (-1, 1):
-        ex, ez = s * .078, .820
-        ey = hy(ex, ez, pad=0.005)
-        ball(m, (.020, .016, .022), (ex, ey, ez), INK, n=12, k=8)
-        ball(m, (.005, .004, .005), (ex - .005, ey - .014, ez + .006), "white", n=6, k=4, glow=.25)
-        # Calm horizontal deadpan brow line
-        tube(m, _arc([(s * .054, .852), (s * .102, .852)], hy, pad=0.003), .005, ICE, 5)
+        _bead_eye(m, s * .068, z0 + .454, hy, .019, .015, .022, INK, s=s, yaw=0.20, pad=0.016)
+        brow_xz = [(s * .042, z0 + .496), (s * .070, z0 + .508), (s * .098, z0 + .496)]
+        tube(m, _arc(brow_xz, hy, pad=0.015), .0065, BRN2, 6)
 
-    # Stoic calm mouth + subtle vertical philtrum line from nose
-    tube(m, _arc([(0.0, .752), (0.0, .712)], my, pad=0.004), .0045, INK, 5)
-    tube(m, _arc([(-.038, .710), (0.0, .708), (.038, .710)], my, pad=0.004), .0055, INK, 6)
-
-    # Composed arms: right resting calmly on lap, left resting right beside his lunchbox
-    tube(m, [(-.26, -.02, .52), (-.29, -.18, .35), (-.22, -.30, .24)], lambda t: .082 - .010 * t, W, 12)
-    ball(m, (.068, .068, .064), (-.205, -.325, .225), W, n=12, k=8)
-    tube(m, [(.26, -.02, .52), (.34, -.13, .37), (.36, -.22, .25)], lambda t: .082 - .010 * t, W, 12)
-    ball(m, (.068, .068, .062), (.365, -.24, .235), W, n=12, k=8)
-
-    # Detailed vintage retro metal lunchbox sitting cleanly beside him on the blanket
-    with m.under(T(.46, -.26, .0) @ R(.26, "Z")):
-        # Lower crimson metal tin + slightly raised lid + chrome trim & front clasp latch
-        box(m, (.26, .14, .14), (0, 0, .072), LBOX, bevel=.022)
-        box(m, (.268, .148, .048), (0, 0, .165), LBOX2, bevel=.018)
-        box(m, (.272, .152, .016), (0, 0, .142), "chrome", bevel=.005)
-        # Chrome front latch clasp + corner rivets
-        box(m, (.042, .020, .038), (0, -.076, .146), "chrome", bevel=.005)
-        box(m, (.020, .024, .012), (0, -.079, .142), "steel2", bevel=.002)
-        # Retro stickers on the front panel
-        box(m, (.048, .006, .034), (-.068, -.072, .075), "yellow", (0, .15, 0), .002)
-        box(m, (.042, .006, .032), (.066, -.072, .068), "sky", (0, -.18, 0), .002)
-        # Arched top handle with chrome brackets
-        for s in (-1, 1):
-            box(m, (.022, .024, .020), (s * .058, 0, .196), "chrome", bevel=.004)
-        tube(m, [(-.058, 0, .198), (-.045, 0, .248), (0, 0, .258), (.045, 0, .248), (.058, 0, .198)],
-             .012, INK, 8)
-        # Mini retro teal & chrome thermos standing right next to the lunchbox
-        cyl(m, .036, .165, (.185, .01, .0), TEAL, n=14, bevel=.008)
-        cyl(m, .038, .044, (.185, .01, .162), "chrome", n=14, bevel=.008)
-
-    # Composed seated polar bear legs + cool grey foot pads
+    # Big enthusiastic open Grizz grin + white upper teeth bar + plump pink tongue + cheek dimples
+    mz = z0 + .342
+    my_m = my(0.0, mz, pad=0.006)
+    ball(m, (.058, .020, .036), (0.0, my_m, mz), MOUTH, n=16, k=10,
+         shape=lambda v: (v[0], v[1] + 0.42 * (v[0] ** 2), min(v[2], .22 + .35 * v[0] ** 2)))
+    ball(m, (.036, .015, .018), (0.0, my_m - .012, mz - .016), TONGUE, n=12, k=6)
+    box(m, (.062, .010, .012), (0.0, my_m - .016, mz + .014), "white", bevel=.003)
+    tube(m, _arc([(-.068, z0 + .358), (-.034, z0 + .338), (0.0, z0 + .332), (.034, z0 + .338), (.068, z0 + .358)],
+                 my, pad=0.015), .0060, INK, 7)
     for s in (-1, 1):
-        tube(m, [(s * .17, -.08, .13), (s * .25, -.28, .12)], lambda t: .106 - .010 * t, W, 14)
-        ball(m, (.096, .112, .092), (s * .28, -.38, .12), W, (0, 0, s * -.25), n=14, k=10)
-        _paw_pads(m, s * .308, -.480, .12, PAD, s=1.08, rot=(0, 0, s * -.25))
-
+        tube(m, _arc([(s * .062, z0 + .366), (s * .072, z0 + .356), (s * .074, z0 + .346)], my, pad=0.014),
+             .0045, INK, 5)
     return m
 def bark(name):
     """the picnic is shaded with somebody sitting on it, and each bear with the picnic around it, so neither looks like it's floating. The sunflower's head and eyes are shaded together, then parted"""
@@ -1814,157 +1890,6 @@ def lionhead():
         ball(m, (.052, .028, .060), (s * .128, -.248, .075), "white", n=14, k=10); ball(m, (.031, .018, .038), (s * .120, -.270, .070), "seed", n=12, k=8); ball(m, .009, (s * .110, -.287, .086), "white", n=6, k=4)
         tube(m, [(s * .062, -.268, .178), (s * .115, -.262, .168), (s * .172, -.230, .138)], lambda t: .017 - .007 * t, "seed2", 7)
         for z in (-.075, -.100): ball(m, (.008, .008, .008), (s * .095, -.392, z), "fur3", n=5, k=4)
-    return m
-# ---------------------------------------------------------------- picnic bears
-@model
-def picnicbear_honey():
-    """Winnie the Pooh sitting with a honey pot"""
-    m = Model()
-    GOLD, RED, POT, HONEY, INK = hexc("E59A26"), hexc("C2242B"), hexc("854E2B"), hexc("F0AA22"), hexc("231510")
-    # Chubby pear-shaped body & cropped red shirt
-    ball(m, (.30, .28, .31), (0, 0, .28), GOLD, n=18, k=12)
-    ball(m, (.31, .29, .17), (0, -.02, .38), RED, n=16, k=10)
-    # Head, ears, snout, and button nose
-    ball(m, (.24, .23, .23), (0, -.03, .68), GOLD, n=16, k=10)
-    ball(m, (.09, .08, .07), (0, -.18, .67), GOLD, n=10, k=8)
-    ball(m, (.03, .02, .02), (0, -.24, .70), INK, n=8, k=6)
-    for s in (-1, 1):
-        ball(m, (.07, .04, .07), (s * .14, -.02, .83), GOLD, (0, s * -.2, 0), n=10, k=8)
-        ball(m, .018, (s * .065, -.17, .74), INK, n=6, k=4)
-        tube(m, [(s * .035, -.15, .79), (s * .09, -.14, .80)], .007, INK, 4)
-    # Smile
-    tube(m, [(-.05, -.17, .63), (0, -.19, .61), (.05, -.17, .63)], .008, INK, 5)
-    # Arms holding the pot
-    for s in (-1, 1):
-        tube(m, [(s * .21, -.03, .46), (s * .13, -.18, .32)], .065, GOLD, 6)
-        tube(m, [(s * .20, -.04, .46), (s * .15, -.10, .43)], .072, RED, 5)
-    # Honey Pot with dripping honey
-    cyl(m, .13, .20, (0, -.23, .19), POT, n=12, bevel=.02)
-    cyl(m, .11, .03, (0, -.23, .29), POT, r2=.12, n=12, bevel=.01)
-    ball(m, (.085, .085, .04), (0, -.23, .30), HONEY, n=10, k=6)
-    tube(m, [(0, -.23, .31), (0, -.27, .24), (0, -.28, .17)], .016, HONEY, 4)
-    box(m, (.07, .014, .035), (0, -.34, .20), "cream", bevel=0) # Label patch
-    # Outstretched legs
-    for s in (-1, 1):
-        ball(m, (.11, .19, .10), (s * .16, -.21, .11), GOLD, (0, 0, s * -.15), n=12, k=8)
-        ball(m, (.08, .02, .075), (s * .17, -.36, .11), "cream", (0, 0, s * -.15), n=10, k=6)
-    return m
-
-@model
-def picnicbear_noodles():
-    """Po (Kung Fu Panda) sitting with a steaming noodle bowl"""
-    m = Model()
-    W, B, PANTS, ROPE, NOODLE = hexc("F4F2EB"), hexc("252528"), hexc("6A4C32"), hexc("D49A46"), hexc("EAD38F")
-    # Big round panda body and head
-    ball(m, (.36, .34, .36), (0, 0, .32), W, n=20, k=14)
-    ball(m, (.26, .24, .25), (0, -.04, .72), W, n=18, k=12)
-    # Black arms and shoulders
-    box(m, (.58, .26, .18), (0, -.02, .52), B, bevel=.07)
-    for s in (-1, 1):
-        tube(m, [(s * .24, -.04, .54), (s * .14, -.22, .43)], .075, B, 7)
-    # Patchwork kung fu pants & rope belt
-    ball(m, (.37, .35, .20), (0, -.02, .18), PANTS, n=18, k=10)
-    ring(m, .355, .026, .29, ROPE, n=18)
-    box(m, (.05, .02, .07), (0, -.36, .14), "green", bevel=.008) # Patch
-    # Head details: black ears, snout, and panda eye patches
-    for s in (-1, 1):
-        ball(m, (.08, .035, .08), (s * .16, -.02, .91), B, (0, s * -.18, 0), n=10, k=8)
-        ball(m, (.055, .03, .075), (s * .075, -.19, .78), B, (0, 0, s * -.25), n=8, k=6)
-        ball(m, .016, (s * .068, -.215, .79), "white", n=5, k=4)
-        ball(m, .009, (s * .068, -.225, .795), "ink", n=4, k=3)
-    ball(m, (.09, .08, .06), (0, -.20, .71), W, n=10, k=8)
-    ball(m, (.032, .02, .022), (0, -.27, .74), "ink", n=8, k=6)
-    tube(m, [(-.06, -.21, .66), (0, -.23, .63), (.06, -.21, .66)], .008, "ink", 6)
-    # Bowl of noodles
-    cyl(m, .12, .08, (0, -.24, .43), "cream", n=12, bevel=.015)
-    ball(m, (.105, .105, .03), (0, -.24, .465), NOODLE, n=10, k=6)
-    for dy in (-.01, .01):
-        tube(m, [(-.14, -.28 + dy, .48), (.08, -.18 + dy, .51)], .007, "wood", 4) # Chopsticks
-    # Seated legs
-    for s in (-1, 1):
-        ball(m, (.13, .16, .12), (s * .18, -.21, .11), B, (0, 0, s * -.3), n=12, k=8)
-        ball(m, (.09, .13, .08), (s * .16, -.33, .09), "cream", (0, 0, s * -.3), n=10, k=6)
-    return m
-
-@model
-def picnicbear_lunch1():
-    """Grizz (We Bare Bears) waving with a sandwich"""
-    m = Model()
-    BRN, INK = hexc("754629"), hexc("231510")
-    # Chubby brown body & head
-    ball(m, (.32, .30, .32), (0, 0, .28), BRN, n=18, k=12)
-    ball(m, (.23, .22, .23), (0, -.03, .66), BRN, n=16, k=10)
-    # Ears & facial features
-    for s in (-1, 1):
-        ball(m, (.065, .035, .065), (s * .13, -.03, .82), BRN, (0, s * -.15, 0), n=10, k=8)
-        ball(m, .018, (s * .06, -.17, .72), INK, n=5, k=4)
-    ball(m, (.075, .065, .05), (0, -.18, .66), BRN, n=10, k=8)
-    ball(m, (.028, .018, .02), (0, -.23, .68), INK, n=6, k=4)
-    tube(m, [(-.045, -.17, .60), (0, -.19, .58), (.045, -.17, .60)], .008, INK, 5)
-    # Waving left arm, right arm holding sandwich
-    tube(m, [(-.18, -.05, .44), (-.14, -.19, .38)], .07, BRN, 6) # Right arm
-    tube(m, [(.20, -.03, .44), (.25, -.08, .62), (.28, -.14, .71)], .068, BRN, 6) # Waving left arm
-    # Sandwich
-    box(m, (.09, .09, .03), (-.12, -.24, .38), "cream", (math.pi / 4, 0, 0), .008)
-    box(m, (.095, .095, .012), (-.12, -.24, .38), "green", (math.pi / 4, 0, 0), 0)
-    # Sitting legs
-    for s in (-1, 1):
-        ball(m, (.12, .18, .10), (s * .16, -.21, .11), BRN, (0, 0, s * -.15), n=12, k=8)
-    return m
-
-@model
-def picnicbear_lunch2():
-    """Panda (We Bare Bears) sitting with a smartphone"""
-    m = Model()
-    W, B, INK = hexc("F2EFE8"), hexc("2A2A2E"), hexc("161618")
-    # Body and head
-    ball(m, (.31, .29, .31), (0, 0, .27), W, n=18, k=12)
-    ball(m, (.23, .22, .23), (0, -.03, .65), W, n=16, k=10)
-    box(m, (.52, .24, .16), (0, -.02, .48), B, bevel=.06) # Black upper stripe
-    # Ears and trademark panda patches
-    for s in (-1, 1):
-        ball(m, (.065, .035, .065), (s * .13, -.03, .81), B, (0, s * -.15, 0), n=10, k=8)
-        ball(m, (.052, .03, .072), (s * .07, -.175, .71), B, (0, 0, s * -.2), n=8, k=6)
-        ball(m, .015, (s * .065, -.19, .72), W, n=5, k=4)
-        ball(m, .008, (s * .065, -.198, .72), INK, n=4, k=3)
-    ball(m, (.075, .065, .05), (0, -.18, .65), W, n=10, k=8)
-    ball(m, (.028, .018, .02), (0, -.23, .67), INK, n=6, k=4)
-    tube(m, [(-.04, -.17, .60), (0, -.185, .59), (.04, -.17, .60)], .006, INK, 5)
-    # Arms holding smartphone
-    for s in (-1, 1):
-        tube(m, [(s * .19, -.04, .45), (s * .08, -.17, .38)], .065, B, 6)
-    box(m, (.055, .015, .09), (0, -.21, .39), "steel2", (0, .25, 0), .006) # Phone
-    # Legs
-    for s in (-1, 1):
-        ball(m, (.12, .18, .10), (s * .16, -.21, .11), B, (0, 0, s * -.15), n=12, k=8)
-    return m
-
-@model
-def picnicbear_lunch3():
-    """Ice Bear (We Bare Bears) sitting stoically with lunchbox"""
-    m = Model()
-    W, INK, BOX = hexc("F6F7FA"), hexc("1A1A1E"), hexc("C73238")
-    # Clean white body & head
-    ball(m, (.31, .29, .31), (0, 0, .28), W, n=18, k=12)
-    ball(m, (.23, .22, .23), (0, -.03, .66), W, n=16, k=10)
-    # Ears and calm stoic face
-    for s in (-1, 1):
-        ball(m, (.065, .035, .065), (s * .13, -.03, .82), W, (0, s * -.15, 0), n=10, k=8)
-        ball(m, .017, (s * .06, -.17, .72), INK, n=5, k=4)
-    ball(m, (.075, .065, .05), (0, -.18, .66), W, n=10, k=8)
-    ball(m, (.026, .018, .02), (0, -.23, .68), INK, n=6, k=4)
-    tube(m, [(-.035, -.17, .61), (0, -.18, .60), (.035, -.17, .61)], .005, INK, 5)
-    # Resting arms
-    for s in (-1, 1):
-        tube(m, [(s * .20, -.04, .44), (s * .14, -.18, .27)], .068, W, 6)
-    # Retro metal lunchbox on his left side
-    with m.under(T(.28, -.16, .12) @ R(.15, "Z")):
-        box(m, (.13, .20, .15), (0, 0, 0), BOX, bevel=.02)
-        box(m, (.14, .21, .02), (0, 0, .07), "chrome", bevel=.01)
-        tube(m, [(-.04, 0, .08), (0, 0, .11), (.04, 0, .08)], .01, "wood", 5) # Handle
-    # Legs
-    for s in (-1, 1):
-        ball(m, (.12, .18, .10), (s * .16, -.21, .11), W, (0, 0, s * -.15), n=12, k=8)
     return m
 def pack(done, path):
     raw = open(path, "rb").read(); k = struct.unpack("<I", raw[:4])[0]; old = json.loads(raw[4:4 + k]); body = raw[4 + k:]; names = {d[0] for d in done}; out, blob = {}, bytearray()
