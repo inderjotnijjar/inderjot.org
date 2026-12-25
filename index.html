@@ -730,6 +730,7 @@ const filt = () => {
 document.getElementById("filters").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { cur = b.dataset.c; open = false; filt(); } });
 more.addEventListener("click", () => { open = !open; filt(); });
 filt(); copy.ready.then(filt);
+try { localStorage.removeItem("gh-edit-token"); } catch (e) { /* clears the GitHub token an older version of this page could save in this browser */ }
 }
 </script>
 </body>
