@@ -1028,7 +1028,6 @@ def hal9000():
     for i in range(7):
         box(m, (.38, .024, .018), (0, -.116, .26 + i * .06), "rack3", bevel=0)
     return m
-<<<<<<< Updated upstream
 def bark(name):
     """the picnic is shaded with somebody sitting on it, and each bear with the picnic around it, so neither looks like it's floating"""
     seated = name.startswith("picnicbear_")
@@ -1121,7 +1120,7 @@ def lionhead():
         ball(m, (.052, .028, .060), (s * .128, -.248, .075), "white", n=14, k=10); ball(m, (.031, .018, .038), (s * .120, -.270, .070), "seed", n=12, k=8); ball(m, .009, (s * .110, -.287, .086), "white", n=6, k=4)
         tube(m, [(s * .062, -.268, .178), (s * .115, -.262, .168), (s * .172, -.230, .138)], lambda t: .017 - .007 * t, "seed2", 7)
         for z in (-.075, -.100): ball(m, (.008, .008, .008), (s * .095, -.392, z), "fur3", n=5, k=4)
-=======
+    return m
 # ---------------------------------------------------------------- picnic bears
 @model
 def picnicbear_honey():
@@ -1272,9 +1271,7 @@ def picnicbear_lunch3():
     # Legs
     for s in (-1, 1):
         ball(m, (.12, .18, .10), (s * .16, -.21, .11), W, (0, 0, s * -.15), n=12, k=8)
->>>>>>> Stashed changes
     return m
-def bark(name): return (name, *bake(MODELS[name](), name in FLOAT))
 def pack(done, path):
     raw = open(path, "rb").read(); k = struct.unpack("<I", raw[:4])[0]; old = json.loads(raw[4:4 + k]); body = raw[4 + k:]; names = {d[0] for d in done}; out, blob = {}, bytearray()
     drop = {"mural", "plinth"}   # no longer placed
