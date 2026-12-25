@@ -1,4 +1,21 @@
 /* Things to wear, a picnic, some cats, and somebody asleep on the path. Same rules as ../finds.js. The words are in copy.txt. */
+/* The two bears' colours. Change a hex and reload; nothing needs rebuilding. */
+export const BEAR_PALETTES = {
+  sleeping:{fur:"#8E5A36", shadow:"#74472B", claws:"#4A2C1E", muzzle:"#D9AE7E", nose:"#1E1830", eyes:"#FFF6E8", cheeks:"#F0653C", collar:"#F2A93B"},
+  picnic:{fur:"#C9A36B", soles:"#A98350", muzzleAndBelly:"#FFE9C9", noseAndEyes:"#1E1830", patch:"#4C7FB8"},
+};
+/* what those same parts are painted in world.bin: leave these alone, they're how each part is found */
+const BAKED = {
+  sleeping:{fur:"#8E5A36", shadow:"#74472B", claws:"#4A2C1E", muzzle:"#D9AE7E", nose:"#1E1830", eyes:"#FFF6E8", cheeks:"#F0653C", collar:"#F2A93B"},
+  picnic:{fur:"#C9A36B", soles:"#A98350", muzzleAndBelly:"#FFE9C9", noseAndEyes:"#1E1830", patch:"#4C7FB8"},
+};
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+/* a copy of a model with one bear's colours put on it, so nothing else that shares the model changes */
+const recolour = (geometry, bear, within = () => true) => {
+  const g = geometry.clone(), at = g.attributes.position, tint = g.attributes.tint.array, swaps = Object.entries(BAKED[bear]).map(([part, hex]) => [rgb(hex), rgb(BEAR_PALETTES[bear][part])]);
+  for (let i = 0; i < at.count; i++) { if (!within(at.getX(i), at.getY(i), at.getZ(i))) continue; const o = i * 4, hit = swaps.find(([from]) => from.every((c, k) => Math.abs(c - tint[o + k]) < 2)); hit && hit[1].forEach((c, k) => { tint[o + k] = c; }); }
+  return g;
+};
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, k) => 1 - Math.exp(-dt * k), TAU = Math.PI * 2, smooth = k => k * k * (3 - 2 * k);
 const PHONES = [38.6, -21.6], STUMP = [-30.5, -26], BENCH = [18.4, 4.4], BOARD = [16.8, -10.6], FRAME = [-25, 30], ROCK = [-32, 41.5], PICNIC = [-17, -50.2], SLEEPER = [-33.5, 5.2], FLUTE = [-31.0, 3.0], LAWN = [10, -52.2], MONKEY = [5.6, -45.6], NOTE = [11.5, 4.5], BOX = [-15.4, -46.0], BARBELL = [-6.0, 28.6], SEEDS = [1.7, 16.5];
 /* where crops and trees shouldn't grow */
@@ -41,7 +58,7 @@ export default ({T, U, V, paint, put, many, mesh, scene, puff, api, spot, beats,
     beats.push((dt, me) => { sat -= dt; const t = U.uTime.value; cats.forEach((c, i) => { const p = c.g.position, dx = me.x - p.x, dz = me.z - p.z, near = Math.hypot(dx, dz) < 8, want = near ? Math.atan2(dx, dz) : c.home + .25 * Math.sin(t * .3 + i * 2), turn = Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw)); c.yaw += turn * ease(dt, sat > 0 ? 6 : 1.6 + i * .5); c.g.rotation.set(0, c.yaw, .03 * Math.sin(t * .8 + i * 1.7)); c.g.scale.y = c.g.scale.x * (1 + .012 * Math.sin(t * 2 + i)); c.wink -= dt; if (c.wink < -.16) c.wink = 2 + Math.random() * 4; c.face.scale.y = c.wink < 0 ? .12 : 1; }); }); }
 
   /* ---------- a blanket with something for everybody ---------- */
-  { const [x, z] = PICNIC, at = (dx, dz) => [x + dx, z + dz]; put("picnic", x, z); wall([...at(-.15, -.45), .30]); const S = [1.35, 1.15, .95], loose = [[2.15, .15], [2.35, -.75], [2.85, -.15]], boxes = [1, 2, 3].map((n, i) => { const o = put("lunch" + n, ...at(...loose[i]), {s:S[i], r:.3 - i * .35}); return {o, y:0}; }); wall([...at(2.3, -.2), .55]); let stacked = 0, up = 0, bow = 0;
+  { const [x, z] = PICNIC, at = (dx, dz) => [x + dx, z + dz]; const spread = put("picnic", x, z); spread.geometry = recolour(spread.geometry, "picnic", (px, py, pz) => Math.abs(px + .15) < .5 && pz < .1); wall([...at(-.15, -.45), .30]); const S = [1.35, 1.15, .95], loose = [[2.15, .15], [2.35, -.75], [2.85, -.15]], boxes = [1, 2, 3].map((n, i) => { const o = put("lunch" + n, ...at(...loose[i]), {s:S[i], r:.3 - i * .35}); return {o, y:0}; }); wall([...at(2.3, -.2), .55]); let stacked = 0, up = 0, bow = 0;
     /* seven bands, each a row of short glowing pieces bent over the blanket */
     const HUES = [[.95, .06, .05], [.95, .30, .03], [.90, .62, .05], [.08, .70, .16], [.04, .42, .95], [.16, .10, .85], [.52, .10, .80]], N = 22, M = new T.Matrix4(), Q = new T.Quaternion(), P = V(), W = V(), Z = V(0, 0, 1), YAW = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), .42);
     const bands = HUES.map((c, j) => { const o = many("beamblade", Array.from({length:N}, () => [x, z, 0, .001]), tinted(c), false); o.visible = false; o.frustumCulled = false; return {o, R:3.05 - j * .15}; });
@@ -52,7 +69,7 @@ export default ({T, U, V, paint, put, many, mesh, scene, puff, api, spot, beats,
 
   /* ---------- somebody very large, asleep across the path ---------- */
   { const [x, z] = SLEEPER, A = .985, side = [-Math.cos(A), Math.sin(A)], g = group(x, z, A), roll = new T.Group(), H = .74, B = 2.2; roll.position.y = H; g.add(roll); const den = new T.Group(); den.position.y = -H; den.scale.setScalar(B); roll.add(den);
-    const body = mesh("bear_body"), head = new T.Group(); body.position.set(0, .315, 0); body.scale.set(1.10, .92, 1); head.add(mesh("bear_head")); head.position.set(.05, .27, .80); head.scale.setScalar(1.12); den.add(body, head); [[-.27, .50, -1.42, .16], [.27, .50, -1.42, -.16], [-.33, -.36, -1.35, .5], [.33, -.36, -1.35, -.5]].forEach(([lx, lz, rx, ry]) => { const l = mesh("bear_leg"); l.position.set(lx, .13, lz); l.rotation.set(rx, ry, 0, "YXZ"); den.add(l); });
+    const part = name => { const o = mesh(name); o.geometry = recolour(o.geometry, "sleeping"); return o; }, body = part("bear_body"), head = new T.Group(); body.position.set(0, .315, 0); body.scale.set(1.10, .92, 1); head.add(part("bear_head")); head.position.set(.05, .27, .80); head.scale.setScalar(1.12); den.add(body, head); [[-.27, .50, -1.42, .16], [.27, .50, -1.42, -.16], [-.33, -.36, -1.35, .5], [.33, -.36, -1.35, -.5]].forEach(([lx, lz, rx, ry]) => { const l = part("bear_leg"); l.position.set(lx, .13, lz); l.rotation.set(rx, ry, 0, "YXZ"); den.add(l); });
     /* these three move out of the way when it does */
     const f = [Math.sin(A), Math.cos(A)], solid = [-1.0, 0, 1.1, 2.0].map((k, i) => ({x:x + f[0] * k, z:z + f[1] * k, r:i < 3 ? .85 : .6})), home = solid.map(w => [w.x, w.z]); let known = false, moved = 0, to = 0, back = 0, snore = 1, first = true;
     put("flute", ...FLUTE, {r:.4}); wall([...FLUTE, .45]);
