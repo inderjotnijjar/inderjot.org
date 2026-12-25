@@ -1,8 +1,8 @@
 /* Things to play: a mine and what guards it, something under the sand, a square tree, a long way down, a drain, and tall grass. */
-const PIT = [49, 15, 4.7], MINE = [50.6, 16.7], SPINY = [51.4, 12.4], DRUM = [46.5, 12.1], TREE = [47, 5], TOWER = [16, 31.5], CART = [16, 36.3], PIPES = [[24, 32], [-46, -21.5]], GRASS = [9, 45, 2.1];
+const PIT = [49, 15, 4.7], MINE = [50.6, 16.7], SPINY = [51.4, 12.4], DRUM = [46.5, 12.1], TREE = [47, 5], TOWER = [16, 31.5], CART = [16, 36.3], PIPES = [[24, 32], [-46, -21.5]], GRASS = [9, 45, 2.1], SNORLAX = [4.8, 44.8];
 /* a little more room on the side you look from, so no tree stands in the way */
 const front = ([x, z], r) => [[x, z, r], [x + 1.5, z + 2.1, r], [x + 3, z + 4.2, .9]];
-export const CLEAR = [[PIT[0], PIT[1], 5.2], ...front(TREE, 2.7), [...TOWER, 2.2], [16, 35.4, 2.6], ...PIPES.flatMap(p => front(p, 1.9)), ...front(GRASS, 2.7), [12.2, 42.9, 1.1], [13.6, 41.9, 1]];
+export const CLEAR = [[PIT[0], PIT[1], 5.2], ...front(TREE, 2.7), [...TOWER, 2.2], [16, 35.4, 2.6], ...PIPES.flatMap(p => front(p, 1.9)), ...front(GRASS, 2.7), [...SNORLAX, 2.3], [12.2, 42.9, 1.1], [13.6, 41.9, 1]];
 
 export default ({T, U, V, paint, put, many, mesh, scene, puff, api, spot, beats, wall}) => {
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, k) => 1 - Math.exp(-dt * k), TAU = Math.PI * 2, w = (k, f) => api.w(k, f), far = (me, [x, z]) => Math.hypot(me.x - x, me.z - z);
@@ -83,4 +83,23 @@ export default ({T, U, V, paint, put, many, mesh, scene, puff, api, spot, beats,
     if (dart >= 0) { dart += dt; const u = Math.max(0, dart - .7), k = u * 3 + u * u * 4; shade.visible = true; shade.position.set(course.x + Math.sin(course.a) * k, .12, course.z + Math.cos(course.a) * k); shade.rotation.y = course.a; shade.scale.set(2.1 * Math.min(1, dart * 2.4), 2.1, 2.1 * Math.min(1, dart * 2.4) * (1 + Math.min(.7, u * .6))); stir = {x:shade.position.x, z:shade.position.z, t:.2}; if (dart > 1 && dart - dt <= 1) { api.say(me.x, me.y + 2.7, me.z, w("grass 3"), 3); api.medal("tall"); } if (dart > 2.8) { dart = -1; shade.visible = false; } }
     let moved = false; blades.forEach((b, i) => { let A = 0, B = 0; for (const q of [me.air < 1 ? me : null, stir]) { if (!q) continue; const dx = b.x - q.x, dz = b.z - q.z, r = Math.hypot(dx, dz), k = clamp(1 - r / .95) * .95; A += dx / (r + .05) * k; B += dz / (r + .05) * k; if (q === stir && k) { A += Math.sin(t * 26 + i) * .2; } } const e = ease(dt, 9), na = b.a + (A - b.a) * e, nb = b.b + (B - b.b) * e; if (Math.abs(na - b.a) + Math.abs(nb - b.b) < .0004) return; b.a = na; b.b = nb; moved = true; lawn.setMatrixAt(i, M.compose(P.set(b.x, 0, b.z), Q.setFromEuler(E.set(nb, b.r, -na, "XZY")), S.setScalar(b.s))); }); if (moved) lawn.instanceMatrix.needsUpdate = true;
   });
+  /* ---------- sleeping snorlax ---------- */
+  {
+    const [sx, sz] = SNORLAX, snor = put("snorlax", sx, sz, {r:.45, s:1.15});
+    wall([sx, sz, 1.25]);
+    let wiggle = 0;
+    spot(sx, sz, () => "Snorlax", () => {
+      wiggle = 1;
+      api.play("snore");
+      api.say(sx, 2.9, sz, "Zzz... (fast asleep)", 3.2);
+      puff(sx, 2.1, sz, 10, {what:.4, speed:.5, up:.8, life:1.1});
+    }, {r:2.3, y:2.7});
+    beats.push(dt => {
+      const t = U.uTime.value;
+      wiggle = Math.max(0, wiggle - dt * 1.8);
+      const b = Math.sin(t * 1.5);
+      snor.scale.set(1.15 * (1 - b * .018), 1.15 * (1 + b * .035 + Math.sin(wiggle * Math.PI) * .06), 1.15 * (1 + b * .022));
+      snor.rotation.z = Math.sin(wiggle * Math.PI * 3) * .045 * wiggle;
+    });
+  }
 };
