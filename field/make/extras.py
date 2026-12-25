@@ -44,41 +44,21 @@ bearface = lambda x, z: -.04 - .27 * math.sqrt(max(.05, 1 - (x / .30) ** 2 - ((z
 @hang
 def you_head():
     m = Model()
-    BROWN, FACE, LASH = hexc("9A5527"), hexc("BA723A"), hexc("2D150C")
-    # Lush overlapping golden petals (PvZ GW fuller silhouette) + green calyx back
-    with m.under(R(math.pi / 2, "X")):
-        head(m, .37, [
-            (18, .38, .112, .18, "petal"),
-            (18, .35, .106, -.02, "petaltip"),
-            (14, .31, .095, -.18, "petal2"),
-        ], BROWN, n=32)
-        for i in range(10):
-            a = i / 10 * TAU
-            blade(m, .24, .065, "green", T(0, 0, -.12) @ R(a, "Z") @ T(0, .30, 0) @ R(-.35, "X"), curl=.15, nx=2, ny=3)
-    # Smooth warm inner face dome
-    ball(m, (.275, .052, .250), (0, -.092, -.005), FACE, n=28, k=14)
-    # Big joyful PvZ GW eyes (aligned so you.js pupils at (±.13, -.142, .05) sit cleanly on top)
+    with m.under(R(math.pi / 2, "X")): head(m, .37, [(15, .36, .105, .16, "petal"), (15, .33, .10, -.02, "petal2")], "skin", n=30)
+    # seeds only round the rim, like a mane, so the middle is all face
+    for i in range(130):
+        r = .37 * math.sqrt((i + 70) / 200); a = i * 2.399963; x, z = r * math.cos(a), r * math.sin(a)
+        if r < .27 or (abs(x) < .2 and z > .02 and r < .3): continue
+        ball(m, (.018, .013, .018), (x, -.133 * math.sqrt(max(0, 1 - (r / .37) ** 2)), z), "seed2" if i % 3 else "skin2", n=6, k=4)
+    ball(m, (.262, .050, .232), (0, -.092, -.010), "skin2", n=26, k=12)
     for s in (-1, 1):
-        ball(m, (.088, .034, .112), (s * .132, -.110, .055), "white", (0, s * -.06, 0), n=18, k=12)
-        # Curved upper lash rim + cute outer eyelash flick
-        tube(m, [
-            (s * .055, -.136, .118),
-            (s * .110, -.143, .162),
-            (s * .175, -.140, .148),
-            (s * .222, -.130, .105),
-        ], lambda t: .013 + .006 * math.sin(t * math.pi), LASH, 8)
-        tube(m, [(s * .206, -.133, .122), (s * .252, -.124, .146)], lambda t: .011 - .007 * t, LASH, 6)
-        tube(m, [(s * .218, -.130, .098), (s * .258, -.122, .110)], lambda t: .009 - .006 * t, LASH, 6)
-        # Warm rosy blush cheeks
-        ball(m, (.056, .016, .034), (s * .208, -.119, -.068), "cheek", n=12, k=6)
-    # Wide cheerful open smile + bright pink tongue
-    ball(m, (.088, .018, .058), (0, -.132, -.106), LASH, n=18, k=10,
-         shape=lambda v: (v[0], v[1], min(v[2], .22 + .32 * v[0] ** 2)))
-    ball(m, (.052, .015, .028), (0, -.143, -.135), "pink", n=12, k=6)
-    tube(m, [(-.108, -.134, -.072), (-.055, -.145, -.102), (0, -.148, -.110), (.055, -.145, -.102), (.108, -.134, -.072)], .009, LASH, 6)
-    # Perky twin top leaves tucked slightly back so hats still sit cleanly
-    for s, L in ((-1, .21), (1, .26)):
-        blade(m, L, .060, "leaf" if s > 0 else "green", T(0, .04, .36) @ R(s * -.52, "Y") @ UP @ R(.28, "X"), curl=.34, nx=2, ny=5)
+        ball(m, (.082, .035, .102), (s * .135, -.112, .058), "white", n=16, k=10); ball(m, (.050, .018, .034), (s * .205, -.118, -.085), "cheek", n=12, k=6)
+        # a leaf for each eyebrow
+        blade(m, .125, .026, "green", T(s * .075, -.150, .178) @ R(s * -.16, "Y") @ R(-s * math.pi / 2, "Z") @ R(-.9, "Y") @ R(.0, "X"), curl=.12, cup=.2, nx=2, ny=5)
+    # a smile: one thin curved line that lies on the face
+    lip = lambda x, z: (x, -.096 - .050 * math.sqrt(1 - (x / .262) ** 2 - ((z + .010) / .232) ** 2), z)
+    tube(m, [lip(.066 * t / 6, -.128 + .026 * (t / 6) ** 2) for t in range(-6, 7)], lambda t: .004 + .005 * math.sin(t * math.pi), "seed", 7)
+    for s, L in ((-1, .20), (1, .26)): blade(m, L, .055, "leaf" if s > 0 else "green", T(0, .02, .36) @ R(s * -.55, "Y") @ UP @ R(.3, "X"), curl=.35, nx=2, ny=5)
     return m
 @hang
 def mane():
