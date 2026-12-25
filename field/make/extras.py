@@ -109,150 +109,54 @@ EYE_AT = (.118, -.136, .052)   # makeYou in you.js mounts flower_eye_l/r here fo
 
 @hang
 def you_head():
-    """PvZ Garden Warfare 2 Sunflower head: 32 sculpted 3D petals, back calyx, caramel cushion face, wide smile."""
+    """a smiling sunflower: a round brown face in a darker rim, and two rows of petals"""
     m = Model()
-    RIM    = hexc("864315")
-    FACE   = hexc("C47328")
-    CHEEK  = hexc("D68838")
-    SOCK   = hexc("9B511B")
-    MOUTH  = hexc("341106")
-    CREASE = hexc("4B1C09")
-    TONGUE = hexc("E0625C")
-    PET_F  = hexc("FFD019")
-    PET_B  = hexc("F0A110")
-    PET_A  = hexc("DF800B")
-    CALYX  = hexc("499C2A")
-    CALYX2 = hexc("35781D")
+    RIM, FACE = hexc("7D4216"), hexc("B66B2C")
+    MOUTH = hexc("3B1A09")
+    PETAL_F, PETAL_B, PETAL_D = hexc("FBC81C"), hexc("EB9E14"), hexc("D9820B")
 
-    def _petal_shape(v):
-        z = v[2]
-        # Narrow root tucked into sienna rim -> lush plump belly -> softly pointed rounded leaf tip
-        w = 0.58 + 0.48 * math.sin((z + 1.0) * 0.5 * math.pi * 0.88)
-        if z > 0.20:
-            w *= max(0.18, 1.0 - 0.72 * ((z - 0.20) / 0.80) ** 1.60)
-        cup = 0.22 * (z + 0.25) ** 2
-        ridge = -0.16 * (1.0 - min(1.0, abs(v[0]))) * max(0.0, 1.0 - z * z)
-        thick = 0.92 - 0.34 * max(0.0, z)
-        return (v[0] * w, v[1] * thick + cup + ridge, z)
+    # Lush overlapping bright-yellow & golden-orange petals + green calyx back
+    with m.under(R(math.pi / 2, "X")):
+        head(m, .36, [
+            (16, .39, .125,  .14, PETAL_F),
+            (16, .37, .120, -.05, PETAL_B),
+            (14, .32, .105, -.20, PETAL_D),
+        ], RIM, n=32)
+        for i in range(10):
+            a = i / 10 * TAU
+            blade(m, .24, .068, "green",
+                  T(0, 0, -.12) @ R(a, "Z") @ T(0, .30, 0) @ R(-.35, "X"),
+                  curl=.15, nx=2, ny=3)
 
-    # 360° Back: leafy green calyx dome + stem collar + 12 radiating curved sepal leaves
-    ball(m, (.318, .155, .308), (0, .062, -.004), CALYX, n=28, k=16,
-         shape=lambda v: (v[0], max(-0.16, v[1]), v[2]))
-    cyl(m, .092, .065, (0, .078, -.325), CALYX2, n=16, bevel=.015)
-    for i in range(12):
-        a = i / 12 * TAU + 0.14
-        with m.under(R(a, "Y") @ T(0, .128, .255) @ R(-0.54, "X")):
-            blade(m, .235, .076, CALYX2 if i % 2 else CALYX, UP, curl=.20, cup=.22, nx=3, ny=5)
+    # Smooth warm caramel-brown face dome
+    ball(m, (.285, .062, .265), (0, -.092, -.005), FACE, n=28, k=14)
 
-    # Lush double ring of 32 sculpted plump 3D golden petals + 16 marigold base accents
-    for layer_idx, (count, phase, py, r0, pw, pt, pL, tilt, col) in enumerate((
-        (16, 0.0,           .020, .290, .106, .035, .198, -0.05, PET_F),
-        (16, math.pi / 16,  .068, .285, .108, .035, .208, -0.17, PET_B),
-    )):
-        for i in range(count):
-            a = i / count * TAU + phase
-            t_var = tilt + (0.024 if i % 2 else -0.016)
-            L_var = pL * (1.0 + 0.035 * math.sin(i * 3.1 + layer_idx))
-            with m.under(R(a, "Y") @ T(0, py, r0) @ R(t_var, "X")):
-                ball(m, (pw, pt, L_var), (0, 0, L_var * 0.78), col, n=12, k=10, shape=_petal_shape)
-                if layer_idx == 0:
-                    ball(m, (pw * 0.62, pt * 0.90, .062), (0, -.004, .026), PET_A, n=8, k=6)
-
-    # Outer toasted-sienna face rim framing the face against the petals
-    ball(m, (.344, .126, .326), (0, .006, -.004), RIM, n=34, k=18,
-         shape=_cheek_shape(lower=0.06, upper=0.03))
-
-    # Main plump caramel face cushion — mathematically aligned so fy(±0.118, 0.052) = -0.1252
-    # keeping EYE_AT (y = -0.136) and legacy you_eye (y = -0.142) strictly proud of the face!
-    fc = (0.0, -.022, -.004)
-    fr = (.312, .114, .296)
-    ball(m, fr, fc, FACE, n=36, k=20, shape=_cheek_shape(lower=0.065, upper=0.035))
-    fy = lambda x, z, pad=0.0: _cy(fc[0], fc[1], fc[2], fr[0], fr[1], fr[2], x, z, pad, lower=0.065, upper=0.035)
-
-    # Layer 1: Warm sunlit cheek puffs + soft lower chin cushion + subtle eye-socket rims (NO static black eyes!)
-    for s in (-1, 1):
-        cx, cz = s * .176, -.052
-        ball(m, (.070, .020, .050), (cx, fy(cx, cz, -.004), cz), CHEEK, (0, 0, s * .30), n=16, k=10)
-        # Subtle recessed warm-sienna socket contour behind the animated blinking flower_eye_l/r
-        ex, ez = s * EYE_AT[0], EYE_AT[2]
-        ball(m, (.074, .016, .110), (ex, fy(ex, ez, .004), ez), SOCK, (0, s * -.08, s * .18), n=22, k=14)
-        # Soft curved upper brow contour
-        brow_xz = [(s * .072, .168), (s * .118, .178), (s * .162, .162)]
-        tube(m, _arc(brow_xz, fy, pad=0.005), lambda t: .006 + .004 * math.sin(t * math.pi), SOCK, 6)
-    ball(m, (.102, .018, .038), (0, fy(0, -.188, -.004), -.188), CHEEK, n=14, k=8)
-
-    # Layer 2–3: Wide joyful open GW2 smile (dark cavity + coral-pink tongue + crisp lip arcs + cheek dimples)
-    # Dark open mouth cavity curved across the lower face
-    mz = -.118
-    my_c = fy(0.0, mz, pad=0.004)
-    ball(m, (.128, .022, .054), (0.0, my_c, mz), MOUTH, n=24, k=14,
-         shape=lambda v: (
-             v[0],
-             v[1] + 0.95 * (v[0] ** 2),  # wrap backward along the curved caramel face
-             min(v[2], 0.18 + 0.62 * (v[0] ** 2))
-         ))
-    # Warm coral-pink tongue nestled inside the lower mouth cavity
-    ball(m, (.076, .018, .028), (0.0, fy(0.0, mz - .022, pad=0.012), mz - .022), TONGUE, n=16, k=10,
-         shape=lambda v: (v[0], v[1] + 0.55 * (v[0] ** 2), v[2]))
-
-    # Crisp upper smile rim hugging the face curve
-    upper_smile_xz = [
-        (-.162, -.058), (-.136, -.080), (-.102, -.097), (-.064, -.108),
-        (-.030, -.113), (0.0,   -.115), (.030,  -.113), (.064,  -.108),
-        (.102,  -.097), (.136,  -.080), (.162,  -.058),
-    ]
-    tube(m, _arc(upper_smile_xz, fy, pad=0.015),
-         lambda t: .0055 + .0050 * math.sin(t * math.pi), CREASE, 8)
-
-    # Soft lower lip boundary curve
-    lower_smile_xz = [
-        (-.134, -.088), (-.098, -.132), (-.052, -.158), (0.0, -.166),
-        (.052,  -.158), (.098,  -.132), (.134,  -.088),
-    ]
-    tube(m, _arc(lower_smile_xz, fy, pad=0.012),
-         lambda t: .0045 + .0035 * math.sin(t * math.pi), CREASE, 7)
-
-    # Twin crisp curved corner cheek dimples cupping both ends of the smile
-    for s in (-1, 1):
-        dimple_xz = [
-            (s * .148, -.038),
-            (s * .168, -.054),
-            (s * .177, -.074),
-            (s * .171, -.092),
-        ]
-        tube(m, _arc(dimple_xz, fy, pad=0.014),
-             lambda t: .0042 + .0032 * math.sin(t * math.pi), CREASE, 6)
+    # the eyes are flower_eye, below, because they move
+    # Wide closed curved smile hugging the face dome
+    tube(m, [
+        (-.145, -.145, -.072),
+        (-.105, -.146, -.108),
+        (-.055, -.147, -.130),
+        (0,     -.148, -.138),
+        (.055,  -.147, -.130),
+        (.105,  -.146, -.108),
+        (.145,  -.145, -.072),
+    ], lambda t: .0065 + .0055 * math.sin(t * math.pi), MOUTH, 7)
 
     return m
-
-
+EYE_AT = (.118, -.136, .052)   # the middle of an eye. makeYou in you.js puts them back here, and blinks and moves them
 def flower_eye(s):
-    """Animated GW2 Sunflower eye (left s=-1, right s=+1): huge glossy almond dome + twin glowing catchlights."""
-    m = Model()
-    EYE = hexc("100A08")
-    ex, ey, ez = s * EYE_AT[0], EYE_AT[1], EYE_AT[2]
-    er = (.070, .025, .106)
-    rot = (0.0, s * -.08, s * .18)
-
-    # Layer 3: Huge glossy jet-black almond-oval dome (front vertex reaches y ≈ -0.161)
-    ball(m, er, (ex, ey, ez), EYE, rot, n=28, k=18)
-
-    # Layer 4: Crisp twin specular white catchlights (consistent upper-left key light on both eyes)
-    hx1, hz1 = ex - .021, ez + .040
-    hy1 = _ey(ex, ey, ez, er[0], er[1], er[2], hx1, hz1, pad=0.005)
-    ball(m, (.022, .010, .029), (hx1, hy1, hz1), "white", (0, 0, .24 + s * .14), n=14, k=10, glow=.85)
-
-    hx2, hz2 = ex + .022, ez - .042
-    hy2 = _ey(ex, ey, ez, er[0], er[1], er[2], hx2, hz2, pad=0.004)
-    ball(m, (.011, .007, .011), (hx2, hy2, hz2), "white", rot, n=10, k=8, glow=.85)
+    # Big glossy black oval eyes (tilted slightly inward), white catchlights
+    m = Model(); EYE = hexc("140C0A")
+    ball(m, (.068, .026, .102), (s * .118, -.136, .052), EYE, (0, s * -.09, 0), n=20, k=14)
+    # Upper-left main catchlight + smaller lower-right dot
+    ball(m, (.020, .009, .024), (s * .118 - .020, -.157, .092), "white", n=10, k=8, glow=.35)
+    ball(m, (.010, .006, .010), (s * .118 + .022, -.156, .008), "white", n=8, k=6, glow=.35)
     return m
-
-
 @hang
 def flower_eye_l(): return flower_eye(-1)
 @hang
 def flower_eye_r(): return flower_eye(1)
-
 @hang
 def mane():
     m = Model()
