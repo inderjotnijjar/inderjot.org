@@ -157,7 +157,29 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
 .qs li span{display:block;font-size:15px;color:var(--mute);margin-top:8px}
 .qs li a{display:inline-block;margin-top:12px;font-size:14px;font-weight:600}
 .qs>p{color:var(--mute);max-width:70ch;margin-top:10px}
-
+/* with scripts on, the questions are a dealt hand of cards you turn over; without them the list above stands */
+.hint{font-size:15px;font-weight:600}
+.qs ol.hand{--gut:clamp(16px,4vw,40px);position:relative;display:flex;gap:0;margin:6px calc(-1*var(--gut)) 0;padding:20px calc(var(--gut) + 6px) 30px;overflow-x:auto;scroll-snap-type:x proximity}
+.qs li.flip{position:relative;flex:none;display:grid;width:240px;aspect-ratio:5/7;margin:0 -4px;padding:0;background:none;border-radius:14px;perspective:1200px;cursor:pointer;scroll-snap-align:center;transform:translateY(var(--drop)) rotate(var(--tilt));transition:transform .35s cubic-bezier(.3,.7,.3,1)}
+.flip:nth-child(1){--tilt:-3deg;--drop:9px}.flip:nth-child(2){--tilt:-1.5deg;--drop:2px}.flip:nth-child(3){--tilt:.4deg;--drop:0px}.flip:nth-child(4){--tilt:1.6deg;--drop:3px}.flip:nth-child(5){--tilt:3.2deg;--drop:10px}
+.qs li.flip.up{z-index:1;transform:none}
+.flip button{position:absolute;inset:0;padding:0;border:0;border-radius:14px;background:none;cursor:pointer}
+.turner{position:relative;z-index:1;display:grid;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.flip.up .turner{transform:rotateY(180deg)}
+.face,.down{position:relative;grid-area:1/1;border-radius:14px;background:#FFFBF3;box-shadow:0 0 0 1px #DCCFBF,0 2px 4px rgba(36,22,13,.16),0 10px 22px rgba(36,22,13,.2);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.face{display:grid;align-content:center;justify-items:start;padding:50px 20px;color:#1A1410;transform:rotateY(180deg)}
+.qs .face b{font-size:21px}.qs .face span{font-size:14px;line-height:1.45;color:#5E5047}main .qs .face a{margin-top:10px;text-wrap:pretty;color:#3454D1}
+.face i{position:absolute;left:13px;top:11px;display:grid;justify-items:center;font:600 22px/1 var(--d)}
+.face i+i{left:auto;top:auto;right:13px;bottom:11px;transform:rotate(180deg)}
+.face.red i{color:#B3261E}
+.down{padding:11px;display:grid}
+.down div{display:grid;place-items:center;border-radius:6px;border:2px solid #3454D1;box-shadow:inset 0 0 0 3px #FFFBF3,inset 0 0 0 4px #3454D1;background:repeating-linear-gradient(45deg,#5AB4E5 0 1.5px,transparent 1.5px 14px),repeating-linear-gradient(-45deg,#5AB4E5 0 1.5px,transparent 1.5px 14px),#3454D1}
+.down img{width:112px;height:112px;padding:14px;border-radius:50%;background:#FFFBF3;box-shadow:0 0 0 3px #3454D1,0 0 0 5px #FFFBF3}
+.flip.up .down{pointer-events:none}
+@media(min-width:780px){.qs ol.hand{flex-wrap:wrap;justify-content:center;row-gap:18px;padding-inline:0;overflow:visible}}
+@media(min-width:780px) and (max-width:1199px){.qs ol.hand{max-width:740px;margin-inline:auto}}
+@media(hover:hover){.qs li.flip:not(.up):hover{z-index:2;transform:translateY(-10px) rotate(var(--tilt))}}
+@media(prefers-reduced-motion:reduce){.turner,.qs li.flip{transition:none}}
 .door{position:relative;display:block;margin-top:28px;border-radius:20px;overflow:hidden;color:#FFF8EC;text-decoration:none;background:#1B2B5E}
 main .qs .door{color:#FFF8EC}
 .door img{display:block;width:100%;height:clamp(220px,30vw,360px);object-fit:cover;transition:transform .8s ease-out}
@@ -609,6 +631,22 @@ addEventListener("resize", () => scrubs.forEach(s => { s.p = -1; }));
 requestAnimationFrame(tick);
 /* footer loops quietly while on screen */
 new IntersectionObserver(es => { if (es[0].isIntersecting && !reduce) { if (!vd.src) vd.src = "media/dusk.mp4"; vd.play().catch(() => {}); } else vd.pause(); }).observe(vd);
+
+/* the five questions are dealt face down, ace to five; a tap, Enter or Space turns one over, and again turns it back */
+{
+  const make = (tag, cls, text = "") => Object.assign(document.createElement(tag), {className:cls, textContent:text});
+  const hand = document.querySelector(".qs ol"), hint = make("p", "hint"), say = () => { hint.textContent = W("questions/hint", {}, "Tap a card to turn it over."); };
+  say(); copy.ready.then(say); hand.before(hint); hand.classList.add("hand");
+  [...hand.children].forEach((li, i, all) => {
+    const btn = make("button", ""), turner = make("div", "turner"), face = make("div", `face${i === 1 || i === 2 ? " red" : ""}`), down = make("div", "down");
+    const corner = () => { const c = make("i", ""); c.setAttribute("aria-hidden", "true"); c.innerHTML = `${"A2345"[i]}<br>${"♠♥♦♣♠"[i]}\uFE0E`; return c; };
+    const set = up => { li.classList.toggle("up", up); face.inert = !up; btn.setAttribute("aria-expanded", up); };
+    btn.type = "button"; btn.setAttribute("aria-label", `Turn over question ${i + 1} of ${all.length}`); btn.setAttribute("aria-controls", face.id = `question-${i + 1}`);
+    down.setAttribute("aria-hidden", "true"); down.innerHTML = '<div><img src="favicon-sunflower.svg" alt="" width="112" height="112"></div>';
+    face.append(corner(), corner(), ...li.childNodes); turner.append(face, down); li.append(btn, turner); li.classList.add("flip"); set(false);
+    li.addEventListener("click", e => { if (!e.target.closest("a") && (e.target === btn || getSelection().isCollapsed)) { const up = !li.classList.contains("up"); set(up); if (up) hand.scrollTo({left:li.offsetLeft - (hand.clientWidth - li.offsetWidth) / 2, behavior:reduce ? "auto" : "smooth"}); } });
+  });
+}
 
 /* the card table: stacked = they hold a royal flush, so no river can save you; reshuffled = a fair deal */
 {
