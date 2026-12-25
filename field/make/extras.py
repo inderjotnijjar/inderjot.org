@@ -43,23 +43,64 @@ bearface = lambda x, z: -.04 - .27 * math.sqrt(max(.05, 1 - (x / .30) ** 2 - ((z
 
 @hang
 def you_head():
+    """PvZ Garden Warfare 2 Sunflower face (no eyelashes)"""
     m = Model()
-    with m.under(R(math.pi / 2, "X")): head(m, .37, [(15, .36, .105, .16, "petal"), (15, .33, .10, -.02, "petal2")], "skin", n=30)
-    # seeds only round the rim, like a mane, so the middle is all face
-    for i in range(130):
-        r = .37 * math.sqrt((i + 70) / 200); a = i * 2.399963; x, z = r * math.cos(a), r * math.sin(a)
-        if r < .27 or (abs(x) < .2 and z > .02 and r < .3): continue
-        ball(m, (.018, .013, .018), (x, -.133 * math.sqrt(max(0, 1 - (r / .37) ** 2)), z), "seed2" if i % 3 else "skin2", n=6, k=4)
-    ball(m, (.262, .050, .232), (0, -.092, -.010), "skin2", n=56, k=28)
+    RIM, FACE, CHEEK = hexc("7D4216"), hexc("B66B2C"), hexc("C47634")
+    MOUTH = hexc("3B1A09")
+    PETAL_F, PETAL_B, PETAL_D = hexc("FBC81C"), hexc("EB9E14"), hexc("D9820B")
+
+    # Lush overlapping bright-yellow & golden-orange petals + green calyx back
+    with m.under(R(math.pi / 2, "X")):
+        head(m, .36, [
+            (16, .39, .125,  .14, PETAL_F),
+            (16, .37, .120, -.05, PETAL_B),
+            (14, .32, .105, -.20, PETAL_D),
+        ], RIM, n=32)
+        for i in range(10):
+            a = i / 10 * TAU
+            blade(m, .24, .068, "green",
+                  T(0, 0, -.12) @ R(a, "Z") @ T(0, .30, 0) @ R(-.35, "X"),
+                  curl=.15, nx=2, ny=3)
+
+    # Smooth warm caramel-brown face dome
+    ball(m, (.285, .062, .265), (0, -.092, -.005), FACE, n=28, k=14)
+
+    # Subtle cheeks & smile dimples. The eyes are flower_eye, below, because they move
     for s in (-1, 1):
-        ball(m, (.082, .035, .102), (s * .135, -.112, .058), "white", n=16, k=10); ball(m, (.050, .018, .034), (s * .205, -.118, -.085), "cheek", n=12, k=6)
-        # a leaf for each eyebrow, one the mirror of the other so both catch the light
-        blade(m, .125, .026, "green", S(-s, 1, 1) @ T(-.078, -.150, .193) @ R(.16, "Y") @ R(math.pi / 2, "Z") @ R(-.9, "Y"), curl=.12, cup=.2, nx=2, ny=5)
-    # a smile: one thin curved line that lies on the face
-    lip = lambda x, z: (x, -.096 - .050 * math.sqrt(1 - (x / .262) ** 2 - ((z + .010) / .232) ** 2), z)
-    tube(m, [lip(.105 * t / 8, -.142 + .050 * (t / 8) ** 2) for t in range(-8, 9)], lambda t: .005 + .0065 * math.sin(t * math.pi), "fur3", 8)
-    for s, L in ((-1, .20), (1, .26)): blade(m, L, .055, "leaf" if s > 0 else "green", T(0, .02, .36) @ R(s * -.55, "Y") @ UP @ R(.3, "X"), curl=.35, nx=2, ny=5)
+        # Soft warm cheek contours
+        ball(m, (.062, .015, .040), (s * .172, -.131, -.046), CHEEK, (0, s * -.12, 0), n=12, k=8)
+        # Corner smile dimples
+        tube(m, [
+            (s * .136, -.144, -.060),
+            (s * .148, -.144, -.070),
+            (s * .156, -.143, -.080),
+        ], .0055, MOUTH, 6)
+
+    # Wide closed curved smile hugging the face dome
+    tube(m, [
+        (-.145, -.145, -.072),
+        (-.105, -.146, -.108),
+        (-.055, -.147, -.130),
+        (0,     -.148, -.138),
+        (.055,  -.147, -.130),
+        (.105,  -.146, -.108),
+        (.145,  -.145, -.072),
+    ], lambda t: .0065 + .0055 * math.sin(t * math.pi), MOUTH, 7)
+
     return m
+EYE_AT = (.118, -.136, .052)   # the middle of an eye. makeYou in you.js puts them back here, and blinks and moves them
+def flower_eye(s):
+    # Big glossy black oval eyes (tilted slightly inward), white catchlights
+    m = Model(); EYE = hexc("140C0A")
+    ball(m, (.068, .026, .102), (s * .118, -.136, .052), EYE, (0, s * -.09, 0), n=20, k=14)
+    # Upper-left main catchlight + smaller lower-right dot
+    ball(m, (.020, .009, .024), (s * .118 - .020, -.157, .092), "white", n=10, k=8, glow=.35)
+    ball(m, (.010, .006, .010), (s * .118 + .022, -.156, .008), "white", n=8, k=6, glow=.35)
+    return m
+@hang
+def flower_eye_l(): return flower_eye(-1)
+@hang
+def flower_eye_r(): return flower_eye(1)
 @hang
 def mane():
     m = Model()
@@ -1029,7 +1070,12 @@ def hal9000():
         box(m, (.38, .024, .018), (0, -.116, .26 + i * .06), "rack3", bevel=0)
     return m
 def bark(name):
-    """the picnic is shaded with somebody sitting on it, and each bear with the picnic around it, so neither looks like it's floating"""
+    """the picnic is shaded with somebody sitting on it, and each bear with the picnic around it, so neither looks like it's floating. The sunflower's head and eyes are shaded together, then parted"""
+    if name in ("you_head", "flower_eye_l", "flower_eye_r"):
+        m = you_head(); n = len(m.parts); left = flower_eye(-1).parts; k = len(left); m.parts += left + flower_eye(1).parts
+        v, *rest = bake(m, True, slice(n) if name == "you_head" else slice(n, n + k) if name == "flower_eye_l" else slice(n + k, None))
+        if name != "you_head": x, y, z = EYE_AT; v = v - np.array((-x if name == "flower_eye_l" else x, z, -y), np.float32)
+        return (name, v, *rest)
     seated = name.startswith("picnicbear_")
     if name != "picnic" and not seated: return (name, *bake(MODELS[name](), name in FLOAT))
     m = MODELS["picnic"](); n = len(m.parts); bear = MODELS[name if seated else "picnicbear_strawberry"]()
@@ -1121,7 +1167,6 @@ def lionhead():
         tube(m, [(s * .062, -.268, .178), (s * .115, -.262, .168), (s * .172, -.230, .138)], lambda t: .017 - .007 * t, "seed2", 7)
         for z in (-.075, -.100): ball(m, (.008, .008, .008), (s * .095, -.392, z), "fur3", n=5, k=4)
     return m
-def bark(name): return (name, *bake(MODELS[name](), name in FLOAT))
 def pack(done, path):
     raw = open(path, "rb").read(); k = struct.unpack("<I", raw[:4])[0]; old = json.loads(raw[4:4 + k]); body = raw[4 + k:]; names = {d[0] for d in done}; out, blob = {}, bytearray()
     drop = {"mural", "plinth"}   # no longer placed
