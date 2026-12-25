@@ -1,14 +1,12 @@
 /* Things to wear, a picnic, some cats, and somebody asleep on the path. Same rules as ../finds.js. The words are in copy.txt. */
 import { CLIPS } from "../clips.js";
 
-/* The two bears' colours. Change a hex and reload; nothing needs rebuilding. */
+/* The picnic bear's colours. Change a hex and reload; nothing needs rebuilding. */
 export const BEAR_PALETTES = {
-  sleeping:{fur:"#8E5A36", shadow:"#74472B", claws:"#4A2C1E", muzzle:"#D9AE7E", nose:"#1E1830", eyes:"#FFF6E8", cheeks:"#F0653C", collar:"#F2A93B"},
   picnic:{fur:"#C73E72", soles:"#9C2756", muzzleAndBelly:"#FFE9C9", nose:"#7A153E", eyes:"#05030A"},
 };
 /* what those same parts are painted in world.bin: leave these alone, they're how each part is found */
 const BAKED = {
-  sleeping:{fur:"#8E5A36", shadow:"#74472B", claws:"#4A2C1E", muzzle:"#D9AE7E", nose:"#1E1830", eyes:"#FFF6E8", cheeks:"#F0653C", collar:"#F2A93B"},
   picnic:{fur:"#C73E72", soles:"#9C2756", muzzleAndBelly:"#FFE9C9", nose:"#7A153E", eyes:"#05030A"},
 };
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -70,16 +68,17 @@ export default ({T, U, V, paint, put, many, mesh, scene, puff, api, spot, beats,
       if (bow <= 0) return; bow = Math.max(0, bow - dt); bands.forEach(({o}) => { o.visible = bow > 0; }); bend(smooth(clamp((1.4 - bow) / 1.4)), smooth(clamp((7 - bow) / 1.4))); }); }
 
   /* ---------- somebody very large, asleep across the path ---------- */
-  { const [x, z] = SLEEPER, A = .985, side = [-Math.cos(A), Math.sin(A)], g = group(x, z, A), roll = new T.Group(), H = .74, B = 2.2; roll.position.y = H; g.add(roll); const den = new T.Group(); den.position.y = -H; den.scale.setScalar(B); roll.add(den);
-    const part = name => { const o = mesh(name); o.geometry = recolour(o.geometry, "sleeping"); return o; }, body = part("bear_body"), head = new T.Group(); body.position.set(0, .315, 0); body.scale.set(1.10, .92, 1); head.add(part("bear_head")); head.position.set(.05, .27, .80); head.scale.setScalar(1.12); den.add(body, head); [[-.27, .50, -1.42, .16], [.27, .50, -1.42, -.16], [-.33, -.36, -1.35, .5], [.33, -.36, -1.35, -.5]].forEach(([lx, lz, rx, ry]) => { const l = part("bear_leg"); l.position.set(lx, .13, lz); l.rotation.set(rx, ry, 0, "YXZ"); den.add(l); });
-    /* these three move out of the way when it does */
-    const f = [Math.sin(A), Math.cos(A)], solid = [-1.0, 0, 1.1, 2.0].map((k, i) => ({x:x + f[0] * k, z:z + f[1] * k, r:i < 3 ? .85 : .6})), home = solid.map(w => [w.x, w.z]); let known = false, moved = 0, to = 0, back = 0, snore = 1, first = true;
+  { const [x, z] = SLEEPER, A = .985, S = 1.935, side = [-Math.cos(A), Math.sin(A)], f = [Math.sin(A), Math.cos(A)], cx = x + f[0] * .69, cz = z + f[1] * .69, bear = mesh("snorlax"); bear.rotation.y = A - Math.PI / 2; scene.add(bear);
+    /* body, feet and arms, as [along the path, across it, how wide]. They move out of the way when it does */
+    const solid = [[0, 0, 1.55], [-1.1, .85, .8], [1.1, .85, .8], [-1.75, .45, .5], [1.75, .45, .5]].map(([a, b, r]) => ({x:cx + f[0] * a + side[0] * b, z:cz + f[1] * a + side[1] * b, r})), home = solid.map(w => [w.x, w.z]); let known = false, moved = 0, to = 0, back = 0, snore = 1, first = true;
     put("flute", ...FLUTE, {r:.4}); wall([...FLUTE, .45]);
     spot(...FLUTE, () => to ? "" : api.w("flute"), () => { [2, 5, 4].forEach((n, i) => setTimeout(() => { api.play("key", n); puff(FLUTE[0], 1.0, FLUTE[1], 6, {speed:.8, up:1.4, life:1}); }, i * 330)); to = 1; back = 24; first = true; }, {r:2.1, y:1.7});
-    beats.push((dt, me) => { if (!known && all().length) { known = true; all().push(...solid); } const t = U.uTime.value; if (to && (back -= dt) <= 0 && Math.hypot(me.x - x, me.z - z) > 6.5) to = 0; const was = moved; moved += clamp((to && back < 23 ? 1 : 0) - moved, -dt * .55, dt * .55); const k = smooth(moved);
-      if (was < .5 && moved >= .5 && to && first) { first = false; api.play("thump", 9); puff(x + side[0] * 2, .3, z + side[1] * 2, 50, {what:.4, speed:2.6, up:1, life:1}); api.say(x + side[0] * 3, 3.1, z + side[1] * 3, api.w("flute says"), 3); api.medal("snore"); }
-      g.position.set(x + side[0] * 3.1 * k, 0, z + side[1] * 3.1 * k); roll.rotation.z = k * TAU; roll.position.y = H + Math.sin(k * Math.PI) * .25; solid.forEach((w, i) => { w.x = home[i][0] + side[0] * 3.1 * k; w.z = home[i][1] + side[1] * 3.1 * k; });
-      const breath = Math.sin(t * 1.15); body.scale.y = .92 + .045 * breath; body.position.y = .315 + .012 * breath; head.rotation.set(.10 + .03 * breath, .10, .12); if ((snore -= dt) < 0 && !(moved > 0 && moved < 1)) { snore = 2.7; const p = g.position; puff(p.x + f[0] * 2.7, .9, p.z + f[1] * 2.7, 3, {what:.4, speed:.25, up:.75, life:1.8}); } }); }
+    beats.push((dt, me) => { if (!known && all().length) { known = true; all().push(...solid); } const t = U.uTime.value; if (to && (back -= dt) <= 0 && Math.hypot(me.x - x, me.z - z) > 6.5) to = 0; const was = moved; moved += clamp((to && back < 23 ? 1 : 0) - moved, -dt * .55, dt * .55); const k = smooth(moved), dx = side[0] * 3.1 * k, dz = side[1] * 3.1 * k;
+      if (was < .5 && moved >= .5 && to && first) { first = false; api.play("thump", 9); puff(cx + side[0] * 2, .3, cz + side[1] * 2, 50, {what:.4, speed:2.6, up:1, life:1}); api.say(cx + side[0] * 3, 5.0, cz + side[1] * 3, api.w("flute says"), 3); api.medal("snore"); }
+      bear.position.set(cx + dx, 0, cz + dz); solid.forEach((w, i) => { w.x = home[i][0] + dx; w.z = home[i][1] + dz; });
+      /* it breathes, and rocks a little as it slides over */
+      const b = Math.sin(t * 1.5); bear.scale.set(S * (1 - b * .018), S * (1 + b * .035), S * (1 + b * .022)); bear.rotation.z = Math.sin(k * Math.PI * 6) * .045 * Math.sin(k * Math.PI);
+      if ((snore -= dt) < 0 && !(moved > 0 && moved < 1)) { snore = 2.7; const p = bear.position; puff(p.x + side[0] * 1.1, 3.2, p.z + side[1] * 1.1, 3, {what:.4, speed:.25, up:.75, life:1.8}); } }); }
 
   /* ---------- a front lawn, five rows deep ---------- */
   { const [x, z] = LAWN; put("lane", x, z); const mower = put("mower", x - 4.0, z, {r:Math.PI / 2}); wall([x - 4.0, z, .42]); const gold = tinted([1.05, .40, .05]), rows = [0, 3, 1, 4, 2], beds = rows.map((j, i) => { const o = put("crop", x - 2.3 + (i % 2) * .5, z + 1.6 - j * .8, {r:.3 * i, s:.01}); o.visible = false; return {o, k:0, on:false}; }), suns = Array.from({length:8}, () => { const o = put("bulb", x, z, {y:-9, s:.42, mat:gold}); o.visible = false; return {o, t:9, x:0, z:0, a:0}; }); let n = 0, next = 0, drive = 0;
