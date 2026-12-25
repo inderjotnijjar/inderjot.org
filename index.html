@@ -113,7 +113,7 @@ section{padding-block:clamp(64px,9vw,112px)}
 @media(max-width:860px){.fw{grid-template-columns:minmax(0,1fr)}.parts4 li{grid-template-columns:minmax(0,1fr);gap:6px}}
 
 /* the card table */
-.deal{background:var(--soil);color:#F4EEE6;border-radius:20px;padding:clamp(18px,2.4vw,28px);display:grid;gap:16px;justify-items:start}
+.deal{position:relative;background:var(--soil);color:#F4EEE6;border-radius:20px;padding:clamp(18px,2.4vw,28px);display:grid;gap:16px;justify-items:start}
 .seat{display:grid;gap:8px}
 .seat>span{font-size:14px;color:#D9C9B6}
 .cards{display:flex;gap:8px}
@@ -123,6 +123,12 @@ section{padding-block:clamp(64px,9vw,112px)}
 .card.new{animation:turn .35s ease-out}
 @keyframes turn{from{transform:rotateY(90deg)}}
 .say2{min-height:3.2em}
+.flood{position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:inherit;pointer-events:none}
+.flood canvas,.flood .card{position:absolute;left:0;top:0}
+.deal>.seg,.deal>.btn{position:relative;z-index:2}
+.deal>.btn{transition:filter .25s}.say2,.tally{transition:opacity .25s}
+.deal>.btn[aria-disabled=true]{filter:brightness(.6);cursor:default}
+.deal.wet>.say2,.deal.wet>.tally{opacity:0}
 .tally{font-size:14px;color:#D9C9B6}
 
 /* model */
@@ -648,7 +654,100 @@ new IntersectionObserver(es => { if (es[0].isIntersecting && !reduce) { if (!vd.
     const t = tally[kind]; $("tally").textContent = t.n ? W("cards/won", {wins:t.w, hands:t.n}, `Won ${t.w} of ${t.n}`) + (t.t ? W("cards/split count", {splits:t.t}, `, split ${t.t}`) : "") : "";
   };
   const opening = () => kind === "stacked" ? W("cards/stacked opening", {}, "They were dealt a royal flush. You weren’t. There’s one card left to come.") : W("cards/fair opening", {}, "Same game, and nobody touched the deck. One card left to come.");
+  /* switching decks: a river runs over the table and carries the old cards off, then the deck is shuffled and dealt.
+     flood is set for as long as that takes; the hand itself (them, you, board) is already the new one. */
+  const table = $("deal"), rnd = (a, b) => a + Math.random() * (b - a), unit = x => Math.max(0, Math.min(1, x)), soft = x => x * x * (3 - 2 * x), TAU = Math.PI * 2;
+  let flood = null;
+  const settle = () => {
+    cancelAnimationFrame(flood.raf); flood.layer.remove();
+    if (!flood.dealt) show(opening());
+    table.querySelectorAll(".seat .card").forEach(c => { c.style.transform = c.style.visibility = ""; });
+    table.classList.remove("wet"); $("river").removeAttribute("aria-disabled");
+    flood = null;
+  };
+  const wash = () => {
+    const wide = table.clientWidth, seats = [...table.querySelectorAll(".seat")], last = seats[seats.length - 1];
+    const top = seats[0].offsetTop - 14, bottom = last.offsetTop + last.offsetHeight + 14, mid = (top + bottom) / 2, half = (bottom - top) / 2, y0 = top - 26, high = bottom - top + 52;
+    const layer = document.createElement("div"), cv = document.createElement("canvas"), g = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2);
+    layer.className = "flood"; layer.setAttribute("aria-hidden", "true");
+    cv.width = wide * dpr; cv.height = high * dpr; cv.style.cssText = `width:${wide}px;height:${high}px;top:${y0}px`; layer.append(cv);
+    const put = (html, x, y, w) => { const t = document.createElement("template"); t.innerHTML = html; const el = t.content.firstChild; el.classList.remove("new"); el.style.width = w + "px"; el.style.left = x + "px"; el.style.top = y + "px"; layer.append(el); return el; };
+    const cards = [...table.querySelectorAll(".seat .card")].map(c => {
+      const w = c.offsetWidth, h = c.offsetHeight, o = {w, h, x:c.offsetLeft + w / 2, y:c.offsetTop + h / 2, vx:0, age:0, spin:rnd(25, 75) * (Math.random() < .5 ? -1 : 1), ph:rnd(0, TAU), lag:.56 + .3 * (c.offsetLeft / wide) + rnd(0, .1), off:rnd(-22, 22)};
+      o.x0 = o.x; o.y0 = o.y; o.el = put(c.outerHTML, c.offsetLeft, c.offsetTop, w); c.style.visibility = "hidden"; return o;
+    });
+    /* the water: everything on it is a function of x and time, moving right */
+    const speed = wide * 1.2, nose = wide * .42, tail = wide * .6;
+    const swell = (x, t, k) => 7 * Math.sin(x / 58 - t * 7 + k) + 4 * Math.sin(x / 23 - t * 11 + k * 2.3);
+    const front = t => speed * t - 10, back = t => speed * 1.06 * (t - 1.1) - tail;
+    const girth = (x, t) => { const a = unit((front(t) - x) / nose), b = unit((x - back(t)) / tail); return half * Math.sqrt(1 - (1 - a) * (1 - a)) * Math.sqrt(soft(b)); };
+    const mainstream = (x, t) => mid + 30 * Math.sin(x / 95 - t * 5) * (1 - girth(x, t) / half); /* it winds where it narrows */
+    const strokes = Array.from({length:Math.round(44 + wide / 12)}, () => { const v = rnd(-.95, .95); return {v, at:rnd(0, 1), len:rnd(.12, .36) * wide, fat:rnd(1.2, 4.4), rate:(1.12 - .3 * v * v) * rnd(.94, 1.1), col:Math.random() < .07 ? "#F6B93B" : Math.abs(v) > .62 ? (Math.random() < .5 ? "#FFFBF3" : "#3454D1") : ["#5AB4E5", "#5AB4E5", "#3454D1", "#FFFBF3"][Math.floor(rnd(0, 4))]}; });
+    const drops = Array.from({length:34}, () => ({t:rnd(.02, .85), v:rnd(-.9, .9), vx:rnd(1, 1.5) * speed, vy:rnd(-190, 40), r:rnd(1.4, 4.2), blue:Math.random() < .4}));
+    const bank = (t, grow, lag) => { /* outline of the water, or of a deeper band inside it */
+      const a = Math.max(-20, back(t) + lag), b = Math.min(wide + 20, front(t) - lag); if (b <= a) return false;
+      const n = Math.ceil((b - a) / 7), xs = Array.from({length:n + 1}, (_, i) => a + (b - a) * (i / n));
+      const edge = (x, side) => { const h = girth(x + lag * (2 * unit((x - a) / (b - a)) - 1), t) * grow; return mainstream(x, t) + side * h + swell(x, t, side * 1.7 + grow * 4) * Math.min(1, h / 40); };
+      g.beginPath(); xs.forEach(x => g.lineTo(x, edge(x, -1))); xs.reverse().forEach(x => g.lineTo(x, edge(x, 1))); g.closePath(); return true;
+    };
+    const brush = (x, len, fat, y) => { g.beginPath(); for (let i = 0; i <= 14; i++) g.lineTo(x + len * i / 14, y(x + len * i / 14) - fat * Math.sin(Math.PI * i / 14)); for (let i = 14; i >= 0; i--) g.lineTo(x + len * i / 14, y(x + len * i / 14) + fat * .6 * Math.sin(Math.PI * i / 14)); g.fill(); };
+    const paint = t => {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, wide, high); g.translate(0, -y0);
+      if (back(t) > wide) return;
+      g.save();
+      if (bank(t, 1, 0)) {
+        g.fillStyle = "#5AB4E5"; g.fill(); g.strokeStyle = "#FFFBF3"; g.lineWidth = 5; g.lineJoin = "round"; g.stroke(); g.clip();
+        if (bank(t, .86, wide * .035)) { g.fillStyle = "#3454D1"; g.fill(); }
+        if (bank(t, .56, wide * .1)) { g.fillStyle = "#1B2B5E"; g.fill(); }
+        strokes.forEach(s => { const span = wide + s.len, x = (s.at * span + s.rate * speed * t) % span - s.len; g.fillStyle = s.col; brush(x, s.len, s.fat, q => mainstream(q, t) + s.v * girth(q, t) + swell(q, t, s.v * 3)); });
+        /* foam curling back from the front of the water */
+        g.strokeStyle = "#FFFBF3"; g.lineCap = "round";
+        [[.012, 4, [26, 9, 7, 12]], [.03, 2.5, [14, 16, 5, 13]], [.055, 1.6, [9, 24]]].forEach(([l, w, dash]) => { if (front(t) < wide + nose && bank(t, .985 - l, wide * l)) { g.save(); g.lineWidth = w; g.setLineDash(dash); g.lineDashOffset = t * 60; g.stroke(); g.restore(); } });
+      }
+      g.restore();
+      cards.forEach(c => { if (!c.age || c.x > wide + c.w) return; g.fillStyle = "#FFFBF3"; const r = c.h * .62; /* the wake each card leaves */
+        [-1, 1].forEach(k => { brush(c.x - r * 2.1, r * 1.9, 2.4, q => c.y + k * (r * .55 + (c.x - q) * .16) + swell(q, t, k) * .4); brush(c.x - r * 1.5, r * 1.2, 1.5, q => c.y + k * (r * .25 + (c.x - q) * .1) + swell(q, t, k + 1) * .4); }); });
+      drops.forEach(d => { const a = t - d.t; if (a < 0 || a > .6) return; g.fillStyle = d.blue ? "#5AB4E5" : "#FFFBF3"; g.beginPath(); g.arc(front(d.t) - nose * (1 - Math.sqrt(1 - d.v * d.v)) + d.vx * a, mid + d.v * half * .9 + d.vy * a + 330 * a * a, d.r * (1 - a / .6), 0, TAU); g.fill(); });
+    };
+    const carry = (t, dt) => cards.forEach(c => {
+      if (!c.age && Math.abs(c.y0 - mid) > girth(c.x0 - c.w * .2, t) - c.h * .2) return;
+      c.age += dt; c.vx += (speed * c.lag - c.vx) * (1 - Math.exp(-7 * dt)); c.x += c.vx * dt;
+      const k = unit(c.age * 3); c.y = c.y0 + ((mid - c.y0) * .08 + c.off) * soft(unit(c.age * 1.6)) + swell(c.x, t, c.ph) * 1.3 * k;
+      c.el.style.transform = `translate(${c.x - c.x0}px,${c.y - c.y0}px) rotate(${c.spin * c.age * k + 9 * k * Math.sin(c.age * 8 + c.ph)}deg) scale(${1 + .05 * k})`;
+    });
+    /* the shuffle: two halves of a deck folded into each other, then dealt from the right of the table */
+    const cw = cards[0].w, ch = cards[0].h, dx = wide - seats[0].offsetLeft - cw * 1.35, dy = cards[0].y0 - ch / 2;
+    const pack = Array.from({length:10}, (_, i) => { const el = put(face(null), dx, dy, cw); el.style.visibility = "hidden"; return {el, i, side:i % 2 ? 1 : -1}; });
+    const SHUFFLE = 1.95, DEAL = 2.6, EACH = .32, GAP = .06; let hand9 = [];
+    const shuffle = t => {
+      const go = unit((t - DEAL - GAP * 7) / .25);
+      pack.forEach(p => { const a = unit((t - SHUFFLE) / .16), out = soft(unit((t - SHUFFLE - .04) / .2)) * (1 - soft(unit((t - SHUFFLE - .27 - p.i * .018) / .15)));
+        p.el.style.visibility = a ? "" : "hidden"; p.el.style.opacity = a * (1 - go);
+        p.el.style.transform = `translate(${p.side * out * cw * .56}px,${-p.i * .9 + (1 - soft(a)) * 16 - out * p.i * 1.6}px) rotate(${p.side * out * 11}deg)`; });
+    };
+    const deal = t => {
+      if (!flood.dealt) {
+        flood.dealt = true; show(opening()); table.classList.remove("wet");
+        hand9 = ["them", "you", "board"].flatMap(k => [...$(k).children]).map(el => ({el, x:dx - el.offsetLeft, y:dy - el.offsetTop}));
+      }
+      hand9.forEach((c, i) => { const a = unit((t - DEAL - i * GAP) / EACH), e = 1 - (1 - a) ** 3; c.el.style.visibility = a ? "" : "hidden"; c.el.style.transform = a < 1 ? `translate(${c.x * (1 - e)}px,${c.y * (1 - e) - 16 * Math.sin(Math.PI * e)}px) rotate(${(1 - e) * -40}deg)` : ""; });
+    };
+    flood = {layer, dealt:false, again:false, wide, raf:0};
+    table.append(layer); table.classList.add("wet"); $("river").setAttribute("aria-disabled", "true");
+    let t = 0, was = 0;
+    const step = now => {
+      const dt = was ? Math.min((now - was) / 1000, .04) : 0; was = now; t += dt;
+      if (t < DEAL + 1) { carry(t, dt); paint(t); }
+      if (t >= SHUFFLE) shuffle(t);
+      if (t >= DEAL) deal(t);
+      if (t < DEAL + GAP * 8 + EACH) { flood.raf = requestAnimationFrame(step); return; }
+      const again = flood.again; settle(); if (again) wash();
+    };
+    flood.raf = requestAnimationFrame(step);
+  };
+  addEventListener("resize", () => { if (flood && table.clientWidth !== flood.wide) { flood.dealt = flood.dealt && !flood.again; settle(); } });
   $("river").addEventListener("click", () => {
+    if (flood) return;
     if (turned && kind === "fair") { start(); show(opening()); return; }
     turned = deck[Math.floor(Math.random() * deck.length)];
     const a = score([...you, ...board, turned]), b = score([...them, ...board, turned]), d = beats(a, b), t = tally[kind];
@@ -656,8 +755,12 @@ new IntersectionObserver(es => { if (es[0].isIntersecting && !reduce) { if (!vd.
     const mine = hand(a[0]), theirs = hand(b[0]), left = deck.length;
     show(kind === "stacked" ? W("cards/no river", {hand:mine, cards:left}, `You have ${mine}. There were ${left} cards the river could have been, and none of them wins.`) : d > 0 ? W("cards/you win", {hand:mine}, `You have ${mine}. You win this one.`) : d < 0 ? W("cards/they win", {hand:theirs}, `They have ${theirs}. They win this one.`) : W("cards/split", {}, "You split it."));
   });
-  $("deck").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; kind = b.dataset.k; document.querySelectorAll("#deck button").forEach(x => x.setAttribute("aria-pressed", x === b)); start(); show(opening()); });
-  start(); show(opening()); copy.ready.then(() => { if (!turned) show(opening()); });
+  $("deck").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const other = b.dataset.k !== kind; if (flood && !other) return;
+    kind = b.dataset.k; document.querySelectorAll("#deck button").forEach(x => x.setAttribute("aria-pressed", x === b)); start();
+    if (flood) flood.again = flood.dealt; /* still washing: that river deals this hand. Already dealing: one more river follows */
+    else if (other && !reduce) wash();
+    else show(opening()); });
+  start(); show(opening()); copy.ready.then(() => { if (!turned && !flood) show(opening()); });
 }
 
 /* toy model */
