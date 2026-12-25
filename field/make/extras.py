@@ -656,12 +656,13 @@ HAND = dict(Q=(1.2, [bow(.6, 1, .6, 1, 90, 450, 24), [(.72, .48), (1.18, -.10)]]
             r=(.52, [[(0, 1.25), (0, 0)], bow(.44, .75, .44, .5, 180, 75, 8)]), i=(.0, [[(0, 1.25), (0, 0)], [(0, 1.70), (0, 1.78)]]), d=(.84, [bow(.42, .625, .42, .625, 0, 360, 20), [(.84, 2), (.84, 0)]]), g=(.84, [bow(.42, .625, .42, .625, 0, 360, 20), [(.84, 1.25)] + bow(.42, -.18, .42, .42, 0, -150, 10)]))
 @model
 def bridgesign():
-    """who the bridge is named for, on the outside of its right rail; it shares the bridge's middle and follows its rise"""
-    m = Model(); k, gap, word, t = .19, .38, "QuestBridge", .245; rise = math.atan2(1.05 * math.pi * math.cos(math.pi * t), 11)
-    with m.under(T(1.42, (t - .5) * 11, .25 + 1.05 * math.sin(math.pi * t) + .43) @ R(rise, "X") @ R(math.pi / 2, "Z")):
-        box(m, (2.66, .06, .60), (0, 0, 0), "wood3", bevel=.02, glow=.22); box(m, (2.54, .03, .48), (0, -.03, 0), "wood2", bevel=.01, glow=.09)
+    """who the bridge is named for, on the outside of its right rail at the top of the arch; it shares the bridge's middle and bends with it"""
+    m = Model(); k, gap, word = .19, .38, "QuestBridge"; bend = lambda x: 1.05 * (math.cos(math.pi * x / 11) - 1)
+    plank = lambda w, h: [(x, bend(x) + s * h / 2) for s in (-1, 1) for x in (s * w * (.5 - i / 12) for i in range(13))]
+    with m.under(T(1.42, 0, 1.73) @ R(math.pi / 2, "Z")):
+        flat(m, plank(2.66, .60), UP, "wood3", .06, .22); flat(m, plank(2.54, .48), T(0, -.03, 0) @ UP, "wood2", .03, .09)
         x = -(sum(HAND[c][0] for c in word) + gap * (len(word) - 1)) / 2
-        for c in word: [tube(m, [((x + a) * k, -.052, (b - .72) * k) for a, b in l], .026, "cream", 5, .35) for l in HAND[c][1]]; x += HAND[c][0] + gap
+        for c in word: [tube(m, [((x + a) * k, -.052, (b - .72) * k + bend((x + a) * k)) for a, b in l], .026, "cream", 5, .35) for l in HAND[c][1]]; x += HAND[c][0] + gap
     return m
 # ---------------------------------------------------------------- snorlax & the robot gallery
 @model
