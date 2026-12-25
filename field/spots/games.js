@@ -1,4 +1,15 @@
 /* Things to play: a mine and what guards it, something under the sand, a square tree, a long way down, a drain, and tall grass. */
+import { restyle } from "../style.js";
+
+/* the pipes you go down: any hex colour works. Both ends share it */
+export const PIPE_STYLE = {
+  pipe: "#5E9A3C",
+  rim: "#74AE45",
+  band: "#3F7A35",
+  bolts: "#3F7A35",
+};
+const PIPE_PARTS = {pipe:[0], rim:[1], bolts:[3], band:[4]};
+
 const PIT = [49, 15, 4.7], MINE = [50.6, 16.7], SPINY = [51.4, 12.4], DRUM = [46.5, 12.1], TREE = [47, 5], TOWER = [16, 31.5], CART = [16, 36.3], PIPES = [[24, 32], [-46, -21.5]], GRASS = [9, 45, 2.1], SNORLAX = [4.8, 44.8];
 /* a little more room on the side you look from, so no tree stands in the way */
 const front = ([x, z], r) => [[x, z, r], [x + 1.5, z + 2.1, r], [x + 3, z + 4.2, .9]];
@@ -66,7 +77,7 @@ export default ({T, U, V, paint, put, many, mesh, scene, puff, api, spot, beats,
   });
 
   /* ---------- down one, up the other ---------- */
-  PIPES.forEach(([x, z], i) => { put("pipe", x, z, {r:i}); wall([x, z, .8]); spot(x, z, () => w("pipe"), () => { const [a, b] = PIPES[1 - i]; api.play("clunk"); puff(x, 1.3, z, 24, {what:.4, speed:1.6, up:1.4}); api.go(a, b + 1.5, w("pipe says")); out = 1 - i; }, {r:1.9, y:2.3}); }); let out = -1;
+  PIPES.forEach(([x, z], i) => { const o = put("pipe", x, z, {r:i}); o.geometry = restyle(o.geometry, {parts:PIPE_PARTS, colours:PIPE_STYLE}); wall([x, z, .8]); spot(x, z, () => w("pipe"), () => { const [a, b] = PIPES[1 - i]; api.play("clunk"); puff(x, 1.3, z, 24, {what:.4, speed:1.6, up:1.4}); api.go(a, b + 1.5, w("pipe says")); out = 1 - i; }, {r:1.9, y:2.3}); }); let out = -1;
   beats.push((dt, me) => { if (out < 0) return; const [a, b] = PIPES[out]; if (Math.hypot(me.x - a, me.z - b - 1.5) < .3) { out = -1; api.hop(); api.play("bell", 6); puff(a, 1.3, b, 24, {what:.4, speed:1.6, up:1.6}); api.medal("shortcut"); } });
 
   /* ---------- tall grass ---------- */
