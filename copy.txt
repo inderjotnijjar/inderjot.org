@@ -578,7 +578,7 @@ sweater: Sweater
 jacket: Yellow jacket
 saber: What was in the rock
 claws: What was in the stump
-shoes: Silver shoes
+shoes: Red shoes
 bike: Bicycle
 board: Silver board
 aura: Whatever that was
