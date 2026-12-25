@@ -946,7 +946,7 @@ gathering got: ThunderClan saved you a spot. The one in the bear ears is new.
 
 picnic name: Just right
 picnic how: Try everything on the blanket.
-picnic got: The Care Bears did the rainbow. Nobody trusts Lotso.
+picnic got: One of them smelled like strawberries.
 
 movies name: Movie night
 movies how: Find the screen in the south field.
@@ -1109,8 +1109,8 @@ tall how: Walk through it until something walks back.
 tall got: That was Zeraora, and Marshadow was in your shadow the whole time.
 
 snore name: Road block
-snore how: Somebody’s asleep on the path. Play the flute.
-snore got: Snorlax only moves for the flute too.
+snore how: Play the flute for whoever’s asleep on the path.
+snore got: It only moves for music.
 
 rhythm name: Without rhythm
 rhythm how: Start the thumper. Get off the sand.
@@ -1209,7 +1209,7 @@ cats: Sit with them
 phones: Take the headphones
 phones back: Put them back
 flute: Play the flute
-flute says: It rolled over. Works on Snorlax too.
+flute says: It rolled over.
 pose 1: Three steps in
 pose 2: Arms over
 pose 3: Touch fingertips
@@ -1279,7 +1279,7 @@ lunch: Stack the lunchboxes
 [field picnic]
 - Try the honey | Pooh’s on his second jar.
 - Try the noodles | Po made too many. On purpose.
-- Smell the strawberry | That’s Lotso’s. Don’t trust the hug.
+- Smell the strawberry | Don’t trust it.
 - Pick up the stick | Teddy Roosevelt left it. Speak softly.
 - Stack the lunchboxes | Grizz, then Panda, then Ice Bear.
 
