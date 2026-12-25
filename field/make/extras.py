@@ -1533,257 +1533,125 @@ def picnicbear_noodles():
 
     return m
 # ---------------------------------------------------------------- three bears for the lunchboxes
-# All three show at once, standing side by side on the blanket. Draw each one in the middle, with its paws at z = 0:
-#   picnicbear_lunch1 = brown bear
-#   picnicbear_lunch2 = panda
-#   picnicbear_lunch3 = polar bear
-# How far apart they stand is PICNIC_SPOTS in ../spots/comics.js
-
-def _bear_torso(m, z_base, col, n=26):
-    """Smooth 10-point horizontal pill torso along Y (-0.25 front -> +0.26 back)."""
-    zc = z_base + 0.34
-    lathe(m, [
-        (-.245, zc + .010, .085, .075),
-        (-.215, zc + .012, .178, .155),
-        (-.155, zc + .014, .232, .198),
-        (-.075, zc + .010, .248, .212),
-        ( .015, zc + .004, .250, .214),
-        ( .105, zc + .002, .246, .210),
-        ( .180, zc + .000, .225, .192),
-        ( .230, zc - .004, .165, .145),
-        ( .258, zc - .006, .082, .075),
-    ], col, n)
-
-
-def _bear_legs(m, z_base, col, pad_col, claw_col=None, wave_left=False):
-    """Four sturdy legs planting paws cleanly on `z_base` (with optional waving left arm)."""
-    # Hind legs (+Y) on the blanket
+# Plush, sewn and buttoned like picnicbear_teddy, and sitting the way he does. All three show at once: draw each one in the middle.
+#   picnicbear_lunch1 = brown bear in a scarf, waving
+#   picnicbear_lunch2 = panda with a bow and a stick of bamboo
+#   picnicbear_lunch3 = polar bear in a bobble hat, holding the lunchbox
+# How far apart they sit is PICNIC_SPOTS in ../spots/comics.js
+PLUSH = .88                                            # against the teddy, so three fit where he does
+HEAD, MUZZLE = ((0, -.03, .76), (.25, .22, .22)), ((0, -.205, .690), (.150, .105, .100))
+def onball(of, x, z, out=0):
+    """the front of a ball at x and z, out from it a little"""
+    (cx, cy, cz), (rx, ry, rz) = of; n = np.array([(x - cx) / rx, -math.sqrt(max(.03, 1 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2)), (z - cz) / rz]); u = n / (rx, ry, rz); return tuple(np.array(of[0]) + n * (rx, ry, rz) + u / np.linalg.norm(u) * out)
+def felt(m, at, color, out=.010, n=24, rings=5, square=2):
+    """a piece of felt laid on something round. at(u, v, out) is a place on it, with u and v from -1 to 1; square 2 is an oval, and more is boxier"""
+    vs = [at(0, 0, out)]
+    for j in range(1, rings + 1):
+        for i in range(n): a = i / n * TAU; c, s = math.cos(a), math.sin(a); k = min(1, j / (rings - 1)) / (abs(c) ** square + abs(s) ** square) ** (1 / square); vs.append(at(k * c, k * s, out if j < rings else -.012))
+    q = lambda j, i: 1 + j * n + i % n
+    return m.add(vs, [[0, q(0, i), q(0, i + 1)] for i in range(n)] + [[q(j, i), q(j + 1, i), q(j + 1, i + 1), q(j, i + 1)] for j in range(rings - 1) for i in range(n)], np.eye(4), color)
+def stitch(m, path, n, color, r=.0055):
+    """a row of stitches along path(t), t from 0 to 1"""
+    for i in range(n): tube(m, [path((i + k) / n) for k in (.16, .84)], r, color, 4)
+def plush(m, fur, felt_, thread, arms, tilt=0, ears=None, limbs=None, ear=(.200, .925, .30)):
+    """the bear itself: body, legs with felt soles, round-shouldered arms, and a head with ears and a muzzle. Gives back the frame the face is in"""
+    limbs = limbs or fur; ears = ears or fur
+    ball(m, (.31, .26, .32), (0, 0, .31), fur, n=22, k=14)
     for s in (-1, 1):
-        tube(m, [(s * .175, .165, z_base + .29), (s * .185, .160, z_base + .15), (s * .185, .130, z_base + .055)],
-             lambda t: .082 - .010 * t, col, 14)
-        ball(m, (.080, .105, .054), (s * .185, .105, z_base + .050), col, n=14, k=10)
-        _paw_pads(m, s * .185, .105, z_base + .006, pad_col, s=0.82, rot=(-math.pi / 2, 0, 0))
-        if claw_col:
-            for dx in (-.032, 0.0, .032):
-                ball(m, (.012, .022, .012), (s * .185 + dx, .005, z_base + .030), claw_col, n=6, k=5)
-
-    # Front right leg (-X) planted cleanly
-    tube(m, [(-.175, -.155, z_base + .30), (-.185, -.165, z_base + .15), (-.185, -.190, z_base + .055)],
-         lambda t: .080 - .010 * t, col, 14)
-    ball(m, (.078, .102, .052), (-.185, -.215, z_base + .050), col, n=14, k=10)
-    _paw_pads(m, -.185, -.215, z_base + .006, pad_col, s=0.80, rot=(-math.pi / 2, 0, 0))
-    if claw_col:
-        for dx in (-.030, 0.0, .030):
-            ball(m, (.012, .022, .012), (-.185 + dx, -.312, z_base + .030), claw_col, n=6, k=5)
-
-    # Front left leg (+X): either planted cleanly or lifted high in a cheerful wave
-    if not wave_left:
-        tube(m, [(.175, -.155, z_base + .30), (.185, -.165, z_base + .15), (.185, -.190, z_base + .055)],
-             lambda t: .080 - .010 * t, col, 14)
-        ball(m, (.078, .102, .052), (.185, -.215, z_base + .050), col, n=14, k=10)
-        _paw_pads(m, .185, -.215, z_base + .006, pad_col, s=0.80, rot=(-math.pi / 2, 0, 0))
-        if claw_col:
-            for dx in (-.030, 0.0, .030):
-                ball(m, (.012, .022, .012), (.185 + dx, -.312, z_base + .030), claw_col, n=6, k=5)
-    else:
-        tube(m, [(.195, -.145, z_base + .34), (.310, -.205, z_base + .46), (.345, -.265, z_base + .60)],
-             lambda t: .076 - .010 * t, col, 14)
-        ball(m, (.068, .056, .068), (.352, -.278, z_base + .632), col, n=14, k=10)
-        _paw_pads(m, .352, -.334, z_base + .632, pad_col, s=0.88)
-
-
-@model
-def picnicbear_lunch3():
-    """Polar bear: stoic and white, on all fours, with a vintage metal lunchbox."""
-    m = Model()
-    W     = hexc("F6F9FD")
-    ICE   = hexc("DCE5F0")
-    PAD   = hexc("C9D4E2")
-    CLAW  = hexc("E8EEF5")
-    INK   = hexc("16181F")
-    LBOX  = hexc("C92830")
-    LBOX2 = hexc("9A1B22")
-    TEAL  = hexc("3E9AA4")
-
-    z0 = 0.0
-    _bear_torso(m, z0, W, n=28)
-    _bear_legs(m, z0, W, PAD, claw_col=CLAW, wave_left=False)
-    # Cute round white polar bear tail puff at back
-    ball(m, (.056, .052, .054), (0.0, .278, z0 + .355), W, n=12, k=8)
-
-    # Sleek polar bear head facing forward (-Y)
-    hc, hr = (0.0, -.235, z0 + .405), (.196, .186, .178)
-    ball(m, hr, hc, W, n=30, k=18, shape=_cheek_shape(lower=0.08, upper=0.06))
-    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.08, upper=0.06)
-
-    # Neat rounded ears with cool pale-ice inner bowls
+        ball(m, (.115, .215, .115), (s * .19, -.27, .125), limbs, (0, 0, s * .10), n=16, k=10); ball(m, (.088, .030, .092), (s * .212, -.462, .135), felt_, n=16, k=7)
+        for x in (-.034, 0, .034): tube(m, [(s * .212 + x, -.489, .192), (s * .212 + x * 1.1, -.478, .225)], .0065, thread, 4)
+    for s, pts in zip((-1, 1), arms):
+        tube(m, smooth(pts, 4), lambda t: .080 - .012 * t, limbs, 13); ball(m, .0815, pts[0], limbs, n=13, k=8); ball(m, (.074, .070, .074), pts[-1], limbs, n=14, k=9)
+    face = T(0, 0, .60) @ R(tilt, "Y") @ T(0, 0, -.60)
+    with m.under(face):
+        ball(m, HEAD[1], HEAD[0], fur, n=24, k=16)
+        for s in (-1, 1): ball(m, (.094, .052, .094), (s * ear[0], -.005, ear[1]), ears, (0, s * ear[2], 0), n=16, k=9); ball(m, (.058, .028, .058), (s * (ear[0] + .003), -.044, ear[1]), felt_, (0, s * ear[2], 0), n=13, k=6)
+    return face
+def smile(m, muzzle, nose, thread, wide=.072):
+    """a felt muzzle, a shiny nose, and a sewn smile"""
+    ball(m, MUZZLE[1], MUZZLE[0], muzzle, n=22, k=14); on = lambda x, z, out=.004: onball(MUZZLE, x, z, out)
+    ball(m, (.046, .032, .034), onball(MUZZLE, 0, .742, .006), nose, n=16, k=10); x, y, z = onball(MUZZLE, 0, .742, .006); ball(m, (.012, .006, .007), (.014, y - .026, z + .016), "white", n=8, k=5)
+    tube(m, [on(0, z) for z in (.716, .690, .664)], .0075, thread, 6); tube(m, [on(wide * t, .652 + .034 * t * t) for t in (i / 6 - 1 for i in range(13))], .0085, thread, 7)
+def eyes(m, x=.092, z=.812, size=1.0, out=.004):
+    """black buttons with the light in them"""
     for s in (-1, 1):
-        ball(m, (.056, .032, .056), (s * .142, -.205, z0 + .548), W, (0, s * -.16, s * .12), n=14, k=10)
-        ball(m, (.032, .018, .032), (s * .142, -.228, z0 + .548), ICE, (0, s * -.16, s * .12), n=10, k=6)
-
-    # Refined polar snout
-    mc, mr = (0.0, -.372, z0 + .372), (.082, .078, .062)
-    ball(m, mr, mc, W, n=22, k=14)
-    my = lambda x, z, pad=0.0: _ey(mc[0], mc[1], mc[2], mr[0], mr[1], mr[2], x, z, pad)
-
-    # Crisp black nose + specular glint
-    _glossy_nose(m, 0.0, z0 + .398, my, .034, .022, .022, INK, pad=0.015)
-
-    # Stoic deadpan eyes + heavy-lidded upper brow bars
-    for s in (-1, 1):
-        ex, ez = s * .066, z0 + .440
-        _bead_eye(m, ex, ez, hy, .018, .014, .019, INK, s=s, yaw=0.20, pad=0.016)
-        # Calm horizontal deadpan eyelid/brow line
-        tube(m, _arc([(s * .044, z0 + .466), (s * .088, z0 + .466)], hy, pad=0.015), .0055, ICE, 6)
-
-    # Composed vertical philtrum + stoic calm mouth
-    tube(m, _arc([(0.0, z0 + .382), (0.0, z0 + .348)], my, pad=0.013), .0045, INK, 5)
-    tube(m, _arc([(-.034, z0 + .346), (0.0, z0 + .344), (.034, z0 + .346)], my, pad=0.013), .0052, INK, 6)
-
-    # Vintage crimson-and-chrome metal lunchbox + mini teal thermos resting neatly beside his left paw
-    with m.under(T(.41, -.18, 0.0) @ R(.24, "Z")):
-        box(m, (.21, .12, .12), (0, 0, .062), LBOX, bevel=.020)
-        box(m, (.218, .128, .042), (0, 0, .142), LBOX2, bevel=.016)
-        box(m, (.222, .132, .014), (0, 0, .122), "chrome", bevel=.004)
-        box(m, (.036, .018, .032), (0, -.066, .124), "chrome", bevel=.004)
-        box(m, (.018, .022, .010), (0, -.070, .122), "steel2", bevel=.002)
-        box(m, (.042, .006, .028), (-.056, -.062, .064), "yellow", (0, .16, 0), .002)
-        box(m, (.036, .006, .026), (.054, -.062, .058), "sky", (0, -.18, 0), .002)
-        for s in (-1, 1):
-            box(m, (.018, .020, .018), (s * .048, 0, .170), "chrome", bevel=.004)
-        tube(m, [(-.048, 0, .172), (-.036, 0, .212), (0, 0, .220), (.036, 0, .212), (.048, 0, .172)], .010, INK, 8)
-        cyl(m, .030, .138, (.148, .01, 0.0), TEAL, n=14, bevel=.007)
-        cyl(m, .032, .036, (.148, .01, .136), "chrome", n=14, bevel=.007)
-
-    return m
-
-
-@model
-def picnicbear_lunch2():
-    """Panda: blushing, black and white, on all fours."""
-    m = Model()
-    W      = hexc("F6F3EB")
-    B      = hexc("222228")
-    INK    = hexc("121216")
-    BLUSH  = hexc("F595A8")
-    MOUTH  = hexc("46181E")
-    TONGUE = hexc("E67484")
-    PAD    = hexc("7E7A76")
-
-    z0 = 0.0
-    _bear_torso(m, z0, W, n=28)
-    # Sleek black panda shoulder/chest saddle band wrapping 360° around front torso
-    lathe(m, [
-        (-.220, z0 + .352, .182, .162),
-        (-.160, z0 + .354, .240, .206),
-        (-.085, z0 + .350, .258, .220),
-        (-.040, z0 + .346, .256, .218),
-    ], B, 26)
-    _bear_legs(m, z0, B, PAD, wave_left=False)
-    # Cute round black tail puff
-    ball(m, (.056, .052, .054), (0.0, .275, z0 + .348), B, n=12, k=8)
-
-    # Soft rounded white Panda head
-    hc, hr = (0.0, -.235, z0 + .402), (.198, .184, .180)
-    ball(m, hr, hc, W, n=30, k=18, shape=_cheek_shape(lower=0.11, upper=0.06))
-    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.11, upper=0.06)
-
-    # Round black panda ears
-    for s in (-1, 1):
-        ball(m, (.058, .032, .058), (s * .146, -.205, z0 + .545), B, (0, s * -.18, s * .12), n=14, k=10)
-
-    # Soft white muzzle
-    mc, mr = (0.0, -.368, z0 + .368), (.082, .072, .062)
-    ball(m, mr, mc, W, n=22, k=14)
-    my = lambda x, z, pad=0.0: _ey(mc[0], mc[1], mc[2], mr[0], mr[1], mr[2], x, z, pad)
-
-    # Layer 1–4: Angled black panda eye patches + big shiny anime eyes + twin catchlights + rosy blushes
-    for s in (-1, 1):
-        px, pz = s * .072, z0 + .436
-        py = hy(px, pz, pad=0.008)
-        ball(m, (.048, .020, .064), (px, py, pz), B, (0.0, s * -.22, s * .22), n=18, k=12)
-
-        # Big glossy dark eye inside patch with two bright anime catchlights
-        ex, ez = s * .068, z0 + .440
-        ey_e = py - .016
-        ball(m, (.019, .012, .022), (ex, ey_e, ez), INK, (0, 0, s * .18), n=12, k=8)
-        ball(m, (.008, .006, .010), (ex - .005, ey_e - .011, ez + .007), "white", n=8, k=6, glow=.85)
-        ball(m, (.004, .004, .005), (ex + .006, ey_e - .011, ez - .006), "white", n=6, k=5, glow=.85)
-
-        # Sweet softly-angled eyebrow
-        brow_xz = [(s * .042, z0 + .504), (s * .076, z0 + .512), (s * .108, z0 + .500)]
-        tube(m, _arc(brow_xz, hy, pad=0.014), .0055, B, 6)
-
-        # Signature rosy pink anime cheek blushes right under outer eye patches
-        bx_c, bz_c = s * .114, z0 + .376
-        ball(m, (.030, .011, .018), (bx_c, hy(bx_c, bz_c, pad=0.010), bz_c), BLUSH, (0, 0, s * .32), n=12, k=8)
-
-    # Neat black button nose + shy happy open smile with tiny pink tongue
-    _glossy_nose(m, 0.0, z0 + .394, my, .032, .022, .022, INK, pad=0.015)
-    tube(m, _arc([(0.0, z0 + .376), (0.0, z0 + .352)], my, pad=0.012), .0042, INK, 5)
-    mz = z0 + .342
-    ball(m, (.030, .014, .020), (0.0, my(0.0, mz, pad=0.006), mz), MOUTH, n=12, k=8,
-         shape=lambda v: (v[0], v[1], min(v[2], .22 + .35 * v[0] ** 2)))
-    ball(m, (.018, .010, .011), (0.0, my(0.0, mz - .008, pad=0.011), mz - .008), TONGUE, n=8, k=6)
-    tube(m, _arc([(-.038, z0 + .354), (0.0, z0 + .342), (.038, z0 + .354)], my, pad=0.014), .0055, INK, 6)
-
-    return m
-
+        p = onball(HEAD, s * x, z, out); ball(m, (.031 * size, .020 * size, .035 * size), p, "ink", (0, 0, s * .35), n=16, k=10)
+        ball(m, (.0105, .007, .0115), (p[0] + .010, p[1] - .0185 * size, p[2] + .013), "white", n=8, k=6); ball(m, (.005, .004, .005), (p[0] - .010, p[1] - .0185 * size, p[2] - .012), "white", n=6, k=4)
+def cheeks(m, color):
+    for s in (-1, 1): felt(m, lambda u, v, o: onball(HEAD, s * .166 + u * .032, .722 + v * .024, o), color, .005, 16, 4)
+def brows(m, color, lift=(0, 0), r=.013):
+    for s, up in zip((-1, 1), lift): tube(m, [onball(HEAD, s * x, z + up, .003) for x, z in ((.062, .884), (.080, .891), (.100, .891), (.120, .882), (.134, .869))], lambda t: r * (1 - .55 * abs(2 * t - 1) ** 2), color, 7)
+tummy = lambda a, z, w, h: lambda u, v, o: onbelly(a + u * w, z + v * h, o)
+neck = lambda a, r=.170, z=.565: (r * 1.05 * math.sin(a), -.01 - r * math.cos(a), z - .02 * math.cos(a))
 
 @model
 def picnicbear_lunch1():
-    """Brown bear: enthusiastic chestnut grizzly, waving & grinning wide."""
-    m = Model()
-    BRN    = hexc("86512E")
-    BRN2   = hexc("653A1E")
-    MUZ    = hexc("A16C45")
-    PAD    = hexc("BA8A62")
-    MOUTH  = hexc("481515")
-    TONGUE = hexc("E3656C")
-    INK    = hexc("1A110C")
-
-    z0 = 0.0
-    _bear_torso(m, z0, BRN, n=28)
-    _bear_legs(m, z0, BRN, PAD, wave_left=True)
-    # Cute round brown grizzly tail puff
-    ball(m, (.058, .054, .056), (0.0, .275, z0 + .348), BRN, n=12, k=8)
-
-    # Enthusiastic head leaning eagerly forward
-    hc, hr = (0.0, -.230, z0 + .412), (.200, .186, .182)
-    ball(m, hr, hc, BRN, n=30, k=18, shape=_cheek_shape(lower=0.10, upper=0.05))
-    hy = lambda x, z, pad=0.0: _cy(hc[0], hc[1], hc[2], hr[0], hr[1], hr[2], x, z, pad, lower=0.10, upper=0.05)
-
-    # Round brown ears with recessed darker inner bowls
-    for s in (-1, 1):
-        ball(m, (.058, .034, .058), (s * .148, -.200, z0 + .558), BRN, (0, s * -.18, s * .12), n=14, k=10)
-        ball(m, (.034, .020, .034), (s * .148, -.224, z0 + .558), BRN2, (0, s * -.18, s * .12), n=10, k=6)
-
-    # Warm tan rounded grizzly muzzle
-    mc, mr = (0.0, -.366, z0 + .376), (.092, .080, .068)
-    ball(m, mr, mc, MUZ, n=22, k=14)
-    my = lambda x, z, pad=0.0: _ey(mc[0], mc[1], mc[2], mr[0], mr[1], mr[2], x, z, pad)
-
-    # Broad glossy black nose + specular glint
-    _glossy_nose(m, 0.0, z0 + .406, my, .038, .024, .025, INK, pad=0.015)
-
-    # Friendly glossy black bead eyes + twin catchlights + cheerful raised eyebrows
-    for s in (-1, 1):
-        _bead_eye(m, s * .068, z0 + .454, hy, .019, .015, .022, INK, s=s, yaw=0.20, pad=0.016)
-        brow_xz = [(s * .042, z0 + .496), (s * .070, z0 + .508), (s * .098, z0 + .496)]
-        tube(m, _arc(brow_xz, hy, pad=0.015), .0065, BRN2, 6)
-
-    # Big enthusiastic open grin + white upper teeth bar + plump pink tongue + cheek dimples
-    mz = z0 + .342
-    my_m = my(0.0, mz, pad=0.006)
-    ball(m, (.058, .020, .036), (0.0, my_m, mz), MOUTH, n=16, k=10,
-         shape=lambda v: (v[0], v[1] + 0.42 * (v[0] ** 2), min(v[2], .22 + .35 * v[0] ** 2)))
-    ball(m, (.036, .015, .018), (0.0, my_m - .012, mz - .016), TONGUE, n=12, k=6)
-    box(m, (.062, .010, .012), (0.0, my_m - .016, mz + .014), "white", bevel=.003)
-    tube(m, _arc([(-.068, z0 + .358), (-.034, z0 + .338), (0.0, z0 + .332), (.034, z0 + .338), (.068, z0 + .358)],
-                 my, pad=0.015), .0060, INK, 7)
-    for s in (-1, 1):
-        tube(m, _arc([(s * .062, z0 + .366), (s * .072, z0 + .356), (s * .074, z0 + .346)], my, pad=0.014),
-             .0045, INK, 5)
+    """a brown bear in a mustard scarf, with a patch sewn on, saying hello"""
+    m = Model(); FUR, TIP, FELT, THREAD, SCARF, SCARF2 = [hexc(c) for c in ("7A4A2B", "9A6540", "DDB384", "3A2115", "E3A32F", "FFF0D2")]
+    with m.under(S(PLUSH)):
+        face = plush(m, FUR, FELT, THREAD, ([(-.215, -.03, .50), (-.320, -.09, .53), (-.365, -.15, .66), (-.345, -.19, .80)], [(.215, -.03, .50), (.310, -.10, .40), (.305, -.20, .30), (.215, -.285, .255)]), tilt=-.07)
+        ball(m, (.046, .018, .044), (-.342, -.248, .800), FELT, n=14, k=8); [ball(m, (.015, .010, .015), (-.342 + x, -.248, .800 + z), FELT, n=8, k=5) for x, z in ((-.036, .046), (0, .058), (.036, .046))]
+        # a lighter tummy, stitched on, and a seam up the middle
+        belly = tummy(0, .27, .60, .185); felt(m, belly, FELT, .010, 30, 6); stitch(m, lambda t: belly(.88 * math.cos(t * TAU), .88 * math.sin(t * TAU), .0125), 26, THREAD); stitch(m, lambda t: belly(0, -.70 + 1.3 * t, .0125), 7, THREAD)
+        # a patch on his side
+        patch = tummy(-.92, .235, .20, .062); felt(m, patch, "blue", .016, 24, 5, 7); [stitch(m, lambda t: patch(*((2 * t - 1) * .78, e * .78)[::d], .0185), 3, "cream", .0045) for e in (-1, 1) for d in (1, -1)]
+        # the scarf, once round, and one end hanging
+        tube(m, [neck(.42 + k / 28 * TAU, .178, .562) for k in range(29)], .050, SCARF, 10)
+        for k in range(6): tube(m, [neck((k + .45 + d) / 6 * TAU, .178, .562) for d in (0, .07, .14, .21)], .0535, SCARF2, 10)
+        end = lambda x, z, o: onbelly(.42 + x, z, o)
+        for j in range(8):
+            z0, z1 = .545 - j * .034, .545 - (j + 1) * .034; rows = [[end(x, z, o) for x, o in ((-.215, .004), (-.195, .040), (0, .046), (.195, .040), (.215, .004))] for z in (z0, z1)]
+            m.add(rows[0] + rows[1], [[i, i + 5, i + 6, i + 1] for i in range(4)], np.eye(4), SCARF2 if j in (4, 6) else SCARF)
+        for i in range(7): x = -.18 + i * .06; tube(m, [end(x, .275, .028), end(x, .255, .034), end(x * 1.08, .232, .030)], .0105, SCARF, 6)
+        with m.under(face):
+            smile(m, FELT, "ink", THREAD); eyes(m); brows(m, THREAD, (.012, 0)); cheeks(m, hexc("B4694A"))
+            for x, h, l in ((-.035, .050, -.5), (0, .070, 0), (.035, .050, .5)): tube(m, [(x * .6, -.045, .965), (x, -.055, .965 + h), (x * 1.6 + l * .02, -.080, .972 + h * 1.25)], lambda t: .024 * (1 - t) + .008, TIP, 7)
+    return m
+@model
+def picnicbear_lunch2():
+    """a panda with a red bow and something to chew on"""
+    m = Model(); FUR, DARK, SOLE, THREAD, SHOOT, NODE = [hexc(c) for c in ("FAF3E6", "2C2A35", "8D8795", "16141D", "86B84A", "5E8F35")]
+    with m.under(S(PLUSH)):
+        face = plush(m, FUR, SOLE, THREAD, ([(-.215, -.03, .50), (-.315, -.11, .42), (-.290, -.23, .33), (-.150, -.315, .285)], [(.215, -.03, .50), (.315, -.11, .44), (.290, -.23, .38), (.140, -.315, .375)]), tilt=.10, ears=DARK, limbs=DARK)
+        # the dark band over his shoulders, sewn along its edge, and a seam down the front
+        cloth(m, DARK, .415, .585, lambda t: 0, .010, 32, 5); stitch(m, lambda t: onbelly(t * TAU, .400, .004), 30, SOLE); stitch(m, lambda t: onbelly(0, .10 + .24 * t, .003), 7, SOLE)
+        # bamboo, held in both paws
+        a, b = np.array((-.235, -.392, .200)), np.array((.225, -.392, .462)); tube(m, [tuple(a + (b - a) * t) for t in (0, .5, 1)], .026, SHOOT, 10); at = lambda t: tuple(a + (b - a) * t)
+        for t in (.02, .30, .55, .80, .98): tube(m, [at(t - .018), at(t + .018)], .031, NODE, 10)
+        for t, turn, L in ((.97, -.3, .17), (.97, .55, .15), (.80, -.95, .13), (.06, 2.6, .13)): blade(m, L, .036, "leaf", T(*at(t)) @ UP @ R(-turn, "Z") @ T(0, .015, .012), curl=.25, nx=2, ny=5)
+        for x, z, p in ((-.150, .285, 1), (.140, .375, 1)): ball(m, (.060, .030, .060), (x, -.392, z), DARK, n=12, k=8)
+        # the bow
+        tube(m, [neck(k / 20 * TAU, .172, .570) for k in range(21)], .026, "red", 8)
+        for s in (-1, 1):
+            ball(m, (.088, .032, .056), (s * .082, -.232, .548), "red", (0, s * .22, 0), n=16, k=10, shape=lambda v, s=s: (v[0], v[1], v[2] * (.45 + .55 * min(1, abs(v[0] * s + 1) * .75)))); ball(m, (.040, .012, .020), (s * .088, -.262, .548), "red2", (0, s * .22, 0), n=10, k=6)
+            flat(m, [(0, 0), (s * .080, -.070), (s * .050, -.082), (s * .030, -.105)], T(s * .010, -.252, .535) @ R(-.25, "X") @ UP, "red", .016)
+        ball(m, (.030, .028, .034), (0, -.248, .548), "red2", n=12, k=8)
+        with m.under(face):
+            for s in (-1, 1): c, t = math.cos(.5), math.sin(.5); felt(m, lambda u, v, o: onball(HEAD, s * (.100 + u * .058 * c + v * .076 * t), .806 + v * .076 * c - u * .058 * t, o), DARK, .008, 24, 5)
+            smile(m, "white", "ink", THREAD, .060); eyes(m, .090, .815, 1.0, .012); cheeks(m, "pink"); [felt(m, lambda u, v, o: onball(HEAD, s * .080 + u * .016, .908 + v * .009, o), DARK, .006, 12, 3) for s in (-1, 1)]
+    return m
+@model
+def picnicbear_lunch3():
+    """a polar bear in a bobble hat, looking after everybody's lunch"""
+    m = Model(); FUR, FELT, THREAD, HAT, HAT2, BOX, LID = [hexc(c) for c in ("F4F6F8", "A9C3DA", "4A5C74", "2F8F95", "FFF0D2", "E2604A", "C44A38")]
+    with m.under(S(PLUSH)):
+        face = plush(m, FUR, FELT, THREAD, tuple([(s * .215, -.03, .50), (s * .315, -.11, .43), (s * .310, -.24, .36), (s * .195, -.345, .330)] for s in (-1, 1)), tilt=-.05, ear=(.243, .858, .75))
+        stitch(m, lambda t: onbelly(0, .44 + .10 * t, .003), 3, FELT)
+        # the lunchbox on his lap, with a sunflower on the front
+        with m.under(T(0, -.352, .318)):
+            box(m, (.300, .150, .150), (0, 0, -.012), BOX, bevel=.030); box(m, (.312, .162, .050), (0, 0, .078), LID, bevel=.022); box(m, (.306, .156, .012), (0, 0, .050), HAT2, bevel=.004); box(m, (.040, .016, .044), (0, -.082, .056), "gold", bevel=.007)
+            tube(m, smooth([(-.070, 0, .098), (-.060, 0, .140), (0, 0, .152), (.060, 0, .140), (.070, 0, .098)], 3), .011, "wood2", 8); [box(m, (.026, .030, .016), (s * .070, 0, .104), "gold", bevel=.005) for s in (-1, 1)]
+            for i in range(10): blade(m, .032, .013, "petal", T(0, -.078, -.030) @ UP @ R(i / 10 * TAU, "Z") @ T(0, .016, 0), curl=.1, nx=1, ny=3)
+            ball(m, (.021, .010, .021), (0, -.078, -.030), "seed", n=12, k=6)
+        for s in (-1, 1): ball(m, (.052, .064, .060), (s * .178, -.372, .325), FUR, n=14, k=10)
+        with m.under(face):
+            smile(m, "white", hexc("2A3242"), THREAD, .078); eyes(m, .090, .800); brows(m, FELT, r=.010); cheeks(m, "pink")
+            # the hat: a ribbed cuff, a knitted top with one stripe, and the bobble
+            with m.under(T(.006, .012, .922) @ R(-.16, "X") @ R(.10, "Y") @ S(.80, .84, .92)):
+                rows = [(.222, .020), (.226, .055), (.212, .095), (.184, .132), (.142, .162), (.085, .183), (.020, .190)]
+                for i, (p, q) in enumerate(zip(rows, rows[1:])): spin(m, [p, q], S(1.03, .95, 1), HAT2 if i == 1 else HAT, 28, cap=False)
+                for k in range(30): a = k / 30 * TAU; c, s = math.cos(a) * 1.03, math.sin(a) * .95; tube(m, [(.222 * c, .222 * s, -.022), (.236 * c, .236 * s, .008), (.232 * c, .232 * s, .044)], .0225, HAT, 5)
+                ball(m, (.066, .066, .062), (0, 0, .225), HAT2, n=18, k=12, shape=lambda v: tuple(c * (1 + .09 * math.sin(9 * math.atan2(v[1], v[0])) * math.cos(8 * v[2])) for c in v))
     return m
 def bark(name):
     """the picnic is shaded with somebody sitting on it, and each bear with the picnic around it, so neither looks like it's floating. The sunflower's head and eyes are shaded together, then parted"""
