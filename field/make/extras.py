@@ -41,6 +41,37 @@ def eyeshell(m, eye, hole, outer, face, color, trim, flare):
 flowerface = lambda x, z: -.133 * math.sqrt(max(.05, 1 - (x * x + z * z) / .37 ** 2)) - .012
 bearface = lambda x, z: -.04 - .27 * math.sqrt(max(.05, 1 - (x / .30) ** 2 - ((z - .02) / .265) ** 2)) - .008
 
+def _ey(cx, cy, cz, rx, ry, rz, x, z, pad=0.0):
+    """Exact front (-Y) surface of an ellipsoid at (x, z), proud by `pad`."""
+    u = ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2
+    return cy - ry * math.sqrt(max(0.0, 1.0 - min(0.985, u))) - pad
+
+def _cheek_shape(lower=0.11, upper=0.06):
+    """Subtle pear-cheek head sculpt: fuller lower cheeks, gently narrower crown."""
+    def f(v):
+        sx = 1.0 + lower * max(0.0, -v[2]) - upper * max(0.0, v[2])
+        return (v[0] * sx, v[1], v[2])
+    return f
+
+def _cy(cx, cy, cz, rx, ry, rz, x, z, pad=0.0, lower=0.11, upper=0.06):
+    """Exact front (-Y) surface of a `_cheek_shape` head at (x, z)."""
+    vz = max(-0.98, min(0.98, (z - cz) / rz))
+    sx = 1.0 + lower * max(0.0, -vz) - upper * max(0.0, vz)
+    vx = (x - cx) / (rx * sx)
+    u = vx * vx + vz * vz
+    return cy - ry * math.sqrt(max(0.0, 1.0 - min(0.985, u))) - pad
+
+def _arc(pts_xz, surf_fn, pad=0.004):
+    """Convert [(x, z), ...] into 3D points hugging `surf_fn(x, z, pad)`."""
+    return [(x, surf_fn(x, z, pad), z) for x, z in pts_xz]
+
+def _paw_pads(m, x, y, z, col, s=1.0, rot=(0, 0, 0)):
+    """Main foot/palm pad + 3 cute toe beans."""
+    with m.under(T(x, y, z) @ R(rot[2], "Z") @ R(rot[1], "Y") @ R(rot[0], "X")):
+        ball(m, (.048 * s, .016 * s, .042 * s), (0, 0, -.012 * s), col, n=10, k=6)
+        for dx, dz in ((-.036, .036), (0, .048), (.036, .036)):
+            ball(m, (.017 * s, .013 * s, .019 * s), (dx * s, -.002 * s, dz * s), col, n=8, k=5)
+
 @hang
 def you_head():
     """PvZ Garden Warfare 2 Sunflower face (no eyelashes)"""
