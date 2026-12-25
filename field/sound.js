@@ -75,7 +75,7 @@ const MORE = {
 
 const clips = makeClips(() => on && ac ? {ac, out} : null);
 export const sound = {
-  cue:clips.cue, there:clips.there, clip:clips.clip, loop:clips.loop,
+  cue:clips.cue, there:clips.there, now:clips.now, clip:clips.clip, loop:clips.loop,
   play:(name, v) => MORE[name](v), on:() => on, bell,
   step:() => air(420, .10, .09), hush:() => air(2400, .16, .5), hop:() => tone("sine", 260, 520, .07, .18),
   thump:v => tone("sine", 150, 55, Math.min(.35, .08 + v * .03), .2),

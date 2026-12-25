@@ -515,6 +515,7 @@ bear: Bear
 both: Both
 sound on: Sound on
 sound off: Sound off
+now playing: Now playing
 menu: Menu
 back to the site: Back to the site
 back: Back

@@ -7,3 +7,5 @@ spot_planet.mp3  loops round the tiny planet
 Any of them can be missing. The field then plays the sound it makes itself.
 Volume, fades and length are set in CLIPS, at the top of field/clips.js. For a quieter or louder song, change volume on the headphones line.
 Keep the song to a few minutes and a few MB, so it loads quickly on a phone.
+
+To name a song at the top of the field while it plays, fill in title, artist and link on its line in CLIPS. Leave them blank and nothing shows. The link has to start with https://

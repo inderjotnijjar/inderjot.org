@@ -11,6 +11,8 @@ export const PICNIC_BEARS = {
   stick:"picnicbear_teddy",
   lunchboxes:["picnicbear_lunch1", "picnicbear_lunch2", "picnicbear_lunch3"],
 };
+/* Where a bear sits when it isn't in the middle: [to the right, toward you], in metres from the middle of the seat. */
+export const PICNIC_SPOTS = {picnicbear_lunch1:[-.84, .02], picnicbear_lunch2:[-.18, -.05], picnicbear_lunch3:[.47, -.04]};
 
 /* The pink picnic bear's colours. Change a hex and reload; nothing needs rebuilding. */
 export const BEAR_PALETTES = {
@@ -71,9 +73,12 @@ export default ({T, U, V, paint, put, many, mesh, scene, puff, api, spot, beats,
   /* ---------- a blanket with something for everybody ---------- */
   { const [x, z] = PICNIC, at = (dx, dz) => [x + dx, z + dz]; put("picnic", x, z); wall([...at(-.15, -.45), .30]); const S = [1.35, 1.15, .95], loose = [[2.15, .15], [2.35, -.75], [2.85, -.15]], boxes = [1, 2, 3].map((n, i) => { const o = put("lunch" + n, ...at(...loose[i]), {s:S[i], r:.3 - i * .35}); return {o, y:0}; }); wall([...at(2.3, -.2), .55]); let stacked = 0, up = 0, bow = 0;
     /* the bears, all in one seat: a set for each line, and only the ones that have been made */
-    const seat = group(...at(-.15, -.45), -.12, .04), made = {}, bear = name => { if (name in made) return made[name]; const o = mesh(name); if (!o.geometry.attributes.position) return made[name] = null; if (name === "picnicbear_strawberry") o.geometry = recolour(o.geometry, "picnic"); o.visible = false; seat.add(o); return made[name] = o; };
+    const seat = group(...at(-.15, -.45), -.12, .04), made = {}, bear = name => { if (name in made) return made[name]; const o = mesh(name); if (!o.geometry.attributes.position) return made[name] = null; if (name === "picnicbear_strawberry") o.geometry = recolour(o.geometry, "picnic"); o.visible = false; const [right, near] = PICNIC_SPOTS[name] || [0, 0]; o.position.set(right, 0, near); seat.add(o); return made[name] = o; };
     const { start, ...turns } = PICNIC_BEARS, cast = names => [names].flat().map(bear).filter(Boolean), sets = Object.values(turns).map(cast); let here = [], sprung = 9;
-    const sit = set => { if (!set || !set.length || set.length === here.length && set.every((o, i) => o === here[i])) return false; here.forEach(o => { o.visible = false; }); set.forEach(o => { o.visible = true; }); here = set; return true; }; sit(cast(start));
+    /* two more solid spots, for bears on either side; out past the fence when nobody is in them */
+    const AWAY = 999, V3 = V(), spare = [0, 1].map(() => ({x, z:AWAY, r:.30})); let known = false; beats.push(() => { if (!known && all().length) { known = true; all().push(...spare); } });
+    const sit = set => { if (!set || !set.length || set.length === here.length && set.every((o, i) => o === here[i])) return false; here.forEach(o => { o.visible = false; }); set.forEach(o => { o.visible = true; }); here = set; spare.forEach((w, i) => { const o = set.filter(o => Math.abs(o.position.x) > .3)[i]; if (o) { seat.updateMatrixWorld(); V3.copy(o.position).applyMatrix4(seat.matrixWorld); w.x = V3.x; w.z = V3.z; } else w.z = AWAY; }); return true; };
+    sit(cast(start));
     const swap = i => { if (!sit(sets[i])) return; sprung = 0; puff(seat.position.x, .55, seat.position.z, api.calm ? 10 : 30, {what:.4, speed:1.7, up:.9, life:.6}); };
     beats.push(dt => { if (sprung > 1.2) return; sprung += dt; const k = api.calm || sprung > 1.2 ? 0 : .42 * Math.exp(-sprung * 5.5) * Math.cos(sprung * 15); seat.scale.set(1 + k * .45, 1 - k, 1 + k * .45); });
     /* seven bands, each a row of short glowing pieces bent over the blanket */

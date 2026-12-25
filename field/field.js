@@ -7,6 +7,7 @@ import { makeYou, makeBear, makeBoth, KYBER } from "./you.js";
 import { ART, GROUPS } from "./medals.js";
 import { dealer } from "./cards.js";
 import { sound } from "./sound.js";
+import { makePlaying } from "./playing.js";
 
 /* every word comes from ../copy.txt */
 const { copy } = window; await copy.ready; const F = (key, fills, other) => copy.t(`field/${key}`, fills, other);
@@ -185,8 +186,11 @@ let actY = 118; const paper = () => {
   if (talk) { if (U.uTime.value > talk.until) { talk = null; $("say").classList.remove("on"); } else { const [x, y] = spot(talk.x, talk.y, talk.z); $("say").style.transform = `translate(-50%,-100%) translate(${clamp(x, 130, innerWidth - 130).toFixed(1)}px,${clamp(r >= 0 && Math.hypot(talk.x - spots[r].x, talk.z - spots[r].z) < 4 ? Math.min(y, actY - 58) : y, 118, innerHeight - 90).toFixed(1)}px)`; } }
   const toll = going && !world.open() && Math.hypot(me.x, me.z + 10) < 9; $("toll").classList.toggle("on", toll); if (toll) { const [x, y] = spot(.2, 2.1, -10.3); $("toll").style.transform = `translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
   /* where the unopened ones are: their names when you can see them, an arrow at the edge when you can't */
-  const W = innerWidth, H = innerHeight, m = coarse ? 34 : 44; tags.forEach((el, i) => { const p = world.places[i], [x, y] = spot(p.x, 4.7, p.z), out = x < m || x > W - m || y < 96 || y > H - 110, show = going && near < 0 && !menu && !seen.has(i) && U.uReveal.value > 40; el.classList.toggle("on", show); el.classList.toggle("far", out); if (!show) return; const cx = clamp(x, m, W - m), cy = clamp(y, 96, H - 110); el.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`; if (out) el.firstChild.style.transform = `rotate(${Math.atan2(y - cy, x - cx).toFixed(2)}rad)`; });
+  const W = innerWidth, H = innerHeight, m = coarse ? 34 : 44, top = playing.on ? 134 : 96; tags.forEach((el, i) => { const p = world.places[i], [x, y] = spot(p.x, 4.7, p.z), out = x < m || x > W - m || y < top || y > H - 110, show = going && near < 0 && !menu && !seen.has(i) && U.uReveal.value > 40; el.classList.toggle("on", show); el.classList.toggle("far", out); if (!show) return; const cx = clamp(x, m, W - m), cy = clamp(y, top, H - 110); el.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`; if (out) el.firstChild.style.transform = `rotate(${Math.atan2(y - cy, x - cx).toFixed(2)}rad)`; });
 };
+
+/* ---------- what's playing, when it's a file of yours ---------- */
+const playing = makePlaying({box:$("playing"), label:() => F("now playing", {}, "Now playing"), now:sound.now, loud:sound.on, leave:() => view.focus({preventScroll:true})});
 
 /* ---------- each frame ---------- */
 const size = () => { renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); look.size(Math.round(innerWidth * ratio), Math.round(innerHeight * ratio)); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }; addEventListener("resize", size); size();
@@ -198,7 +202,7 @@ const pace = avg => { if (avg <= 22 || capped) { trial = null; return; } if (tri
 const clock = (sky, dt) => { const still = sky.stop > 0; sky.stop = Math.max(0, sky.stop - dt); view.classList.toggle("still", still); U.uTime.value += still ? 0 : dt * (reduce ? .3 : sky.fast); return still ? 0 : 1; };
 const loop = now => {
   if (stillness || doc.classList.contains("plain")) return; const raw = last ? now - last : 16; last = now; const dt = Math.min(.05, raw / 1000); const sky = world.finds.sky, flow = clock(sky, dt); renderer.info.reset();
-  if (going && !then) step(dt); place(dt); world.step(dt * flow, {...me, y:me.y + me.air}, event); world.sow(dt * flow, me, cam, camera.aspect); paper(); look.draw();
+  if (going && !then) step(dt); place(dt); world.step(dt * flow, {...me, y:me.y + me.air}, event); world.sow(dt * flow, me, cam, camera.aspect); paper(); playing.step(raw / 1000); look.draw();
   if (raw < 400 && !fixed && going) { slow += raw; if (++frames === 60) { pace(slow / frames); slow = frames = 0; } } requestAnimationFrame(loop);
 };
 /* for checking the page by hand from the console */
