@@ -30,7 +30,7 @@ export default ({T, U, V, paint, put, many, mesh, scene, puff, api, spot, beats,
 
   /* ---------- headphones, on the tallest flower down by the web ---------- */
   { const [x, z] = PHONES, s = 1.75, g = group(x, z, .5), flower = mesh("crop"), pair = mesh("headphones"); flower.scale.setScalar(s); pair.position.set(0, 1.09 * s, .10 * s); pair.rotation.x = -.42; pair.scale.setScalar(.80); g.add(flower, pair); wall([x, z, .22]); let nod = 0;
-    spot(x, z, () => api.w(api.on("headphones") ? "phones back" : "phones"), () => { const on = !api.on("headphones"); api.wear("headphones", on); if (!on || !api.clip("city")) api.play("tick"); if (on) { api.medal("offbeat"); puff(x, 1.9, z, 26, {speed:1.8}); } }, {r:2.1, y:3});
+    spot(x, z, () => api.w(api.on("headphones") ? "phones back" : "phones"), () => { const on = !api.on("headphones"); api.wear("headphones", on); if (!on) api.play("tick"); else if (!api.clip("city")) api.play("sunflower"); if (on) { api.medal("offbeat"); puff(x, 1.9, z, 26, {speed:1.8}); } }, {r:2.1, y:3});
     beats.push((dt, me) => { if (api.live && Math.hypot(me.x - x, me.z - z) < CLIPS.city.near) api.cue("city"); const on = api.on("headphones"); pair.visible = !on; nod += ((on ? 1 : 0) - nod) * ease(dt, 3); const t = U.uTime.value * 5.2; flower.rotation.set(nod * .10 * Math.max(0, Math.sin(t)), 0, nod * .07 * Math.sin(t / 2)); }); }
 
   /* ---------- a stump, and what's stuck in it ---------- */
