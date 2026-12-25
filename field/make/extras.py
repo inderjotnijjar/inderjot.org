@@ -1028,6 +1028,7 @@ def hal9000():
     for i in range(7):
         box(m, (.38, .024, .018), (0, -.116, .26 + i * .06), "rack3", bevel=0)
     return m
+<<<<<<< Updated upstream
 def bark(name):
     """the picnic is shaded with somebody sitting on it, and each bear with the picnic around it, so neither looks like it's floating"""
     seated = name.startswith("picnicbear_")
@@ -1120,6 +1121,158 @@ def lionhead():
         ball(m, (.052, .028, .060), (s * .128, -.248, .075), "white", n=14, k=10); ball(m, (.031, .018, .038), (s * .120, -.270, .070), "seed", n=12, k=8); ball(m, .009, (s * .110, -.287, .086), "white", n=6, k=4)
         tube(m, [(s * .062, -.268, .178), (s * .115, -.262, .168), (s * .172, -.230, .138)], lambda t: .017 - .007 * t, "seed2", 7)
         for z in (-.075, -.100): ball(m, (.008, .008, .008), (s * .095, -.392, z), "fur3", n=5, k=4)
+=======
+# ---------------------------------------------------------------- picnic bears
+@model
+def picnicbear_honey():
+    """Winnie the Pooh sitting with a honey pot"""
+    m = Model()
+    GOLD, RED, POT, HONEY, INK = hexc("E59A26"), hexc("C2242B"), hexc("854E2B"), hexc("F0AA22"), hexc("231510")
+    # Chubby pear-shaped body & cropped red shirt
+    ball(m, (.30, .28, .31), (0, 0, .28), GOLD, n=18, k=12)
+    ball(m, (.31, .29, .17), (0, -.02, .38), RED, n=16, k=10)
+    # Head, ears, snout, and button nose
+    ball(m, (.24, .23, .23), (0, -.03, .68), GOLD, n=16, k=10)
+    ball(m, (.09, .08, .07), (0, -.18, .67), GOLD, n=10, k=8)
+    ball(m, (.03, .02, .02), (0, -.24, .70), INK, n=8, k=6)
+    for s in (-1, 1):
+        ball(m, (.07, .04, .07), (s * .14, -.02, .83), GOLD, (0, s * -.2, 0), n=10, k=8)
+        ball(m, .018, (s * .065, -.17, .74), INK, n=6, k=4)
+        tube(m, [(s * .035, -.15, .79), (s * .09, -.14, .80)], .007, INK, 4)
+    # Smile
+    tube(m, [(-.05, -.17, .63), (0, -.19, .61), (.05, -.17, .63)], .008, INK, 5)
+    # Arms holding the pot
+    for s in (-1, 1):
+        tube(m, [(s * .21, -.03, .46), (s * .13, -.18, .32)], .065, GOLD, 6)
+        tube(m, [(s * .20, -.04, .46), (s * .15, -.10, .43)], .072, RED, 5)
+    # Honey Pot with dripping honey
+    cyl(m, .13, .20, (0, -.23, .19), POT, n=12, bevel=.02)
+    cyl(m, .11, .03, (0, -.23, .29), POT, r2=.12, n=12, bevel=.01)
+    ball(m, (.085, .085, .04), (0, -.23, .30), HONEY, n=10, k=6)
+    tube(m, [(0, -.23, .31), (0, -.27, .24), (0, -.28, .17)], .016, HONEY, 4)
+    box(m, (.07, .014, .035), (0, -.34, .20), "cream", bevel=0) # Label patch
+    # Outstretched legs
+    for s in (-1, 1):
+        ball(m, (.11, .19, .10), (s * .16, -.21, .11), GOLD, (0, 0, s * -.15), n=12, k=8)
+        ball(m, (.08, .02, .075), (s * .17, -.36, .11), "cream", (0, 0, s * -.15), n=10, k=6)
+    return m
+
+@model
+def picnicbear_noodles():
+    """Po (Kung Fu Panda) sitting with a steaming noodle bowl"""
+    m = Model()
+    W, B, PANTS, ROPE, NOODLE = hexc("F4F2EB"), hexc("252528"), hexc("6A4C32"), hexc("D49A46"), hexc("EAD38F")
+    # Big round panda body and head
+    ball(m, (.36, .34, .36), (0, 0, .32), W, n=20, k=14)
+    ball(m, (.26, .24, .25), (0, -.04, .72), W, n=18, k=12)
+    # Black arms and shoulders
+    box(m, (.58, .26, .18), (0, -.02, .52), B, bevel=.07)
+    for s in (-1, 1):
+        tube(m, [(s * .24, -.04, .54), (s * .14, -.22, .43)], .075, B, 7)
+    # Patchwork kung fu pants & rope belt
+    ball(m, (.37, .35, .20), (0, -.02, .18), PANTS, n=18, k=10)
+    ring(m, .355, .026, .29, ROPE, n=18)
+    box(m, (.05, .02, .07), (0, -.36, .14), "green", bevel=.008) # Patch
+    # Head details: black ears, snout, and panda eye patches
+    for s in (-1, 1):
+        ball(m, (.08, .035, .08), (s * .16, -.02, .91), B, (0, s * -.18, 0), n=10, k=8)
+        ball(m, (.055, .03, .075), (s * .075, -.19, .78), B, (0, 0, s * -.25), n=8, k=6)
+        ball(m, .016, (s * .068, -.215, .79), "white", n=5, k=4)
+        ball(m, .009, (s * .068, -.225, .795), "ink", n=4, k=3)
+    ball(m, (.09, .08, .06), (0, -.20, .71), W, n=10, k=8)
+    ball(m, (.032, .02, .022), (0, -.27, .74), "ink", n=8, k=6)
+    tube(m, [(-.06, -.21, .66), (0, -.23, .63), (.06, -.21, .66)], .008, "ink", 6)
+    # Bowl of noodles
+    cyl(m, .12, .08, (0, -.24, .43), "cream", n=12, bevel=.015)
+    ball(m, (.105, .105, .03), (0, -.24, .465), NOODLE, n=10, k=6)
+    for dy in (-.01, .01):
+        tube(m, [(-.14, -.28 + dy, .48), (.08, -.18 + dy, .51)], .007, "wood", 4) # Chopsticks
+    # Seated legs
+    for s in (-1, 1):
+        ball(m, (.13, .16, .12), (s * .18, -.21, .11), B, (0, 0, s * -.3), n=12, k=8)
+        ball(m, (.09, .13, .08), (s * .16, -.33, .09), "cream", (0, 0, s * -.3), n=10, k=6)
+    return m
+
+@model
+def picnicbear_lunch1():
+    """Grizz (We Bare Bears) waving with a sandwich"""
+    m = Model()
+    BRN, INK = hexc("754629"), hexc("231510")
+    # Chubby brown body & head
+    ball(m, (.32, .30, .32), (0, 0, .28), BRN, n=18, k=12)
+    ball(m, (.23, .22, .23), (0, -.03, .66), BRN, n=16, k=10)
+    # Ears & facial features
+    for s in (-1, 1):
+        ball(m, (.065, .035, .065), (s * .13, -.03, .82), BRN, (0, s * -.15, 0), n=10, k=8)
+        ball(m, .018, (s * .06, -.17, .72), INK, n=5, k=4)
+    ball(m, (.075, .065, .05), (0, -.18, .66), BRN, n=10, k=8)
+    ball(m, (.028, .018, .02), (0, -.23, .68), INK, n=6, k=4)
+    tube(m, [(-.045, -.17, .60), (0, -.19, .58), (.045, -.17, .60)], .008, INK, 5)
+    # Waving left arm, right arm holding sandwich
+    tube(m, [(-.18, -.05, .44), (-.14, -.19, .38)], .07, BRN, 6) # Right arm
+    tube(m, [(.20, -.03, .44), (.25, -.08, .62), (.28, -.14, .71)], .068, BRN, 6) # Waving left arm
+    # Sandwich
+    box(m, (.09, .09, .03), (-.12, -.24, .38), "cream", (math.pi / 4, 0, 0), .008)
+    box(m, (.095, .095, .012), (-.12, -.24, .38), "green", (math.pi / 4, 0, 0), 0)
+    # Sitting legs
+    for s in (-1, 1):
+        ball(m, (.12, .18, .10), (s * .16, -.21, .11), BRN, (0, 0, s * -.15), n=12, k=8)
+    return m
+
+@model
+def picnicbear_lunch2():
+    """Panda (We Bare Bears) sitting with a smartphone"""
+    m = Model()
+    W, B, INK = hexc("F2EFE8"), hexc("2A2A2E"), hexc("161618")
+    # Body and head
+    ball(m, (.31, .29, .31), (0, 0, .27), W, n=18, k=12)
+    ball(m, (.23, .22, .23), (0, -.03, .65), W, n=16, k=10)
+    box(m, (.52, .24, .16), (0, -.02, .48), B, bevel=.06) # Black upper stripe
+    # Ears and trademark panda patches
+    for s in (-1, 1):
+        ball(m, (.065, .035, .065), (s * .13, -.03, .81), B, (0, s * -.15, 0), n=10, k=8)
+        ball(m, (.052, .03, .072), (s * .07, -.175, .71), B, (0, 0, s * -.2), n=8, k=6)
+        ball(m, .015, (s * .065, -.19, .72), W, n=5, k=4)
+        ball(m, .008, (s * .065, -.198, .72), INK, n=4, k=3)
+    ball(m, (.075, .065, .05), (0, -.18, .65), W, n=10, k=8)
+    ball(m, (.028, .018, .02), (0, -.23, .67), INK, n=6, k=4)
+    tube(m, [(-.04, -.17, .60), (0, -.185, .59), (.04, -.17, .60)], .006, INK, 5)
+    # Arms holding smartphone
+    for s in (-1, 1):
+        tube(m, [(s * .19, -.04, .45), (s * .08, -.17, .38)], .065, B, 6)
+    box(m, (.055, .015, .09), (0, -.21, .39), "steel2", (0, .25, 0), .006) # Phone
+    # Legs
+    for s in (-1, 1):
+        ball(m, (.12, .18, .10), (s * .16, -.21, .11), B, (0, 0, s * -.15), n=12, k=8)
+    return m
+
+@model
+def picnicbear_lunch3():
+    """Ice Bear (We Bare Bears) sitting stoically with lunchbox"""
+    m = Model()
+    W, INK, BOX = hexc("F6F7FA"), hexc("1A1A1E"), hexc("C73238")
+    # Clean white body & head
+    ball(m, (.31, .29, .31), (0, 0, .28), W, n=18, k=12)
+    ball(m, (.23, .22, .23), (0, -.03, .66), W, n=16, k=10)
+    # Ears and calm stoic face
+    for s in (-1, 1):
+        ball(m, (.065, .035, .065), (s * .13, -.03, .82), W, (0, s * -.15, 0), n=10, k=8)
+        ball(m, .017, (s * .06, -.17, .72), INK, n=5, k=4)
+    ball(m, (.075, .065, .05), (0, -.18, .66), W, n=10, k=8)
+    ball(m, (.026, .018, .02), (0, -.23, .68), INK, n=6, k=4)
+    tube(m, [(-.035, -.17, .61), (0, -.18, .60), (.035, -.17, .61)], .005, INK, 5)
+    # Resting arms
+    for s in (-1, 1):
+        tube(m, [(s * .20, -.04, .44), (s * .14, -.18, .27)], .068, W, 6)
+    # Retro metal lunchbox on his left side
+    with m.under(T(.28, -.16, .12) @ R(.15, "Z")):
+        box(m, (.13, .20, .15), (0, 0, 0), BOX, bevel=.02)
+        box(m, (.14, .21, .02), (0, 0, .07), "chrome", bevel=.01)
+        tube(m, [(-.04, 0, .08), (0, 0, .11), (.04, 0, .08)], .01, "wood", 5) # Handle
+    # Legs
+    for s in (-1, 1):
+        ball(m, (.12, .18, .10), (s * .16, -.21, .11), W, (0, 0, s * -.15), n=12, k=8)
+>>>>>>> Stashed changes
     return m
 def bark(name): return (name, *bake(MODELS[name](), name in FLOAT))
 def pack(done, path):
