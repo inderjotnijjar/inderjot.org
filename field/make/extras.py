@@ -254,21 +254,52 @@ def bronze():
         for s in (-1, 1): ball(m, (.10, .06, .10), (s * .23, .04, 2.64), B, n=10, k=8); ball(m, (.03, .02, .03), (s * .12, -.31, 2.50), "bronze2", n=6, k=5)
     return m
 SC = dict(cols=8, rows=10, w=.335, h=.80, x=1.34, z=1.62, y=-1.33)
+TAN, TAN2, TAN3, GLASS = hexc("C2B08C"), hexc("AA9874"), hexc("8A7A5C"), hexc("20262F")
 @model
 def scili():
-    """a concrete tower with a lot of windows"""
-    m = Model(); K, K2, K3 = "beige", "beige2", "stone2"; c, r, w, h = SC["cols"], SC["rows"], SC["w"], SC["h"]; H = SC["z"] + r * h
-    box(m, (6.4, 4.4, .22), (0, 0, .11), K3, bevel=.05); box(m, (4.6, 3.4, 1.0), (0, .1, .7), K2, bevel=.05); box(m, (5.4, 4.0, .30), (0, 0, 1.36), K, bevel=.06); box(m, (3.4, .05, .62), (0, -1.62, .64), "rack3", bevel=0)
-    for i in range(6): box(m, (.09, .10, .66), (-1.6 + i * .64, -1.64, .64), K, bevel=.02)
-    box(m, (2.78, 2.45, H - 1.4), (0, .05, (H + 1.4) / 2), K2, bevel=.02)
-    for s in (-1, 1): box(m, (.62, 1.1, H - .9), (s * 1.72, -.72, (H + 1.4) / 2 + .25), K, bevel=.05); box(m, (.62, 1.1, H - .9), (s * 1.72, .92, (H + 1.4) / 2 + .25), K, bevel=.05); box(m, (.10, .5, H - 1.4), (s * 1.42, .1, (H + 1.4) / 2), "rack3", bevel=0)
-    for j in range(r + 1): box(m, (2.75, .22, .17), (0, -1.28, SC["z"] + j * h - .06), K, bevel=.02)
-    for i in range(c + 1): box(m, (.05, .16, H - SC["z"]), (-SC["x"] + i * w, -1.27, (H + SC["z"]) / 2), K, bevel=0)
-    box(m, (4.3, 3.2, .85), (0, .06, H + .38), K, bevel=.06); box(m, (3.4, 2.4, .5), (0, .1, H + 1.0), K2, bevel=.05)
-    for i in range(7): box(m, (.34, .06, .34), (-1.5 + i * .5, -1.55, H + .42), "rack3", bevel=.01)
+    """the Sciences Library: tan ribbed concrete, long bands of windows between tall piers, a blank top and a glass front hall"""
+    m = Model(); c, r, w, h = SC["cols"], SC["rows"], SC["w"], SC["h"]; H = SC["z"] + r * h; top = H + 2.75
+    # three steps up to it
+    for i in range(3): box(m, (6.2 - i * .3, 4.7 - i * .3, .10), (0, .12, .05 + i * .10), TAN2 if i % 2 else TAN, bevel=.02)
+    box(m, (2.74, 3.3, H + 1.9), (0, .42, (H + 1.9) / 2 + .2), TAN2, bevel=0)
+    # the front hall, all glass
+    box(m, (2.72, .06, 1.16), (0, -1.25, .88), GLASS, bevel=0)
+    for i in range(9): box(m, (.035, .08, 1.16), (-1.34 + i * .335, -1.28, .88), TAN3, bevel=0)
+    box(m, (2.72, .08, .035), (0, -1.28, .92), TAN3, bevel=0)
+    # a dark band behind each row of windows, and concrete between
+    box(m, (2.72, .05, H - SC["z"]), (0, -1.26, (H + SC["z"]) / 2), GLASS, bevel=0)
+    for j in range(r + 1):
+        z = SC["z"] + j * h - .06; box(m, (2.74, .24, .36), (0, -1.33, z), TAN, bevel=.015); box(m, (2.74, .05, .035), (0, -1.46, z + .165), TAN2, bevel=0)
+    # above the windows: a deep shadow, a beam, a blank wall with a grille at each end, and a rail
+    box(m, (2.72, .06, .40), (0, -1.20, H + .30), GLASS, bevel=0); box(m, (2.74, .34, .26), (0, -1.33, H + .58), TAN, bevel=.02)
+    box(m, (2.72, .10, 1.16), (0, -1.26, H + 1.28), TAN, bevel=0)
+    for i in range(6): box(m, (.018, .02, 1.12), (-.95 + i * .38, -1.315, H + 1.28), TAN2, bevel=0)
+    for s in (-1, 1):
+        box(m, (.26, .03, 1.12), (s * 1.22, -1.315, H + 1.28), GLASS, bevel=0)
+        for i in range(4): box(m, (.028, .05, 1.12), (s * (1.12 + i * .068), -1.335, H + 1.28), TAN2, bevel=0)
+    box(m, (2.74, .30, .16), (0, -1.33, H + 1.95), TAN, bevel=.015); box(m, (2.74, .12, .06), (0, -1.40, H + 2.13), TAN2, bevel=.01)
+    for x in (-.45, 0, .45): box(m, (.05, .05, .34), (x, -1.45, H + 2.16), "white", bevel=.01)
+    # tall piers at each corner, stepped, with a lower one outside them; ribs down every face, and a seam at each floor
+    def pier(x, y, sx, sy, z1, face):
+        box(m, (sx, sy, z1 - .25), (x, y, (z1 + .25) / 2), TAN, bevel=.02)
+        for ax, long, off in face:
+            k = max(2, round(long / .115))
+            for i in range(k):
+                q = -long / 2 + (i + .5) * long / k
+                box(m, (.030, .022, z1 - .34) if ax == "y" else (.022, .030, z1 - .34), (x + q, y + off, (z1 + .26) / 2) if ax == "y" else (x + off, y + q, (z1 + .26) / 2), TAN2, bevel=0)
+        z = SC["z"] + .34
+        while z < z1 - .2: box(m, (sx + .006, sy + .006, .022), (x, y, z), TAN3, bevel=0); z += h
+    for s in (-1, 1):
+        pier(s * 1.54, -.75, .36, 1.60, top, [("y", .36, -.805)])
+        pier(s * 1.84, -.42, .30, 1.70, top - .5, [("y", .30, -.855), ("x", 1.70, s * .155)])
+        pier(s * 1.84, 1.38, .30, 1.36, top - .25, [("x", 1.36, s * .155), ("y", .30, .685)])
+        pier(s * 1.54, 1.55, .36, 1.30, top, [("y", .36, .655)])
+        # the stairs between them, with one small window a floor
+        box(m, (.12, .30, top - 1.2), (s * 1.70, .57, top / 2 - .4), TAN3, bevel=0)
+        for j in range(r): box(m, (.04, .24, .34), (s * 1.77, .57, SC["z"] + (j + .5) * h - .06), GLASS, bevel=0)
     return m
 @hang
-def pane(): m = Model(); box(m, (SC["w"] - .07, .04, SC["h"] - .24), (0, 0, 0), "white", bevel=0, glow=1); return m
+def pane(): m = Model(); box(m, (SC["w"] - .035, .04, .42), (0, 0, 0), "white", bevel=0, glow=1); return m
 
 # ---------------------------------------------------------------- the lab
 def screen_(m, w, h, loc, color="led", rot=(0, 0, 0)): return box(m, (w, .02, h), loc, color, rot, 0, glow=1)
