@@ -1,0 +1,1351 @@
+# THE WORDS ON INDERJOT.ORG
+#
+# This is the only file you need to open to change what the home page and the field say.
+#
+#   heading: Write to me.        change what comes after the first colon, and leave the part before it alone
+#   - Dune | Frank Herbert       a list. Add, delete or reorder these lines as you like
+#     a long line can carry on   on the next one, as long as that one starts with a space or two
+#   {n} {hand}                   keep these. The page swaps them for a number or a word
+#   *slanted*  **bold**  [words](https://address)  and  //  with a space on each side for a new line
+#
+# A line starting with # is a note like this one. A mistake only loses the line it's on, never the page.
+# To check your work, open inderjot.org/?check or inderjot.org/field/?check
+
+
+# ---------- Home page: the bar at the top ----------
+[header]
+line: Inderjot Singh
+link 1: Where I started
+link 2: The question
+link 3: Work
+link 4: The name
+button: Get in touch
+
+
+# ---------- Home page: first screen ----------
+[top]
+above the title: Olathe, Kansas to Providence, Rhode Island
+heading: Technology is supposed to bridge the gap. *Who gets carried across, and who pays for the bridge?*
+text: I’m Indy. I grew up in Olathe, Kansas, in a low-income, single-parent home, and QuestBridge brought me to Brown.
+  I chase that question through electricity bills, campaign doors, student government, and software.
+button 1: Start where I started
+button 2: See the work
+scroll hint: Scroll for first light
+
+
+# ---------- Home page: the four facts ----------
+[facts]
+name 1: Brown University
+line 1: Class of 2029
+name 2: International & Public Affairs
+line 2: + Computational Justice (proposed independent concentration)
+name 3: QuestBridge Scholar
+line 3: How I got to Brown. Dream big.
+name 4: Olathe, Kansas
+line 4: The Sunflower State.
+line 5: Ad astra per aspera.
+
+
+# ---------- Home page: where I started ----------
+[start]
+heading: It started with my mom’s phone.
+text 1: I downloaded Duolingo on my mom’s phone so she could practice English. She had been in this country for more
+  than twenty years. I watched her face light up when she noticed she was getting better.
+text 2: That was technology doing what it promises. Then there was the rest of our life. The utility bills kept
+  climbing, the price of everything else climbed with them, and my mom took on a second job.
+text 3: I went to middle school right next to a big trailer park. Then a program I picked sent me to one of the
+  richest high schools in the city, predominantly white. Same city. I saw how much of a person’s life gets narrowed
+  before they ever get to choose.
+text 4: QuestBridge brought me to Brown. There was luck in that, and I know it. I want to help build a country where a
+  kid growing up poor doesn’t have to get lucky.
+
+
+# ---------- Home page: the question ----------
+[framework]
+heading: Who does technology serve, and who pays for it?
+text 1: I call the work of answering that **Computational Justice**. It asks how algorithms, data, and the power
+  plants and wires behind them hand out opportunity, and how to govern them so that where you’re born doesn’t decide
+  where you end up.
+text 2: “From birth, we are dealt a set of cards. Some start with a royal flush; others get an unwinnable hand.
+  There's no option to fold, only the hope that the river, the last card on the table, might somehow turn things
+  around. Yet no matter how hard some people swim against that current, a stacked deck decides the game before it
+  begins. My goal is to reshuffle the deck so anyone can build the life they dream of, regardless of the hand they
+  were born into.”
+source: Adapted from an essay I wrote in high school
+button 1: Stacked deck
+button 2: Reshuffled deck
+line 1: Across the table
+line 2: On the table
+line 3: You
+title: What I mean by Computational Justice
+text 3: Computing is the strongest tool people have ever built. It put an English teacher in my mom’s hand. It has
+  also gathered wealth and power into a few companies, in a country where the richest 1 percent now hold [nearly a
+  third of its
+  wealth](https://www.bloomberg.com/news/articles/2026-01-21/us-inequality-hits-postwar-high-as-wealth-of-the-richest-surges),
+  the most since World War II.
+text 4: I don’t believe poverty is a law of nature. People built the systems that produce it. I’m going to keep
+  working on them until fewer kids are born holding a losing hand.
+
+1 name: Computational Justice
+1 line: The framework
+1 text: How computational systems distribute opportunity, resources, and power, and how to design, evaluate, and
+  govern them so the circumstances of a person's birth don't decide their outcomes.
+
+2 name: Tech policy
+2 line: The means
+2 text: Rules for AI, chips, data, and the energy that runs all of it. A tool for getting there, not the goal itself.
+
+3 name: Governance
+3 line: The arena
+3 text: Where decisions about technology actually get made: legislatures, agencies, courts, utility commissions, and
+  the institutions people already belong to.
+
+4 name: Representation
+4 line: The requirement
+4 text: Governance only counts as just when the people bound by a decision have a say in it. Power should answer to
+  people.
+
+name 1: Computer science
+line 4: How the systems are built, and where they fail.
+name 2: Economics
+line 5: Who gains from computation, and who pays for it.
+name 3: Law & policy
+line 6: How the systems are held to account.
+name 4: Philosophy
+line 7: What justice actually requires of them.
+text 5: [See the coursework →](courses/)
+
+
+# ---------- Home page: the field that turns into one flower ----------
+[closer]
+line 1: one
+line 2: field
+text: Look closer. One flower is hundreds of seeds. *Picture each one as a person.*
+
+
+# ---------- Home page: the seed model ----------
+[model]
+heading: The same tool can close the gap or widen it. Try it.
+text 1: Each seed is one person, and its size is what they have. Turn up the technology. Then change who it answers
+  to, and watch the seeds at the edge.
+button 1: Owned by a few
+button 2: Governed in public
+line 1: How powerful the technology is
+line 2: of everything held by the top tenth
+line 3: how much more the top half holds than the bottom half
+text 2: Both versions have the same people and the same tool. Only the rules change, and people write the rules.
+note: This is a model to show the idea. It doesn’t use actual data.
+
+
+# ---------- Home page: work ----------
+[work]
+heading: What I’ve been working on
+title 1: Who pays for the cloud?
+details 1: Independent research, Jan–May 2026 · continuing in Prof. John Eason's Justice Policy Lab
+text 1: AI runs on electricity, and someone has to pay for the new power plants and grid upgrades. Using utility
+  commission filings and EIA, NREL, and IPUMS data, I compared what three Wisconsin utilities charged households from
+  2019 to 2024.
+text 2: All three rose about 24 to 26 percent. The one that serves the state’s data center corridor rose fastest after
+  2022 and ended up the most expensive.
+text 3: I couldn’t prove how much of that came from the data centers. Six years is a short window, and the records
+  that would settle it aren’t public. A family opening that bill can’t find out either.
+title 2: U.S. data center electricity demand
+source: Sources: Lawrence Berkeley National Laboratory, Shehabi et al. (Dec 2024) and Smith et al. (*2025 Update*,
+  published June 2026). Tap a bar to read it. Bars scaled to 843 TWh.
+title 3: Lectern
+details 2: Full-stack reading app · sole developer · December 2025
+text 4: I read a lot for class, so I built a tool that turns course readings into audio I can listen to on a walk.
+  It's an offline-capable web app you can install on a laptop or phone, with summaries, highlights, notes, and export
+  to Markdown and NotebookLM, running on Cloudflare Workers, D1, R2, and Queues.
+text 5: The server allows each request 10 milliseconds of compute, so Lectern cuts a long reading into pieces and
+  works through them in a queue. At the end of a semester it lets go of the audio and keeps the words. A suite of 99
+  checks caught the worst bug, where canceling a job halfway left broken records behind. I fixed it.
+made with: TypeScript · Cloudflare Workers · D1 (SQL) · R2 · Queues · service worker / PWA
+button 1: All
+button 2: Research
+button 3: Writing
+button 4: Building
+button 5: Organizing & leadership
+
+1 when: Spring 2027
+1 status: Upcoming
+1 title: Data center growth and the communities around it
+1 place: Justice Policy Lab, Prof. John Eason · Undergraduate Teaching & Research Award
+1 text: Prof. Eason’s lab studies where prisons get built and shut down. In spring 2027 I join its new project, which
+  turns to data centers. When something that big lands in a town, who pays?
+
+2 when: Fall 2026
+2 title: Energy-use primer for a tech ethics handbook
+2 place: Socially Responsible Computing Handbook (SRCH), Center for Technological Responsibility
+2 text: I wrote the primer on how much energy computing uses, and what making that electricity does to the
+  environment. Prof. Stephen Porder leads the handbook’s sustainability team and was my faculty lead. Prof. Suresh
+  Venkatasubramanian and Julia Netter direct the handbook.
+
+3 when: 2026–present
+3 title: [The US–China race to be the world's AI default →](us-china/)
+3 place: Brown Foreign Policy Initiative · Analyst
+3 text: Policy memos on chips, models, and which country's AI systems the rest of the world ends up running on.
+
+4 when: Spring 2026
+4 title: [Japan’s new economic phase →](https://brownforeignpolicy.com/publication-japan)
+4 place: White paper · Brown Foreign Policy Initiative · Analyst
+4 text: Tokyo wants to spend while its central bank raises rates. Seven of us wrote about what happens when those two
+  pull against each other, for Japan and for borrowing costs in the United States.
+
+5 when: Fall 2026
+5 title: [AI governance and the geopolitics of risk →](ai-governance/)
+5 place: Brown AI Safety Team · Governance Fellow
+5 text: I spent a semester comparing how governments try to keep powerful AI in check, the United States and China
+  included.
+
+6 when: 2026
+6 status: In progress
+6 title: Computational Justice: A Working Draft
+6 place: Theory paper
+6 text: Argues that once we have tools that can weaken the link between birth and outcome, failing to use them that
+  way becomes an injustice of its own.
+
+7 when: 2025
+7 title: [The Sunless Space →](writing/sunless-space/)
+7 place: POLS 1085, Injustice
+7 text: Iris Marion Young, Max Weber, Tommie Shelby, and a Star Wars show walk into a paper. I came out with a
+  different answer about who is responsible for injustice.
+
+8 when: 2026
+8 status: In progress
+8 title: What Is Computational Justice?
+8 place: Essay
+8 text: Argues for democratic authority over computing infrastructure.
+
+9 when: 2026
+9 status: In progress
+9 title: The Sunflower Model
+9 place: Essay
+9 text: On absorbing widely and committing narrowly, in a life and in a representative.
+
+10 when: 2025
+10 title: [Lectern, a reading app that talks ↑](#lectern)
+10 place: TypeScript · Cloudflare Workers, D1, R2, Queues · solo
+10 text: Turns course readings into audio. The details are above.
+
+11 when: 2026
+11 status: In progress
+11 title: The Anomaly, an open-world 3D RPG
+11 place: Luau · solo
+11 text: A playable open-world core engine with modular gameplay systems and mechanics.
+
+12 when: 2026–present
+12 title: Brown Dining Planner
+12 place: Python · solo
+12 text: Parses Brown's daily dining hall menus and builds personalized, calorie-targeted meal plans.
+
+13 when: 2025
+13 title: Indy, a 2D game built from scratch
+13 place: Java and JavaFX · solo
+13 text: A top-down arena game with no game engine under it. I wrote the physics myself and held it at 60 frames per
+  second. The assignment was already named Indy, so I had to.
+
+14 when: 2026
+14 title: Alex Bores for Congress
+14 place: Fellow and Events Officer · New York
+14 text: He wrote New York’s RAISE Act on AI safety. I called voters, knocked on doors, and ran events for his NY-12
+  primary.
+
+15 when: 2026
+15 title: Training student organizers
+15 place: QuitGPT · Organizing Trainer · Washington, DC
+15 text: In June I went to New York for a training on how to train people. We spent the summer meeting online and
+  writing the curriculum. In December we held the conference, where I helped 150+ students learn to build power and
+  run campaigns on their own campuses.
+
+16 when: 2026
+16 title: Speakers and Events Director
+16 place: Brown College Democrats
+16 text: I run our speaker events and debates. For the 2026 elections I also took 20+ students to canvass in Michigan.
+  I got the housing and the cars, did a lot of the driving, and planned what we did once we got there.
+
+17 when: 2026–2027
+17 title: Chair of Student Activities
+17 place: Undergraduate Council of Students · elected
+17 text: I represent 450+ student organizations to the administration, and I overhauled how clubs get recognized and
+  funded.
+
+18 when: 2023–2025
+18 title: Founder, DECA chapter
+18 place: Olathe Northwest High School
+18 text: Started the chapter and grew it to 60+ members who placed consistently at competitions.
+
+19 when: 2021–2025
+19 title: Policy debate
+19 place: Olathe Northwest High School · State qualifier
+19 text: Where I picked up my research habits.
+
+show more: Show {n} more
+show less: Show less
+
+
+# ---------- Home page: the chart. The bars themselves don’t change when you change these words. ----------
+[chart]
+timeline tab: Over time
+
+2014 label: 2014
+2014 number: 58 TWh
+2014 note: Demand stayed close to flat for years. Cloud computing kept growing, but the machines got more efficient at
+  about the same pace (Shehabi et al., 2024).
+
+2023 label: 2023
+2023 number: 176 TWh · 4.4%
+2023 note: About three times the 2014 figure, and 4.4% of all U.S. electricity. Servers packed with AI chips are a big
+  part of why (Shehabi et al., 2024).
+
+2024 label: 2024
+2024 number: 192 TWh · 4.7%
+2024 note: Up 14% in a single year. This is the latest year in the lab’s data (Smith et al., 2026).
+
+2028 label: 2028 (proj.)
+2028 number: 464 TWh
+2028 note: The lab’s main estimate. Its earlier report, from 2024, expected somewhere between 325 and 580.
+
+2030 label: 2030 (proj.)
+2030 number: 649 TWh · 11.8%
+2030 note: The lab’s main estimate, inside a range of 521 to 843. Data centers would use 11.8% of U.S. electricity and
+  make up a third of all the growth in demand from 2024 to 2030.
+
+scenarios tab: 2030 scenarios
+
+low label: Low end
+low number: 521 TWh · 9.5%
+low note: What happens if everything holds demand down at once: fewer chips shipped, chips retired sooner, and more
+  work moved into large, efficient data centers.
+
+cons label: Larger data centers
+cons number: 578 TWh · 10.5%
+cons note: What happens if more work moves into the largest data centers, which spend less power on cooling. It cuts
+  2030 demand by 10.8%.
+
+ref label: Main estimate
+ref number: 649 TWh · 11.8%
+ref note: The lab’s main estimate for 2030, based on how many AI chips are being shipped and how much power they draw.
+
+inf label: AI use takes more power
+inf number: 782 TWh · 14.2%
+inf note: What happens if running AI models takes more power than expected. No other single change adds as much:
+  20.6%.
+
+high label: High end
+high number: 843 TWh · 15.3%
+high note: What happens if everything pushes demand up at once. The more that gets built, the bigger the risk that
+  families end up paying for it on their electric bills.
+
+
+# ---------- The five questions, on the home page and in the field ----------
+[questions]
+heading: Five questions I keep coming back to
+text: I don't have these figured out yet. They come up in my classes and research, and I expect my senior thesis to
+  take on at least one of them.
+
+1 name: Technofeudalism, or just capitalism?
+1 line: Have the owners of AI’s machines become new lords who collect rent, or is this capitalism with better tools?
+  How should an economy work when its newest tools hand more power to the people who already own the most?
+
+2 name: Concentration or safety?
+2 line: A few labs are easier to watch. Power is safer spread out. Can we have both?
+2 link: My test case: AI governance →
+
+3 name: The firm or the state?
+3 line: If governments help build the machines and share the profits, is more governance a cure or part of the
+  problem?
+3 link: My test case: US–China compute →
+
+4 name: Ownership or design?
+4 line: Does the harm come from who owns a system, or from how it was built and used?
+
+5 name: Outcomes or voice?
+5 line: If a decision leaves people better off but nobody asked them, was it just? And when what helps a family in
+  Wisconsin isn’t what helps a family across the world, whose good counts?
+
+name: Walk the field
+line: I planted these five in a field of sunflowers. Go find them.
+
+
+# the same questions, but these links only show in the field
+[field questions]
+heading: Five questions I keep coming back to
+1 link: See the same tool under two sets of rules →
+4 link: A paper I wrote: The Sunless Space →
+5 link: What I found in Wisconsin: Who pays for the cloud? →
+
+
+# ---------- Home page: where this is going ----------
+[next]
+heading: Where this is going
+text 1: I’m working out whether Computational Justice can become a concentration of its own at Brown. I haven’t
+  settled that yet. The question comes with me either way.
+text 2: After Brown I want to work in or near government, likely by way of law school. The rules for this technology
+  are being written now, and most of the people who will live under them won’t be in the room.
+text 3: I don’t know yet which desk will be mine. I know whose bill will be on it.
+
+
+# ---------- Home page: the name ----------
+[name]
+heading: In Punjabi, I read my name as rain's light.
+line 1: Inder
+meaning 1: ਇੰਦਰ · from Sanskrit Indra
+text 1: In Sikh and Punjabi naming tradition, a title for God or the Lord. Its Vedic root is Indra, king of the
+  heavens and god of rain, thunder, and lightning.
+line 2: jot
+meaning 2: ਜੋਤ · from Sanskrit jyoti
+text 2: Light, or a flame. Put together, the name is usually translated as “God's light.”
+line 3: rain's light
+meaning 3: how I also read it
+text 3: A sunflower needs both rain and light to grow, and I grew up in the Sunflower State. That’s why it’s my mark.
+text 4: Rain and light are also how I think about my work. Good policy and governance are a lot like the weather: you
+  mostly notice them when they fail, and when they work, other people get room to grow. I'd rather help make those
+  conditions than be the flower.
+text 5: Most people just call me **Indy**. Yes, like Indiana Jones.
+
+
+# ---------- Home page: about ----------
+[about]
+heading: From the Sunflower State to Providence
+text 1: I care a lot, probably more than is convenient sometimes, about people stuck carrying weight they never asked
+  for. That’s what pushed me toward public policy.
+text 2: A neighbor’s kindness can get a family through the week, and I never want to live somewhere without it. We
+  need that same empathy in how we govern. Radical love, even. The people writing the rules should have to stand in
+  the shoes of the people living under them.
+text 3: I also like making things, not just writing papers about them, whether that’s a framework for my
+  concentration, a reading app I use for class every day, or games coded from scratch.
+text 4: I speak English, Punjabi, Hindi, and Spanish, and I’m learning Mandarin.
+
+1 name: Dignity
+1 line: Everyone deserves respect just for being a person.
+
+2 name: Fix the cause
+2 line: Direct relief eases suffering now, and it matters. My own work is on the economic and technological structures
+  that keep producing that suffering.
+
+3 name: Accountability
+3 line: People who hold power over others should have to answer to them.
+
+4 name: Honesty
+4 line: I'd rather say the true thing than the convenient one, and politics is where that's hardest.
+
+5 name: Curiosity
+5 line: Most things are more complicated than they first look. I try to stay interested in why.
+
+title 1: Off the clock
+name 1: Boxing and bodybuilding
+line 1: They keep me disciplined.
+name 2: Making and playing games
+line 2: The Anomaly, Indy, and more hours of Brawl Stars than I'd like to admit.
+name 3: Lego, comics, and Star Wars figures
+line 3: Marvel and DC comics, Lego sets, and Star Wars figures on the shelf.
+name 4: Music
+line 4: I like to sing, a lot. I want to learn piano and guitar.
+title 2: Shows I keep coming back to
+name 5: Andor
+line 5: The best political writing in Star Wars. I built a political theory paper around it.
+name 6: Mr. Robot
+line 6: One company owns the systems everyone depends on. The show is about what it costs to fight that.
+name 7: Vinland Saga
+line 7: Thorfinn starts out wanting revenge and ends up strong enough to be gentle. I think about that a lot.
+
+
+# ---------- Home page: contact ----------
+[contact]
+heading: Write to me.
+text 1: If you’re working on any of this, I’d like to hear about it. If you think I got part of this page wrong, I’d
+  like to hear that too. Email is best.
+text 2: And if you’re a kid in a town like Olathe, wondering whether any of this is for you, it is. Write to me too.
+link 1: Email
+line 1: inderjot_nijjar@brown.edu
+link 2: LinkedIn
+line 2: linkedin.com/in/inderjots
+link 3: GitHub
+line 3: github.com/inderjotnijjar
+link 4: Résumé
+line 4: Read online or save as PDF
+small print: Inderjot Singh is the name I go by. My legal name, on transcripts and official documents, is Inderjot
+  Nijjar.
+
+
+# ---------- Home page: the bottom ----------
+[footer]
+quote: “To wake up is to accept the burden of the fight, knowing that whether or not we see the sunrise, refusing to
+  sleep is the only thing that guarantees it will come.”
+source: From “[The Sunless Space](writing/sunless-space/),” a paper I wrote for POLS 1085 (2025)
+text: © 2026 Inderjot Singh // inderjot.org
+
+
+# ---------- The card table, on the home page and in the field ----------
+[cards]
+stacked opening: They were dealt a royal flush. You weren’t. There’s one card left to come.
+fair opening: Same game, and nobody touched the deck. One card left to come.
+turn: Turn the river
+another: Try another river
+again: Deal again
+reshuffle: Reshuffle the deck
+no river: You have {hand}. There were {cards} cards the river could have been, and none of them wins.
+you win: You have {hand}. You win this one.
+they win: They have {hand}. They win this one.
+split: You split it.
+won: Won {wins} of {hands}
+split count: , split {splits}
+hand 1: a high card
+hand 2: a pair
+hand 3: two pair
+hand 4: three of a kind
+hand 5: a straight
+hand 6: a flush
+hand 7: a full house
+hand 8: four of a kind
+hand 9: a straight flush
+
+
+# ==================== THE FIELD ====================
+
+# ---------- Opening screen, buttons and menu ----------
+[field]
+title: Walk the field
+intro: I planted the five questions I keep coming back to. Walk up to one and it opens. There’s more out there if you
+  wander.
+start: Start walking
+sunflower: Sunflower
+bear: Bear
+both: Both
+sound on: Sound on
+sound off: Sound off
+menu: Menu
+back to the site: Back to the site
+back: Back
+read as a list: Read as a list
+read: Read
+back to the field: Back to the field
+jump: Jump
+hint walk: or hold the mouse to walk
+hint run: run
+hint jump: jump
+hint menu: menu
+hint touch: Drag to walk, tap to jump
+toll: Toll: 10 raindrops
+counter: {n} of 5
+look: Look
+no picture: Your browser can’t draw the field, so here is what’s planted in it.
+
+[field menu]
+controls: Controls
+outfit: Outfit
+achievements: Achievements
+questions: Go to a question
+walk: Walk. Arrow keys or holding the mouse work too.
+run: Run
+jump: Jump. Press it again in the air to flip.
+act: Do the thing in front of you
+switch: Switch who you are
+lantern: Back to the last lantern you passed
+menu: This menu
+drag name: Drag
+drag: Walk, or run if you drag further
+tap name: Tap
+tap: Jump
+last lantern: Back to the last lantern
+tidy: Put everything back
+thanks: This field is inspired by [Bruno Simon](https://bruno-simon.com).
+start over: Start my achievements over
+empty closet: Nothing yet. Things you find out there end up here.
+not found: Not found yet
+achievement: Achievement
+
+[field ending]
+heading: Good morning.
+text: That’s all five questions, and I don’t have the answers yet. If you’re working on one of them, I’d like to hear
+  about it.
+rain some: You gathered {n} drops of rain on the way.
+rain all: You gathered every drop of rain.
+write: Write to me
+stay: Keep walking
+
+
+# ---------- Things you can wear ----------
+[field outfit]
+cape: Red cape
+fedora: Brown hat
+tophat: Top hat
+strawhat: Straw hat
+headphones: Headphones
+mask: Mask
+sweater: Sweater
+jacket: Yellow jacket
+saber: What was in the rock
+claws: What was in the stump
+shoes: Silver shoes
+bike: Bicycle
+board: Silver board
+aura: Whatever that was
+
+
+# ---------- The papers that open over the field ----------
+[field papers]
+table: The river
+across: Across the table
+on the table: On the table
+you: You
+bruno top: Thank you, Bruno
+bruno heading: I drove his first.
+bruno text: Bruno Simon built a small world you can drive a truck around, and he shares how he made it. I lost track
+  of time in it, then wanted a place like that for my own questions.
+bruno link: Drive around Bruno’s
+shelf top: The bookshelf
+books: Favorite books
+goodreads: [More on Goodreads](http://goodreads.com/inderjot)
+comics: Favorite comics
+picture books: And the ones that came first
+push: Push one off the shelf
+screen top: Movie night
+movies: Favorite movies
+shows: Favorite shows
+anime: Favorite anime
+grew up on: What I grew up on
+toys top: The toy box
+games: Favorite games
+heroes: Favorite heroes
+characters: Favorite characters
+pokemon: Favorite Pokémon
+rest: And a few more
+not all: Favorites, not everything.
+
+# ---------- Favorites. One per line. Anything after | shows in lighter type. ----------
+[books]
+- Dune | Frank Herbert
+- Project Hail Mary | Andy Weir
+- Dark Matter | Blake Crouch
+- 1984 | George Orwell
+- Meditations | Marcus Aurelius
+- The Hate U Give | Angie Thomas
+- And Still We Rise | Miles Corwin
+- Wonder | R. J. Palacio
+- Number the Stars | Lois Lowry
+- Bridge to Terabithia | Katherine Paterson
+- Old Yeller | Fred Gipson
+- The Skinjacker trilogy | Neal Shusterman
+- Warriors | Erin Hunter
+
+[comics]
+- Uncanny X-Men
+- New X-Men
+- The New Mutants
+- Age of Apocalypse
+- Avengers vs. X-Men
+
+[picture books]
+- Elephant & Piggie | Mo Willems
+- If You Give a Mouse a Cookie | Laura Numeroff
+
+[movies]
+- Interstellar
+- Avengers: Age of Ultron
+- Avengers: Infinity War
+- Avengers: Endgame
+- Black Panther
+- Spider-Man: Into the Spider-Verse
+- The Prestige
+- Star Wars
+- The Lego Movie
+- The Lego Batman Movie
+- Superman, Batman and Spider-Man
+- Anything with Shah Rukh Khan
+- Anything with Akshay Kumar
+- Whiplash
+- Parasite
+- Memento
+- Her
+- Blade Runner
+- Blade Runner 2049
+- The Big Short
+- Fight Club
+- Taxi Driver
+- Drive
+- Joker
+- Southpaw
+- Once Upon a Time in Hollywood
+
+[shows]
+- VisionQuest
+- Andor
+- Mr. Robot
+- Daredevil
+- X-Men | 1992
+- Avatar: The Last Airbender
+- Adventure Time
+- SpongeBob SquarePants
+- Key & Peele
+
+[grew up on]
+- Regular Show
+- Courage the Cowardly Dog
+- Ed, Edd n Eddy
+- Dexter’s Laboratory
+- The Powerpuff Girls
+- Tom and Jerry
+- Looney Tunes
+- Scooby-Doo
+- Total Drama
+- Johnny Test
+- The Amazing World of Gumball
+- Teen Titans
+- Ben 10
+- Codename: Kids Next Door
+- Gravity Falls
+- Phineas and Ferb
+- Kim Possible
+- Wizards of Waverly Place
+- The Suite Life of Zack & Cody
+- Jessie
+- iCarly
+- The Fairly OddParents
+
+[anime]
+- Naruto
+- Dragon Ball
+- Hunter x Hunter
+- Vinland Saga
+- Cyberpunk: Edgerunners
+- Fullmetal Alchemist: Brotherhood
+- Attack on Titan
+- Frieren
+- Jujutsu Kaisen
+- One Punch Man
+- Mob Psycho 100
+- JoJo’s Bizarre Adventure
+- Bleach
+- Death Note
+- Cowboy Bebop
+- Mashle
+- A Silent Voice
+
+[games]
+- Super Mario Galaxy | both of them
+- Brawl Stars
+- Minecraft
+- Assassin’s Creed
+- Super Mario Bros.
+- Super Smash Bros.
+- Donkey Kong Country
+- Mario Kart Wii
+- Mario Super Sluggers
+- Wii Sports
+- Marvel Contest of Champions
+- Marvel Super Hero Squad
+- The Battle Cats
+- Clumsy Ninja
+
+[heroes]
+- Wolverine
+- Superman
+- Batman
+- Spider-Man
+- Green Lantern
+- Black Panther
+- Silver Surfer
+- Martian Manhunter
+- Daredevil
+- Shazam
+- The Flash
+- Nightwing
+- Nightcrawler
+- Moon Knight
+- Deadpool
+
+[characters]
+- Goku
+- Gogeta | then Vegito
+- Onslaught
+- Spike
+- Diddy Kong
+- Funky Kong
+- Rey Mysterio
+
+[pokemon]
+- Marshadow
+- Zeraora
+- Lucario
+- Zoroark
+- Mewtwo
+- Greninja
+- Raichu
+- Chesnaught
+- Hawlucha
+- Cubone
+- Teddiursa
+- Snorlax
+- Scizor
+- Zekrom
+- Entei
+- Regirock
+- Registeel
+- Groudon
+- Kyogre
+- Rayquaza
+- Palkia
+- Zygarde
+- Deoxys | every form
+- Celebi
+- Jirachi
+- Manaphy
+- Darkrai
+- Arceus
+
+[rest]
+- Tigers
+- Peregrine falcons
+- Monkeys
+- Reese’s
+- Oreos
+
+
+# ---------- Achievements. name, how to get it, and what it says once you have it. ----------
+[achievements]
+group field: Around the field
+group home: Home, school and work
+group movies: Movies
+group comics: Comics
+group shows: Shows and anime
+group games: Games and toys
+
+morning name: Good morning
+morning how: Open all five questions.
+morning got: Five open. None of them answered.
+
+drops name: Every drop
+drops how: Gather all the raindrops.
+drops got: Fifty for fifty.
+
+bridge name: Carried across
+bridge how: Cross the bridge.
+bridge got: Somebody had to build it.
+
+rain name: Rain’s light
+rain how: Make it rain.
+rain got: Inder, then jot.
+
+lanterns name: Every color
+lanterns how: Light all seven lanterns.
+lanterns got: The White Lantern takes all seven.
+
+wish name: Make a wish
+wish how: Blow every dandelion.
+wish got: Twelve wishes. I hope you gave a few away.
+
+astra name: Ad astra
+astra how: Get as high as you can.
+astra got: Ad astra per aspera.
+
+current name: Against the current
+current how: Swim upriver.
+current got: Most people take the bridge.
+
+overboard name: Overboard
+overboard how: Send something down the river.
+overboard got: It floats.
+
+grass name: Touch grass
+grass how: Stand still for half a minute.
+grass got: You did nothing for a while. Good.
+
+edge name: The edge
+edge how: Walk until the fence stops you.
+edge got: Eren was sure the sea was past the walls.
+
+flush name: Royal flush
+flush how: Find five cards hidden around the field.
+flush got: It’s easier when somebody hands you these.
+
+deal name: Fair deal
+deal how: Win a hand at the table by the river.
+deal got: Reshuffling helped.
+
+both name: Both at once
+both how: Stand between the two stones and get the pose right.
+both got: Not one or the other. Ask Gogeta.
+
+vase name: Fifteen in a vase
+vase how: Finish the painting.
+vase got: Van Gogh hung his for a friend who was coming to stay.
+
+all name: All of it
+all how: Find everything else.
+all got: That’s the whole field. There’s a real one outside.
+
+gates name: Both ways
+gates how: Walk in through the brick gates, then back out.
+gates got: Once when you arrive. Once when you graduate.
+
+bruno name: The other Bruno
+bruno how: Find the little red truck.
+bruno got: One of them has fur.
+
+shoes name: No place like it
+shoes how: Follow the yellow bricks and try something on.
+shoes got: Dorothy’s were silver in the book.
+
+sweater name: Ever true
+sweater how: Borrow something from the bronze bear.
+sweater got: Strength, courage, endurance, and a sweater. Go Bruno.
+
+tower name: Fourteenth floor
+tower how: Clear a row in the library windows.
+tower got: Tech House really played Tetris on the SciLi in 2000.
+
+dhol name: Dhol
+dhol how: Play the drum in the mustard field.
+dhol got: Try standing still.
+
+hello name: Five hellos
+hello how: Say hi to the scarecrow until it runs out of ways to answer.
+hello got: Still working on the fifth.
+
+door name: Canvasser
+door how: Knock on a door. Then knock again.
+door got: A lot of the job is standing on a porch.
+
+rally name: Another sunrise
+rally how: Take the mic.
+rally got: And the one after that.
+
+bus name: Fast and free
+bus how: Catch the bus.
+bus got: Thanks, Zohran.
+
+porch name: More perfect
+porch how: Try the radio, the hat and the jacket on the porch.
+porch got: FDR had the radio, Lincoln had the hat, and the tan suit was fine.
+
+asked name: Who asked?
+asked how: Talk to all three machines.
+asked got: Clippy offered. The Iron Giant chose. HAL decided.
+
+shelf name: Well read
+shelf how: Find the bookshelf.
+shelf got: The ones that stuck.
+
+piano name: Learning piano
+piano how: Play all eight keys.
+piano got: Guitar’s next.
+
+ring name: Ten rounds
+ring how: Hit the bag ten times.
+ring got: Same time tomorrow.
+
+sundae name: One too many
+sundae how: Keep adding toppings.
+sundae got: The first eight were fine.
+
+gathering name: The gathering
+gathering how: Sit with the cats.
+gathering got: ThunderClan saved you a spot. The one in the bear ears is new.
+
+picnic name: Just right
+picnic how: Try everything on the blanket.
+picnic got: One of them smelled like strawberries.
+
+movies name: Movie night
+movies how: Find the screen in the south field.
+movies got: Everybody gets a seat.
+
+stay name: Behind the bookcase
+stay how: Push a book off the shelf.
+stay got: Murph was right about the ghost.
+
+prestige name: The prestige
+prestige how: Keep throwing the switch.
+prestige got: Tesla’s machine works. That’s the problem.
+
+saber name: Kyber
+saber how: Pick up what someone left in the rock.
+saber got: Some Jedi left it in a rock. Wrong legend, right sword.
+
+wake name: Morning on Ferrix
+wake how: Strike the steel in the bell tower.
+wake got: The whole town heard that. Cassian too.
+
+indy name: The golden seed
+indy how: Take it. Then run.
+indy got: The hat’s yours now, Dr. Jones.
+
+arms name: You know the pose
+arms how: Stand in the mustard and open your arms.
+arms got: Shah Rukh Khan does it better. He always does.
+
+carp name: Bread for the carp
+carp how: Feed the fish from the bridge.
+carp got: See you Tuesday, Shoko.
+
+lego name: Barefoot
+lego how: Step on the wrong thing.
+lego got: Everything was awesome until that one.
+
+strings name: No strings
+strings how: Cut the last one.
+strings got: Ultron would be proud. Don’t tell Tony.
+
+cape name: Kansas kid
+cape how: Something landed in the south field. Find it.
+cape got: Clark Kent’s from Kansas too.
+
+bat name: Very, very dark gray
+bat how: Switch on the lamp made of bricks.
+bat got: Lego Batman says it’s his best one yet.
+
+web name: Thwip
+web how: Bounce on the web three times.
+web got: Your friendly neighborhood sunflower.
+
+offbeat name: Offbeat
+offbeat how: Take the headphones off the sunflower.
+offbeat got: Miles doesn’t know all the words either.
+
+claws name: Three scratches
+claws how: Pull something out of the stump.
+claws got: Easy, bub. Logan’s going to want those back.
+
+planks name: Same boat
+planks how: Replace every plank.
+planks got: So which boat is it now? Theseus asked. So did Vision.
+
+listen name: Eyes closed
+listen how: Borrow the cane and listen.
+listen got: Matt Murdock hears the rain like this.
+
+herald name: Herald
+herald how: Ride the silver board across the river.
+herald got: That’s the Silver Surfer’s board. Galactus isn’t far behind.
+
+fourth name: Fourth wall
+fourth how: Step through the red frame.
+fourth got: Deadpool’s been talking to you this whole time.
+
+tea name: White lotus
+tea how: Sit down for tea.
+tea got: Uncle Iroh says it’s better shared.
+
+adventure name: What time is it?
+adventure how: Ask the sundial.
+adventure got: Finn and Jake already knew.
+
+stop name: Five seconds
+stop how: Stop time.
+stop got: Dio got nine.
+
+trade name: Equivalent exchange
+trade how: Make a trade inside the circle.
+trade got: You gave up one body and got another. Ed and Al wouldn’t recommend it.
+
+dash name: Arms back
+dash how: Run flat out for five seconds.
+dash got: It isn’t faster. Naruto does it anyway.
+
+bike name: No license
+bike how: Find the bicycle and ride it.
+bike got: Mumen Rider loses, and he still shows up.
+
+pineapple name: Nobody’s home
+pineapple how: Swim out to the pineapple.
+pineapple got: SpongeBob’s at work.
+
+sword name: No enemies
+sword how: Find the sword and leave it where it is.
+sword got: Thorfinn got strong enough to be gentle.
+
+friend name: Hello, friend
+friend how: Put a coin in the arcade machine.
+friend got: Mr. Robot turned everything off.
+
+saturday name: Saturday morning
+saturday how: Flip through every channel.
+saturday got: Cartoon Network, then Boomerang, then five more minutes.
+
+over name: Past nine thousand
+over how: Power up until the gauge breaks.
+over got: Vegeta’s going to need a new scouter.
+
+mimic name: One percent
+mimic how: Open the chest.
+mimic got: Frieren would open the next one too.
+
+tickets name: Two tickets
+tickets how: Find the jacket by the paper moon.
+tickets got: David’s jacket. Lucy’s moon.
+
+ropes name: Area code
+ropes how: Swing through the ropes.
+ropes got: Six one nine. Rey Mysterio makes it look easy.
+
+planet name: Around the galaxy
+planet how: Run around the smallest planet.
+planet got: Mario does this without getting dizzy.
+
+cheat name: Cheat code
+cheat how: Up, up, down, down. You know the rest.
+cheat got: Contra gives you thirty lives for that.
+
+gems name: Gem grab
+gems how: Hold ten gems until the count runs out.
+gems got: Nobody jumped the wall this time. Spike’s star player.
+
+cube name: First night
+cube how: Punch the square tree.
+cube got: Minecraft rules. Wood first, then somewhere to hide.
+
+stoop name: Leap of faith
+stoop how: Climb the lookout. Step off.
+stoop got: Ezio never misses the hay. Neither does the falcon.
+
+shortcut name: Warp zone
+shortcut how: Go down the pipe.
+shortcut got: Mario takes this one to work.
+
+tall name: Tall grass
+tall how: Walk through it until something walks back.
+tall got: That was Zeraora, and Marshadow was in your shadow the whole time.
+
+snore name: Road block
+snore how: Play the flute for whoever’s asleep on the path.
+snore got: It only moves for music.
+
+rhythm name: Without rhythm
+rhythm how: Start the thumper. Get off the sand.
+rhythm got: Paul Atreides walks better than you do. The worm noticed.
+
+
+# ---------- What you can do, and what gets said when you do it ----------
+[field levers]
+- Pull the plug | Plug it back in
+- Share the light | Gather the light
+- Tip the scale | Tip it back
+- Open the shades | Close the shades
+- Switch on the servers | Switch them off
+
+[field things]
+cape: Put it on
+cape back: Hang it back up
+fly: Hold Space to fly.
+fly touch: Hold Jump to fly.
+gates in: Not in Kansas anymore.
+gates out: There’s no place like it.
+card table: Take a seat
+card: {card} of hearts. {n} to go.
+card 1: Ten
+card 2: Jack
+card 3: Queen
+card 4: King
+card 5: Ace
+well: Make it rain
+seed: Take the golden seed
+seed run: Run.
+flat: Flattened. The seed’s back where it was.
+bag: Hit the bag
+bag again: Hit it again ({n})
+piano quiet: Turn the sound on for this one.
+topping: Add a topping
+topping more: Add another
+sword: Leave it, and plant wheat
+steel: Ring in the day, like on Ferrix
+coin: Insert coin
+coin says: Hello, friend. Elliot says hi.
+hello: Say hi
+knock: Knock
+knock again: Knock again
+truck: Whose truck is this?
+ow: Ow.
+lantern: Light it
+lantern 1: Rage
+lantern 2: Greed
+lantern 3: Fear
+lantern 4: Will
+lantern 5: Hope
+lantern 6: Compassion
+lantern 7: Love
+dhol: Play the dhol
+arms: Open your arms
+screen: Movie night
+tea: Share some tea
+tea says: Jasmine. Iroh made it.
+time: What time is it?
+time says: Adventure time.
+stop: Stop time
+rock: Pick it up
+rock back: Put it back
+trade: Make a trade
+switch: Throw the switch
+switch says: Another hat. Nobody’s sure whose.
+switch after: Which one’s yours?
+bike: Take the bike
+bike off: Hop off
+books: Look through the books
+push says: The second hand moves.
+pineapple: Knock on the pineapple
+pineapple says: Nobody’s home. SpongeBob must be at the grill.
+carp: Feed the carp
+lamp: Switch it on
+mic: Take the mic
+bus: Catch the bus
+bus north: No fare. Doors open on the north side.
+bus south: Back where you started, for free.
+shoes: Try them on
+shoes back: Put them back
+shoes says: Three clicks. Go on.
+sweater: Borrow the sweater
+sweater back: Give it back
+tower: Light the windows
+tower drop: Drop it
+tower says: Fourteen floors. Aim for the middle.
+tower full: That’s the roof. From the top.
+paint: Add one more
+paint done: Stand back and look
+paint says: Yellow on yellow on yellow.
+lawn: Plant one
+lawn says: Crazy Dave would be proud.
+cats: Sit with them
+phones: Take the headphones
+phones back: Put them back
+flute: Play the flute
+flute says: It rolled over.
+pose 1: Three steps in
+pose 2: Arms over
+pose 3: Touch fingertips
+pose says 1: Mirror each other.
+pose says 2: Same angle. Don’t laugh.
+pose says 3: That’s how Goku and Vegeta do it.
+charge: Power up
+charge 1: The rocks are floating.
+charge 2: That’s not even all of it.
+charge 3: The needle’s gone.
+cube: Punch it
+cube says: You need a table for that.
+climb: Climb
+climb says: Step off the end.
+pipe: Go down
+pipe says: You smell like a basement.
+thumper: Set it going
+thumper says: Get off the sand. Shai-Hulud’s coming.
+chest: Open it
+chest says: It’s dark in here.
+jacket: Try it on
+jacket back: Leave it on the chair
+ropes: Swing through
+mask: Take the mask
+mask back: Hang it back up
+frame 1: You could’ve walked around it.
+frame 2: There’s no wall here. Why did you use the door?
+frame 3: I can see your cursor.
+frame 3 touch: I can see your thumb.
+cane: Close your eyes
+board: Get on the board
+board off: Step off
+claws: Pull it out
+claws back: Put it back
+plank: Replace a plank
+plank last: Replace the last plank
+string: Cut a string
+string last: Cut the last one
+string says: It’s looking at you.
+grass 1: Something moved.
+grass 2: Stripes?
+grass 3: It looked like your shadow.
+gems lost: Dropped them. Try again.
+gems count: {n}
+gems: {n} of 10
+toys: Open the toy box
+monkey: Offer a hat
+monkey says: It’s keeping that. Diddy Kong started a trend.
+planet: Hop up
+planet down: Hop down
+planet says: Pick a direction.
+lunch: Stack the lunchboxes
+
+[field hellos]
+- Hello!
+- ਕਿੱਦਾਂ? (Kiddan?)
+- नमस्ते! (Namaste!)
+- ¡Hola!
+- 你好! (Nǐ hǎo!)
+
+[field knocks]
+- Nobody answers.
+- A light moves in the window.
+- “Who is it?”
+
+# button | what happens. These go in order, and you can add more.
+[field picnic]
+- Try the honey | Pooh’s on his second jar.
+- Try the noodles | Po made too many. On purpose.
+- Smell the strawberry | Don’t trust it.
+- Pick up the stick | Teddy Roosevelt left it. Speak softly.
+- Stack the lunchboxes | Grizz, then Panda, then Ice Bear.
+
+# the porch, and the old radio by the three machines. Change show to off to take both out of the field
+[field porch]
+show: on
+- Turn on the radio | FDR’s on. The whole street went quiet.
+- Look inside the hat | Lincoln kept his mail in here.
+- Admire the jacket | Obama wore tan. It looked fine.
+old radio: Turn the dial
+old radio says: “…public policy could itself become the captive of a scientific-technological elite.” Eisenhower, 1961.
+
+[field channels]
+- Turn on the TV | It’s 1992, and the X-Men theme’s already stuck in your head.
+- Next channel | Mordecai and Rigby are supposed to be raking those.
+- Next channel | Phineas and Ferb, day one of a hundred and four.
+- Next channel | Kids Next Door. No grown-ups past the ladder.
+- Next channel | Eddy says a quarter gets you all three.
+- Next channel | Seven Dragon Balls, one wish, and Goku wants lunch.
+- Next channel | Jump on it, Mario. No, on it.
+- Next channel | Smash Bros. First one off the edge loses.
+- Next channel | That’s all that’s on.
+
+[field rug]
+- Pick up the cookie | If you give it to the mouse, he’ll want milk.
+- Pour the milk | Now he’ll want a straw.
+- Open the picture book | Gerald’s worried. Piggie isn’t.
+- Flip open the DS | Two screens. The battery light’s red.
+- Wake up the iPad | Contest of Champions. Energy’s full again.
+
+# the chalkboard outside the library. Button | what the teacher says.
+[field attendance]
+- Take a seat | New teacher. Okay, A-A-Ron?
+- You mean Aaron? | It says A-A-Ron. I’m looking right at it.
+- Aaron’s here | Tim-O-Thee?
+- Timothy’s here too | Then Tim-O-Thee can tell me himself.
+- And me? | In-der-JOT. Like you’re taking notes.
+- It’s Indy | In-DYE. Got it. Like the color.
+
+# three machines. The last one leads to a question.
+[field helper]
+- Say hello | You look like you’re crossing a field. Want a hand?
+- Yes, please | Bridge is south. I’ll keep a light on.
+- Thank you | That’s the whole job.
+
+[field digger]
+- Ask what it does | Built to dig.
+- And now? | Now I water this.
+- Who told you to? | Nobody did.
+
+[field decider]
+- Take a number | Already decided. You’ll be better off.
+- Ask who decided | There’s no box for that.
+- Ask to see the rules | People wrote them. People can write new ones.
+
+[field lab]
+ask: So was it just?
+
+[field looks]
+sign: Read the sign
+sign says: You’re in the middle of it. Courage lives here.
+notebook: Leave it where it fell
+notebook says: Light should’ve done that. Ryuk still wants the apple.
+box: What’s in the box?
+box says: Don’t eat it. Yuji did.
+barbell: Lift it
+barbell says: Cream puff first. Mash insists.
+seeds: Look closer
+seeds says: Ant-Man got here first.

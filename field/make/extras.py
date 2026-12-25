@@ -1,0 +1,608 @@
+"""The rest of the field: the fence, things to wear, and everything placed by ../most.js.
+Run after models.py (or on its own):  python extras.py
+It opens ../world.bin, adds or replaces the models below, and leaves every other model as it was. Needs only numpy."""
+import json, math, random, struct, sys
+import numpy as np
+from kit import *
+
+TAU = math.tau
+FLOAT = set()   # nothing under these to shade them
+MODELS = {}
+def model(f=None, floats=False):
+    def keep(f): name = f.__name__.rstrip("_"); MODELS[name] = f; floats and FLOAT.add(name); return f
+    return keep(f) if f else keep
+hang = model(floats=True)
+
+# ---------------------------------------------------------------- the edge of the field
+@model
+def rail():
+    m = Model()
+    for x in (-1.1, 1.1): box(m, (.17, .17, 1.25), (x, 0, .6), "wood2", bevel=.04); ball(m, (.11, .11, .07), (x, 0, 1.24), "wood3", n=8, k=4)
+    for z, a in ((.42, .015), (.92, -.012)): box(m, (2.35, .08, .17), (0, -.1, z), "wood", (0, a, 0), .025)
+    return m
+@hang
+def float_():
+    m = Model(); tube(m, [(-1.15 + i * .23, 0, .06 - .10 * math.sin(i / 10 * math.pi)) for i in range(11)], .035, "rope", 5)
+    for x, c in ((-1.15, "red"), (-.38, "white"), (.38, "red")): ball(m, (.17, .15, .15), (x, 0, .03), c, n=10, k=7)
+    return m
+
+# ---------------------------------------------------------------- you: a new face, and what you can put on
+def eyeshell(m, eye, hole, outer, face, color, trim, flare):
+    """cloth that follows a face, with a hole left for one eye"""
+    n = 28; vs = []; k = 5
+    for j in range(k):
+        t = j / (k - 1)
+        for i in range(n):
+            a = i / n * TAU; w = 1 + flare * max(0, math.cos(a - .72)) ** 7; r = [hole[q] + (outer[q] * w - hole[q]) * t for q in (0, 1)]
+            x, z = eye[0] + eye[2] * r[0] * math.cos(a), eye[1] + r[1] * math.sin(a); vs.append((x, face(x, z) - .016 - .012 * math.sin(t * math.pi), z))
+    q = lambda j, i: j * n + i % n
+    for lo, hi, c in ((0, 1, trim), (1, k - 1, color)):
+        fs = [[q(j, i), q(j, i + 1), q(j + 1, i + 1), q(j + 1, i)] for j in range(lo, hi) for i in range(n)]; m.add(vs, fs if eye[2] < 0 else [f[::-1] for f in fs], np.eye(4), c)
+flowerface = lambda x, z: -.133 * math.sqrt(max(.05, 1 - (x * x + z * z) / .37 ** 2)) - .012
+bearface = lambda x, z: -.04 - .27 * math.sqrt(max(.05, 1 - (x / .30) ** 2 - ((z - .02) / .265) ** 2)) - .008
+
+@hang
+def you_head():
+    m = Model()
+    with m.under(R(math.pi / 2, "X")): head(m, .37, [(15, .36, .105, .16, "petal"), (15, .33, .10, -.02, "petal2")], "skin", n=30)
+    # seeds only round the rim, like a mane, so the middle is all face
+    for i in range(130):
+        r = .37 * math.sqrt((i + 70) / 200); a = i * 2.399963; x, z = r * math.cos(a), r * math.sin(a)
+        if r < .27 or (abs(x) < .2 and z > .02 and r < .3): continue
+        ball(m, (.018, .013, .018), (x, -.133 * math.sqrt(max(0, 1 - (r / .37) ** 2)), z), "seed2" if i % 3 else "skin2", n=6, k=4)
+    ball(m, (.262, .050, .232), (0, -.092, -.010), "skin2", n=26, k=12)
+    for s in (-1, 1):
+        ball(m, (.082, .035, .102), (s * .135, -.112, .058), "white", n=16, k=10); ball(m, (.050, .018, .034), (s * .205, -.118, -.085), "cheek", n=12, k=6)
+        # a leaf for each eyebrow
+        blade(m, .125, .026, "green", T(s * .075, -.150, .178) @ R(s * -.16, "Y") @ R(-s * math.pi / 2, "Z") @ R(-.9, "Y") @ R(.0, "X"), curl=.12, cup=.2, nx=2, ny=5)
+    ball(m, (.060, .018, .044), (0, -.133, -.108), "seed", n=16, k=8, shape=lambda v: (v[0], v[1], min(v[2], .12 + .25 * v[0] ** 2))); ball(m, (.034, .012, .018), (0, -.146, -.134), "cheek", n=10, k=6)
+    for s, L in ((-1, .20), (1, .26)): blade(m, L, .055, "leaf" if s > 0 else "green", T(0, .02, .36) @ R(s * -.55, "Y") @ UP @ R(.3, "X"), curl=.35, nx=2, ny=5)
+    return m
+@hang
+def mane():
+    m = Model()
+    with m.under(T(0, .03, .02) @ R(math.pi / 2, "X")):
+        for l, (n, r, L, tilt, c) in enumerate(((16, .22, .34, .22, "petal"), (16, .24, .32, -.02, "petal2"))):
+            for i in range(n): a = (i + l * .5) / n * TAU; blade(m, L * (1 + .07 * math.sin(i * 3.7)), .10, c, T(0, 0, -l * .04) @ R(a, "Z") @ T(0, r, 0) @ R(tilt, "X"), curl=.22, nx=2, ny=5)
+    return m
+@hang
+def ruff():
+    m = Model()
+    for i in range(11): a = i / 11 * TAU; blade(m, .30, .085, "leaf" if i % 2 else "green", T(.27 * math.cos(a), -.47, .05 + .29 * math.sin(a)) @ R(-a + math.pi / 2, "Y") @ R(-.2 + math.pi / 2, "Y") @ R(0, "Z") @ R(.5, "Z"), curl=.2, nx=2, ny=4)
+    for s in (-.5, .5): blade(m, .34, .08, "leaf", T(0, .60, .16) @ R(s, "Z") @ R(.7, "X"), curl=.3, nx=2, ny=5)
+    return m
+def knit(rows, n=22):
+    """rows are (height, radius, colour), a tube of cloth round a stem"""
+    m = Model()
+    for (z0, r0, c), (z1, r1, _) in zip(rows, rows[1:]): spin(m, [(r0, z0), (r0 + .008, z0 + (z1 - z0) * .3), (r1 + .008, z0 + (z1 - z0) * .7), (r1, z1)], np.eye(4), c, n, cap=False)
+    return m
+@hang
+def sweater_f():
+    m = knit([(.45, .172, "cream"), (.50, .176, "brown"), (.62, .176, "cream"), (.67, .175, "red"), (.71, .174, "cream"), (.76, .172, "brown"), (.95, .155, "cream"), (.99, .150, "brown"), (1.02, .118, "brown")]); ring(m, .125, .022, 1.015, "cream", n=20); return m
+@hang
+def jacket_f():
+    m = knit([(.44, .180, "yellow"), (.60, .184, "yellow"), (.80, .182, "yellow"), (.98, .168, "yellow"), (1.03, .130, "yellow")]); ring(m, .155, .035, 1.04, "white", n=20); ring(m, .182, .022, .46, "gold", n=20); box(m, (.022, .02, .50), (0, -.186, .72), "steel2", bevel=.005)
+    for z in (.62, .66): ring(m, .184, .009, z, "led", n=22, w=5, glow=.6)
+    return m
+def wrap(cols, y0, y1, puff):
+    m = Model(); prof = [(-.57, .02, .19, .20), (-.46, .04, .27, .29), (-.30, .07, .315, .335), (-.10, .05, .32, .325), (.12, .03, .335, .335), (.32, .02, .335, .34), (.48, .0, .28, .29)]; f = lambda y: [np.interp(y, [p[0] for p in prof], [p[k] for p in prof]) for k in (1, 2, 3)]
+    ys = np.linspace(y0, y1, len(cols) + 1); 
+    for a, b, c in zip(ys, ys[1:], cols):
+        q = [(y, f(y)[0], f(y)[1] + puff, f(y)[2] + puff) for y in np.linspace(a, b, 4)]; vs = [(w * math.cos(t), y, z + h * math.sin(t)) for y, z, w, h in q for t in (j / 22 * TAU for j in range(22))]; m.add(vs, [[i * 22 + j, i * 22 + (j + 1) % 22, (i + 1) * 22 + (j + 1) % 22, (i + 1) * 22 + j][::-1] for i in range(3) for j in range(22)], np.eye(4), c)
+    return m
+@hang
+def sweater_b(): m = wrap(["brown", "cream", "brown", "brown", "cream", "red", "cream", "brown", "cream"], -.47, .22, .022); return m
+@hang
+def jacket_b():
+    m = wrap(["white", "yellow", "yellow", "yellow", "led", "yellow", "yellow", "gold"], -.48, .24, .028); return m
+@hang
+def sleeve_s(): m = Model(); tube(m, [(-.01, 0, 0), (.08, 0, .008), (.15, 0, .016)], .062, "brown", 12); tube(m, [(.15, 0, .016), (.175, 0, .018)], .066, "cream", 12); return m
+@hang
+def sleeve_j(): m = Model(); tube(m, [(-.01, 0, 0), (.08, 0, .008), (.15, 0, .016)], .070, "yellow", 12); tube(m, [(.15, 0, .016), (.175, 0, .018)], .072, "gold", 12); return m
+@hang
+def mask_f():
+    m = Model()
+    for s in (-1, 1): eyeshell(m, (s * .135, .058, s), (.086, .106), (.150, .170), flowerface, "blue", "gold", .75)
+    ball(m, (.03, .014, .055), (0, -.158, .10), "gold", n=8, k=6); return m
+@hang
+def mask_b():
+    m = Model()
+    for s in (-1, 1): eyeshell(m, (s * .118, .085, s), (.070, .082), (.125, .135), bearface, "blue", "gold", .6)
+    ball(m, (.025, .014, .045), (0, -.318, .13), "gold", n=8, k=6); return m
+@hang
+def strawhat():
+    m = Model(); ball(m, (.40, .44, .035), (0, 0, 0), "hay", n=28, k=6, shape=lambda v: (v[0], v[1], v[2] + .9 * math.sin(3 * math.atan2(v[1], v[0])) * (v[0] ** 2 + v[1] ** 2) ** 2)); spin(m, [(.235, 0), (.225, .10), (.20, .17), (.12, .205), (.02, .21)], np.eye(4), "hay2", 22); cyl(m, .240, .055, (0, 0, .02), "blue", n=22, bevel=.01)
+    for r in (.29, .35, .40): ring(m, r, .008, .02 + (r - .29) * .06, "hay2", n=28, w=4)
+    return m
+@hang
+def headphones():
+    m = Model(); tube(m, [(.43 * math.cos(a), -.05, .43 * math.sin(a)) for a in (i / 18 * math.pi for i in range(19))], .028, "black", 8); tube(m, [(.405 * math.cos(a), -.05, .405 * math.sin(a)) for a in (math.pi * (.25 + i / 20) for i in range(11))], .032, "red", 8)
+    for s in (-1, 1): cyl(m, .125, .075, (s * .40, -.05, -.02), "black", (0, s * math.pi / 2, 0), n=20, bevel=.025); cyl(m, .085, .03, (s * .47, -.05, -.02), "red", (0, s * math.pi / 2, 0), n=16, bevel=.01); ball(m, (.05, .11, .11), (s * .39, -.05, -.02), "rack2", n=12, k=8)
+    return m
+@hang
+def claws():
+    m = Model(); box(m, (.20, .06, .05), (0, 0, .02), "steel2", bevel=.015)
+    for x in (-.07, 0, .07): flat(m, [(-.016, 0), (.016, 0), (.018, .30), (.004, .52), (-.014, .30)], T(x, 0, .03) @ UP, "chrome", .014)
+    return m
+@hang
+def board():
+    m = Model(); n = 16; vs = []
+    for j in range(n + 1): t = j / n; w = .30 * math.sin(math.pi * min(1, t * .93 + .035)) ** .55; z = .055 * (2 * t - 1) ** 4 + .10 * max(0, .25 - t) ** 2 * 8; vs += [(w * c, (t - .5) * 2.3, z + .035 * s) for c, s in ((-1, 0), (-.8, 1), (0, 1.3), (.8, 1), (1, 0), (.8, -1), (0, -1.2), (-.8, -1))]
+    m.add(vs, [[j * 8 + i, (j + 1) * 8 + i, (j + 1) * 8 + (i + 1) % 8, j * 8 + (i + 1) % 8] for j in range(n) for i in range(8)] + [list(range(8)), [n * 8 + i for i in range(8)][::-1]], np.eye(4), "chrome"); box(m, (.03, 1.7, .01), (0, 0, .046), "steel", bevel=0); return m
+@hang
+def aura():
+    m = Model(); q = random.Random(3)
+    for l, (n, r, h, c) in enumerate(((11, .50, 1.9, "petaltip"), (9, .40, 1.5, "white"))):
+        for i in range(n): a = (i + .5 * l) / n * TAU; k = h * (.65 + .5 * q.random()); blade(m, k, .15, c, T(r * math.cos(a), r * math.sin(a), 0) @ R(a + math.pi / 2, "Z") @ R(math.pi / 2 + .12, "X"), curl=.10, cup=.1, nx=1, ny=5, tip=.6, glow=1)
+    return m
+
+# ---------------------------------------------------------------- providence
+@model
+def bronze():
+    """a bear standing up, seven feet of it"""
+    m = Model(); box(m, (2.5, 2.1, .22), (0, 0, .11), "stone2", bevel=.05); box(m, (2.1, 1.7, .95), (0, 0, .68), "stone3", bevel=.04); box(m, (2.2, 1.8, .16), (0, 0, 1.2), "stone", bevel=.04)
+    for z in (.42, .72, 1.0): box(m, (2.12, 1.72, .018), (0, 0, z), "stone2", bevel=0)
+    box(m, (1.7, 1.35, .12), (0, 0, 1.33), "bronze2", bevel=.05); B = "bronze"
+    with m.under(T(0, .05, 1.38)):
+        spin(m, [(.30, .55), (.50, .72), (.58, 1.0), (.56, 1.35), (.50, 1.65), (.42, 1.95), (.30, 2.15), (.12, 2.25)], S(1, .82, 1), B, 20)
+        for s in (-1, 1):
+            tube(m, [(s * .34, .04, .85), (s * .44, .0, .48), (s * .45, .03, .12)], lambda t: .29 - .10 * t, B, 12); ball(m, (.19, .30, .10), (s * .46, -.10, .08), B, n=14, k=8)
+            for x in (-.1, 0, .1): ball(m, (.035, .08, .04), (s * .46 + x, -.38, .06), "bronze2", n=6, k=5)
+            ball(m, (.21, .20, .24), (s * .42, -.02, 1.78), B, n=12, k=8)
+        tube(m, [(-.46, -.02, 1.80), (-.66, -.14, 1.45), (-.68, -.36, 1.18)], lambda t: .17 - .05 * t, B, 10); ball(m, (.12, .15, .13), (-.68, -.44, 1.12), B, n=10, k=8)
+        tube(m, [(.46, -.02, 1.80), (.64, -.18, 1.55), (.42, -.44, 1.62)], lambda t: .17 - .05 * t, B, 10); ball(m, (.15, .11, .12), (.32, -.48, 1.64), B, n=10, k=8)
+        ball(m, (.29, .30, .28), (0, -.06, 2.42), B, n=20, k=12); ball(m, (.14, .22, .13), (0, -.33, 2.36), B, n=14, k=10); ball(m, (.05, .04, .04), (0, -.55, 2.40), "bronze2", n=8, k=6)
+        for s in (-1, 1): ball(m, (.10, .06, .10), (s * .23, .04, 2.64), B, n=10, k=8); ball(m, (.03, .02, .03), (s * .12, -.31, 2.50), "bronze2", n=6, k=5)
+    return m
+SC = dict(cols=8, rows=10, w=.335, h=.80, x=1.34, z=1.62, y=-1.33)
+@model
+def scili():
+    """a concrete tower with a lot of windows"""
+    m = Model(); K, K2, K3 = "beige", "beige2", "stone2"; c, r, w, h = SC["cols"], SC["rows"], SC["w"], SC["h"]; H = SC["z"] + r * h
+    box(m, (6.4, 4.4, .22), (0, 0, .11), K3, bevel=.05); box(m, (4.6, 3.4, 1.0), (0, .1, .7), K2, bevel=.05); box(m, (5.4, 4.0, .30), (0, 0, 1.36), K, bevel=.06); box(m, (3.4, .05, .62), (0, -1.62, .64), "rack3", bevel=0)
+    for i in range(6): box(m, (.09, .10, .66), (-1.6 + i * .64, -1.64, .64), K, bevel=.02)
+    box(m, (2.78, 2.45, H - 1.4), (0, .05, (H + 1.4) / 2), K2, bevel=.02)
+    for s in (-1, 1): box(m, (.62, 1.1, H - .9), (s * 1.72, -.72, (H + 1.4) / 2 + .25), K, bevel=.05); box(m, (.62, 1.1, H - .9), (s * 1.72, .92, (H + 1.4) / 2 + .25), K, bevel=.05); box(m, (.10, .5, H - 1.4), (s * 1.42, .1, (H + 1.4) / 2), "rack3", bevel=0)
+    for j in range(r + 1): box(m, (2.75, .22, .17), (0, -1.28, SC["z"] + j * h - .06), K, bevel=.02)
+    for i in range(c + 1): box(m, (.05, .16, H - SC["z"]), (-SC["x"] + i * w, -1.27, (H + SC["z"]) / 2), K, bevel=0)
+    box(m, (4.3, 3.2, .85), (0, .06, H + .38), K, bevel=.06); box(m, (3.4, 2.4, .5), (0, .1, H + 1.0), K2, bevel=.05)
+    for i in range(7): box(m, (.34, .06, .34), (-1.5 + i * .5, -1.55, H + .42), "rack3", bevel=.01)
+    return m
+@hang
+def pane(): m = Model(); box(m, (SC["w"] - .07, .04, SC["h"] - .24), (0, 0, 0), "white", bevel=0, glow=1); return m
+
+# ---------------------------------------------------------------- the lab
+def screen_(m, w, h, loc, color="led", rot=(0, 0, 0)): return box(m, (w, .02, h), loc, color, rot, 0, glow=1)
+@model
+def helper():
+    """a beige desktop on wheels that wants to be useful"""
+    m = Model(); box(m, (.95, .75, .20), (0, 0, .34), "beige", bevel=.04); box(m, (.5, .04, .05), (.12, -.385, .36), "beige2", bevel=.01); box(m, (.09, .04, .05), (-.34, -.385, .36), "led", bevel=0, glow=1)
+    for x in (-.36, .36):
+        for y in (-.24, .24): cyl(m, .12, .08, (x - .04, y, .12), "steel2", (0, math.pi / 2, 0), n=14, bevel=.02)
+    box(m, (.80, .62, .66), (0, .04, .80), "beige", bevel=.07); box(m, (.64, .05, .48), (0, -.28, .83), "rack3", bevel=.02); box(m, (.40, .3, .5), (0, .38, .80), "beige2", bevel=.06)
+    for s in (-1, 1): tube(m, [(s * .38, .0, .55), (s * .58, -.10, .60), (s * .60, -.34, .74)], .025, "steel2", 6)
+    box(m, (.05, .05, .5), (.60, -.36, .95), "wood3", bevel=.01); flat(m, [(0, 0), (.30, .09), (0, .18)], T(.62, -.36, 1.0) @ UP, "gold", .02); ball(m, .05, (-.60, -.36, .76), "steel2", n=8, k=6); return m
+@hang
+def helperface():
+    m = Model(); screen_(m, .58, .42, (0, 0, 0), "rack2")
+    for s in (-1, 1): box(m, (.07, .02, .11), (s * .12, -.015, .05), "led", bevel=0, glow=1)
+    for i in range(5): box(m, (.045, .02, .04), ((i - 2) * .05, -.015, -.10 + .012 * (i - 2) ** 2), "led", bevel=0, glow=1)
+    return m
+@model
+def digger():
+    """built to dig; sitting down now, holding a flower pot"""
+    m = Model(); A, B, D = "rust", "rust2", "steel2"
+    for s in (-1, 1): tube(m, [(s * .45, .1, .45), (s * .62, -.55, .62), (s * .55, -1.15, .22)], .16, B, 10); box(m, (.42, .62, .26), (s * .55, -1.30, .14), A, bevel=.06); cyl(m, .20, .34, (s * .62 - .17, -.55, .62), D, (0, math.pi / 2, 0), n=14)
+    box(m, (1.35, .95, 1.1), (0, .15, 1.0), A, bevel=.12, taper=1.08); box(m, (.8, .06, .5), (0, -.36, 1.05), B, bevel=.03); 
+    for i in range(4): box(m, (.62, .05, .05), (0, -.40, .90 + i * .11), D, bevel=.01)
+    for s in (-1, 1): cyl(m, .26, .30, (s * .72 - .15, .1, 1.45), D, (0, math.pi / 2, 0), n=16); tube(m, [(s * .82, .1, 1.45), (s * .98, -.25, 1.0), (s * .30, -.86, .92)], .12, A, 10); box(m, (.24, .30, .20), (s * .24, -.90, .92), D, bevel=.05)
+    cyl(m, .18, .16, (0, .12, 1.6), D, n=14); box(m, (.70, .62, .46), (0, .05, 1.96), B, bevel=.10); box(m, (.56, .06, .16), (0, -.27, 1.99), "ink", bevel=.02); box(m, (.86, .10, .08), (0, -.26, 2.12), A, bevel=.02); cyl(m, .05, .26, (.22, .1, 2.16), D, n=8, bevel=.01); ball(m, .06, (.22, .1, 2.44), "gold", n=8, k=6)
+    cyl(m, .15, .24, (0, -.92, .92), "roof", r2=.20, n=16, bevel=.02); cyl(m, .18, .03, (0, -.92, 1.13), "dirt", n=14, bevel=0); tube(m, [(0, -.92, 1.14), (.02, -.93, 1.36), (0, -.96, 1.52)], .018, "green", 6); blade(m, .16, .05, "leaf", T(0, -.92, 1.24) @ R(1.2, "Z") @ R(.5, "X"), nx=2, ny=3)
+    with m.under(T(0, -.99, 1.56) @ R(math.radians(70), "X")): head(m, .075, [(12, .10, .030, .2, "petal")], n=12)
+    return m
+@hang
+def diggereyes():
+    m = Model()
+    for s in (-1, 1): box(m, (.13, .03, .08), (s * .13, 0, 0), "lamp", bevel=.01, glow=1)
+    return m
+@model
+def decider():
+    """a cabinet with a slot, a number, and its mind made up"""
+    m = Model(); box(m, (1.25, .85, .16), (0, 0, .08), "rack3", bevel=.03); box(m, (1.15, .75, 2.35), (0, 0, 1.3), "steel", bevel=.05); box(m, (1.25, .85, .14), (0, 0, 2.52), "steel2", bevel=.04)
+    for i in range(3): box(m, (.95, .03, .02), (0, -.385, .42 + i * .13), "steel2", bevel=0)
+    box(m, (.95, .04, .55), (0, -.38, 1.98), "rack3", bevel=.02); box(m, (.72, .05, .07), (0, -.39, 1.18), "ink", bevel=.01); box(m, (.40, .20, .015), (.02, -.44, 1.16), "white", (.25, 0, 0), 0); box(m, (.95, .16, .05), (0, -.44, .98), "steel2", bevel=.02)
+    for i in range(6): cyl(m, .035, .03, (-.30 + i * .12, -.375, 1.42), "stone3", (math.pi / 2, 0, 0), n=10, bevel=.005)
+    return m
+@hang
+def verdict():
+    m = Model(); screen_(m, .80, .42, (0, 0, 0), "rack2"); flat(m, [(-.20, .02), (-.13, .09), (-.04, 0), (.18, .20), (.25, .13), (-.04, -.14)], T(0, -.02, -.02) @ UP, "led", .02, 1); return m
+@model
+def labfloor():
+    m = Model()
+    for i in range(6):
+        for j in range(4): box(m, (.96, .96, .08), (-2.5 + i, -1.5 + j, .04), "rack2" if (i + j) % 2 else "steel2", bevel=.02)
+    tube(m, [(-1.9, .9, .12), (-1.0, 1.5, .10), (.4, 1.2, .10), (1.6, 1.5, .10), (2.2, .9, .12)], .035, "black", 6); return m
+
+# ---------------------------------------------------------------- the picnic, and other bears
+@model
+def picnic():
+    m = Model(); q = random.Random(5)
+    for i in range(8):
+        for j in range(6): box(m, (.41, .41, .025), (-1.435 + i * .41, -1.025 + j * .41, .02 + .006 * q.random()), "red" if (i + j) % 2 else "white", bevel=0)
+    # honey
+    spin(m, [(.16, 0), (.24, .10), (.25, .26), (.17, .36), (.19, .40)], T(-1.0, -.45, .03), "gold", 16); spin(m, [(.15, 0), (.15, .02)], T(-1.0, -.45, .42), "petaltip", 14); tube(m, [(-1.0, -.45, .40), (-.80, -.52, .66)], .02, "wood2", 6); ball(m, (.05, .05, .07), (-.97, -.46, .44), "wood2", n=8, k=6); ball(m, (.06, .05, .12), (-1.18, -.58, .24), "petaltip", n=8, k=6)
+    # noodles
+    spin(m, [(.12, 0), (.24, .12), (.29, .22)], T(-.25, -.62, .03), "blue", 18); spin(m, [(.27, 0), (.27, .01)], T(-.25, -.62, .22), "cream", 16); [ring(m, .06 + .045 * i, .018, .25, "hay", T(-.25 + .02 * i, -.62, 0), 16, 5) for i in range(5)]; [tube(m, [(-.35 + .06 * k, -.70, .24), (.05 + .06 * k, -.50, .42)], .010, "wood2", 5) for k in (0, 1)]
+    # a strawberry the size of a fist
+    ball(m, (.17, .17, .22), (.45, -.70, .22), "red", n=16, k=12, shape=lambda v: (v[0] * (1 - .4 * max(0, -v[2])), v[1] * (1 - .4 * max(0, -v[2])), v[2])); [ball(m, .012, (.45 + .165 * math.cos(a), -.70 + .165 * math.sin(a), .16 + .05 * (i % 4)), "petaltip", n=4, k=3) for i in range(14) for a in (i * 2.4,)]; [blade(m, .13, .04, "green", T(.45, -.70, .41) @ R(i / 6 * TAU, "Z") @ R(.1, "X"), nx=1, ny=3) for i in range(6)]
+    # a stick, and a pair of small round glasses
+    tube(m, [(.6, .95, .10), (1.0, .10, .13), (1.35, -.80, .10)], lambda t: .055 + .03 * t, "bark", 8); [ring(m, .07, .010, 0, "gold", T(.72 + s * .085, -.05, .10) @ R(.5, "X"), 18, 5) for s in (-1, 1)]; tube(m, [(.79, -.05, .10), (.65, -.05, .10)], .008, "gold", 4)
+    # a stuffed bear somebody has loved for a long time
+    with m.under(T(-.15, .45, .04) @ R(-.12, "Z")):
+        F, G = "tan", "tan2"; ball(m, (.27, .23, .30), (0, 0, .30), F, n=16, k=12); ball(m, (.18, .10, .20), (0, -.15, .29), "cream", n=14, k=10); ball(m, (.23, .21, .21), (0, -.03, .74), F, n=16, k=12); ball(m, (.11, .10, .08), (0, -.21, .69), "cream", n=12, k=8); ball(m, (.035, .025, .025), (0, -.31, .72), "black", n=8, k=6)
+        for s in (-1, 1): ball(m, (.09, .05, .09), (s * .17, .0, .92), F, n=10, k=8); ball(m, (.022, .015, .022), (s * .085, -.215, .79), "black", n=8, k=6); ball(m, (.09, .10, .19), (s * .28, -.08, .40), F, (.5, s * -.5, 0), n=10, k=8); ball(m, (.11, .21, .11), (s * .17, -.26, .13), F, n=10, k=8); ball(m, (.08, .03, .08), (s * .18, -.45, .14), G, n=10, k=6)
+        box(m, (.10, .02, .10), (.12, -.235, .40), "blue", (0, .2, 0), .01)
+    return m
+def lunch(c, lid, face):
+    def f():
+        m = Model(); box(m, (.52, .36, .26), (0, 0, .13), c, bevel=.05); box(m, (.54, .38, .06), (0, 0, .27), lid, bevel=.025); box(m, (.10, .03, .07), (0, -.19, .22), "steel", bevel=.01); tube(m, [(-.12, 0, .29), (-.10, 0, .36), (.10, 0, .36), (.12, 0, .29)], .018, face, 6); return m
+    return f
+MODELS.update(lunch1=lunch("fur", "fur2", "muzzle"), lunch2=lunch("black", "white", "white"), lunch3=lunch("white", "pale", "sky"))
+@model
+def flute():
+    m = Model(); cyl(m, .42, .48, (0, 0, 0), "bark", r2=.38, n=14, bevel=.04); cyl(m, .34, .02, (0, 0, .47), "tan", n=14, bevel=0); tube(m, [(-.33, -.06, .53), (.33, .08, .53)], .032, "wood3", 8); [ball(m, .012, (-.12 + .08 * i, -.018 + .017 * i, .56), "black", n=5, k=4) for i in range(5)]; return m
+
+# ---------------------------------------------------------------- painter, lawn, cats
+@model
+def easel():
+    m = Model()
+    for s in (-1, 1): tube(m, [(s * .55, -.12, 0), (s * .10, .12, 2.25)], .035, "wood2", 7)
+    tube(m, [(0, .85, 0), (0, .10, 2.1)], .035, "wood2", 7); box(m, (1.15, .14, .06), (0, -.05, .72), "wood", bevel=.02)
+    with m.under(T(0, -.02, 1.42) @ R(-.10, "X")):
+        box(m, (1.12, .05, 1.36), (0, 0, 0), "wood3", bevel=.01); box(m, (1.04, .03, 1.28), (0, -.025, 0), "hay", bevel=0); box(m, (1.04, .01, .36), (0, -.042, -.46), "gold", bevel=0); box(m, (1.04, .012, .012), (0, -.046, -.28), "blue", bevel=0)
+        flat(m, [(-.15, -.50), (.15, -.50), (.21, -.34), (.19, -.22), (.12, -.14), (-.12, -.14), (-.19, -.22), (-.21, -.34)], T(0, -.055, 0) @ UP, "hay2", .03); flat(m, [(-.206, -.30), (.206, -.30), (.19, -.22), (.12, -.14), (-.12, -.14), (-.19, -.22)], T(0, -.062, 0) @ UP, "petaltip", .03)
+    cyl(m, .17, .30, (.95, -.25, 0), "steel2", n=14); [tube(m, [(.95 + .05 * math.cos(i), -.25 + .05 * math.sin(i), .2), (.95 + .14 * math.cos(i), -.25 + .14 * math.sin(i), .52)], .012, ["wood3", "red", "blue"][i % 3], 5) for i in range(5)]
+    box(m, (.52, .52, .06), (-1.05, .1, .52), "hay", bevel=.02)
+    for x in (-.22, .22):
+        for y in (-.22, .22): box(m, (.06, .06, .52 if y < 0 else 1.05), (-1.05 + x, .1 + y, .26 if y < 0 else .52), "petal", bevel=.015)
+    for z in (.72, .95): box(m, (.44, .04, .07), (-1.05, .32, z), "petal", bevel=.015)
+    return m
+@hang
+def bloomlet():
+    """one painted flower, thick with paint"""
+    m = Model(); q = random.Random(7)
+    for i in range(11): a = i / 11 * TAU + q.random() * .2; L = .115 * (.75 + .5 * q.random()); flat(m, [(0, -.014), (L * .7, -.02), (L, .004), (L * .6, .022), (0, .014)], UP @ R(a, "Z") @ T(.035, 0, .004 * (i % 3)), ["petal", "petal2", "petaltip"][i % 3], .014)
+    flat(m, disc(.052, 12), T(0, -.014, 0) @ UP, "seed2", .016); [ball(m, .009, (.032 * math.cos(i * 2.4), -.026, .032 * math.sin(i * 2.4)), "gold", n=4, k=3) for i in range(6)]; return m
+@model
+def lane():
+    m = Model(); q = random.Random(2)
+    for j in range(5):
+        for i in range(7): box(m, (.92, .80, .05), (-2.76 + i * .92, -1.6 + j * .8, .022), "lime" if (i + j) % 2 else "leaf", bevel=.01)
+    for s in (-1, 1): box(m, (6.7, .10, .16), (0, s * 2.08, .08), "stone3", bevel=.03)
+    return m
+@model
+def mower():
+    m = Model(); box(m, (.62, .72, .20), (0, 0, .24), "red", bevel=.05); cyl(m, .18, .18, (0, .02, .33), "steel2", n=14); cyl(m, .10, .06, (0, .02, .50), "black", n=12, bevel=.01); [cyl(m, .13, .07, (x - .035, y, .13), "black", (0, math.pi / 2, 0), n=14, bevel=.02) for x in (-.36, .36) for y in (-.27, .27)]
+    for x in (-.24, .24): tube(m, [(x, .30, .30), (x, .95, 1.02)], .02, "steel", 6)
+    tube(m, [(-.24, .95, 1.02), (.24, .95, 1.02)], .028, "black", 6); return m
+@hang
+def cat():
+    """tinted when placed. Sits up, faces you."""
+    m = Model(); W = "white"; spin(m, [(.10, 0), (.20, .03), (.215, .16), (.17, .34), (.115, .48), (.05, .54)], S(1, 1.12, 1), W, 18); ball(m, (.165, .145, .135), (0, -.06, .60), W, n=18, k=12); ball(m, (.065, .045, .045), (0, -.185, .565), W, n=10, k=8)
+    for s in (-1, 1): flat(m, [(-.055, 0), (.055, 0), (s * .02, .13)], T(s * .095, -.04, .69) @ UP, W, .035); tube(m, [(s * .07, -.14, .34), (s * .07, -.20, .03)], .045, W, 8); ball(m, (.05, .07, .035), (s * .07, -.23, .035), W, n=8, k=6)
+    tube(m, [(.10, .18, .05), (.26, .20, .05), (.32, .02, .05), (.24, -.14, .06)], lambda t: .042 - .012 * t, W, 8); return m
+@hang
+def catface():
+    m = Model()
+    for s in (-1, 1): ball(m, (.026, .012, .036), (s * .062, -.196, .622), "petaltip", n=10, k=8); ball(m, (.009, .010, .028), (s * .062, -.205, .622), "ink", n=6, k=6); [tube(m, [(s * .06, -.215, .565 + d), (s * .19, -.20, .57 + d * 2.2)], .0035, "stone3", 3) for d in (-.012, .008)]
+    ball(m, (.016, .010, .011), (0, -.232, .580), "pink", n=8, k=5); return m
+@hang
+def roundears():
+    m = Model(); tube(m, [(.165 * math.cos(a), -.05, .60 + .150 * math.sin(a)) for a in (math.pi * i / 12 for i in range(13))], .014, "fur3", 6); [(ball(m, (.062, .03, .062), (s * .105, -.05, .745), "fur3", n=12, k=8), ball(m, (.036, .02, .036), (s * .105, -.072, .745), "muzzle", n=10, k=6)) for s in (-1, 1)]; return m
+@model
+def greatrock():
+    m = Model(); q = random.Random(11)
+    for x, y, r, h in ((0, .35, 1.25, 1.05), (-1.15, -.25, .75, .55), (1.1, -.35, .82, .42), (.1, -.95, .62, .26)): vs = [(r * (.86 + .22 * q.random()) * math.cos(a), r * (.86 + .22 * q.random()) * math.sin(a)) for a in (i / 9 * TAU for i in range(9))]; n = 9; m.add([(a * 1.08, b * 1.08, 0) for a, b in vs] + [(a, b, h * .72) for a, b in vs] + [(a * .80, b * .80, h) for a, b in vs], [[i + n * k, (i + 1) % n + n * k, (i + 1) % n + n * (k + 1), i + n * (k + 1)] for k in (0, 1) for i in range(n)] + [[i + 18 for i in range(n)]], T(x, y, 0), "stone2" if h > .5 else "stone")
+    return m
+
+# ---------------------------------------------------------------- games
+@model
+def cactus():
+    m = Model(); rib = lambda r, h: [(r * .8, 0), (r, h * .2), (r, h * .75), (r * .7, h * .93), (r * .1, h)]
+    def stem(r, h, mat):
+        n = 20; prof = rib(r, h); vs = [(q * (1 - .13 * (j % 2)) * math.cos(j / n * TAU), q * (1 - .13 * (j % 2)) * math.sin(j / n * TAU), z) for q, z in prof for j in range(n)]; m.add(vs, [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(4) for j in range(n)] + [[4 * n + j for j in range(n)]], mat, "green2")
+        for i in range(24): a = i * 2.4; z = h * (.12 + .74 * i / 24); k = r * .98; tube(m, [(k * math.cos(a), k * math.sin(a), z), ((k + .10) * math.cos(a), (k + .10) * math.sin(a), z + .03)], lambda t: .010 - .008 * t, "cream", 4, mat=mat)
+    stem(.42, 1.75, np.eye(4))
+    for s, z, L in ((-1, .75, .75), (1, 1.0, .6)): tube(m, [(s * .3, 0, z), (s * .68, 0, z + .02), (s * .74, 0, z + .2)], .15, "green2", 10); stem(.17, L, T(s * .74, 0, z + .12))
+    with m.under(T(.12, -.08, 1.74)): [blade(m, .22, .07, "pink" if i % 2 else "cheek", R(i / 9 * TAU, "Z") @ R(.55, "X"), nx=2, ny=4) for i in range(9)]; ball(m, .06, (0, 0, .03), "petaltip", n=8, k=6)
+    return m
+@model
+def mine():
+    m = Model(); q = random.Random(4)
+    for i in range(12): a = i / 12 * TAU; box(m, (.44, .30, .26 + .12 * q.random()), (.98 * math.cos(a), .98 * math.sin(a), .14), ["stone", "stone2", "stone3"][i % 3], (0, 0, a + math.pi / 2), .06)
+    cyl(m, .86, .06, (0, 0, .02), "ink", n=20, bevel=0); [flat(m, [(-.09, 0), (0, -.02), (.09, 0), (.05, .30), (0, .42), (-.05, .28)], T(.62 * math.cos(a), .62 * math.sin(a), .04) @ R(a, "Z") @ UP, "violet", .10, .35) for a in (.5, 2.1, 3.6, 5.2)]; return m
+@hang
+def gem():
+    m = Model(); n = 6; r = [(.02, -.17), (.13, .02), (.10, .09), (.05, .11)]; spin(m, r, np.eye(4), "violet", n, .35); return m
+@model
+def squaretree():
+    m = Model(); [box(m, (.8, .8, .8), (0, 0, .4 + i * .8), "bark", bevel=0) for i in range(4)]; q = random.Random(6)
+    for x in range(-2, 3):
+        for y in range(-2, 3):
+            for z in range(3):
+                if (abs(x) == 2 and abs(y) == 2 and (z != 1 or q.random() < .5)) or (z == 2 and max(abs(x), abs(y)) > 1): continue
+                if max(abs(x), abs(y)) == 2 or z == 2 or max(abs(x), abs(y)) == 1: box(m, (.8, .8, .8), (x * .8, y * .8, 2.9 + z * .8), ["green", "leaf", "green2"][q.randrange(3)], bevel=0)
+    return m
+@hang
+def cube():
+    m = Model(); box(m, (.34, .34, .34), (0, 0, 0), "bark", bevel=0); [box(m, (.24, .24, .345), (0, 0, 0), "tan", bevel=0)]; return m
+@model
+def lookout():
+    m = Model(); H = 7.6
+    for x in (-1, 1):
+        for y in (-1, 1): tube(m, [(x * 1.0, y * 1.0, 0), (x * .62, y * .62, H)], .10, "wood2", 7)
+    for k in range(4): z0, z1 = k * H / 4 + .1, (k + 1) * H / 4; w0, w1 = 1 - .38 * z0 / H, 1 - .38 * z1 / H; [(tube(m, [(-w0, s * w0, z0), (w1, s * w1, z1)], .045, "wood", 5), tube(m, [(s * w0, w0, z0), (s * w1, -w1, z1)], .045, "wood", 5), tube(m, [(-w1, s * w1, z1), (w1, s * w1, z1)], .05, "wood", 5)) for s in (-1, 1)]
+    box(m, (1.9, 1.9, .14), (0, 0, H), "wood3", bevel=.03); box(m, (.42, 3.0, .12), (0, -1.9, H + .10), "wood", bevel=.03); [tube(m, [(-.24, -1.06 - .012 * i, .3 + i * .36), (.24, -1.06 - .012 * i, .3 + i * .36)], .025, "rope", 5, mat=T(0, .016 * i, 0)) for i in range(20)]
+    for x in (-.85, .85): tube(m, [(x, .85, H), (x, .85, H + .8)], .04, "wood2", 6)
+    tube(m, [(-.85, .85, H + .8), (.85, .85, H + .8)], .04, "wood2", 6); return m
+@model
+def haycart():
+    m = Model(); box(m, (1.9, 2.3, .12), (0, 0, .62), "wood2", bevel=.03); [box(m, (.08, 2.3, .42), (s * .93, 0, .85), "wood", bevel=.02) for s in (-1, 1)]; [box(m, (1.9, .08, .42), (0, s * 1.12, .85), "wood", bevel=.02) for s in (-1, 1)]; ball(m, (.98, 1.18, .55), (0, 0, .92), "hay", n=20, k=10, shape=lambda v: tuple(c * (1 + .05 * math.sin(11 * v[0] + 5 * v[1]) * math.cos(9 * v[1])) for c in v)); q = random.Random(1)
+    for i in range(46): a, r = q.random() * TAU, q.random() ** .5; x, y = .9 * r * math.cos(a), 1.08 * r * math.sin(a); z = .92 + .55 * math.sqrt(max(0, 1 - r * r)); b = q.random() * TAU; tube(m, [(x, y, z), (x + .22 * math.cos(b), y + .22 * math.sin(b), z + .10)], .009, "hay2", 3)
+    for s in (-1, 1): ring(m, .48, .05, 0, "wood2", T(s * 1.06, .2, .5) @ R(math.pi / 2, "Y"), 24, 6); [tube(m, [(s * 1.06, .2, .5), (s * 1.06, .2 + .46 * math.cos(i / 8 * TAU), .5 + .46 * math.sin(i / 8 * TAU))], .025, "wood", 5) for i in range(8)]; tube(m, [(s * .5, -1.1, .62), (s * .5, -2.0, .10)], .045, "wood2", 6)
+    return m
+@hang
+def falcon():
+    m = Model(); lathe(m, [(-.30, .06, .05, .05), (-.25, .05, .10, .10), (-.10, .02, .13, .13), (.12, 0, .10, .10), (.30, 0, .05, .04)], "steel2", 14); lathe(m, [(-.20, -.02, .09, .08), (-.08, -.05, .115, .10), (.10, -.03, .085, .08)], "cream", 12); ball(m, (.085, .095, .085), (0, -.32, .09), "rack", n=14, k=10); ball(m, (.02, .05, .025), (0, -.42, .07), "petal", n=8, k=6); flat(m, [(-.05, 0), (.05, 0), (.10, .34), (-.10, .34)], T(0, .24, .0), "steel2", .02)
+    for s in (-1, 1): ball(m, .017, (s * .065, -.37, .11), "ink", n=6, k=5); ball(m, (.03, .03, .05), (s * .062, -.345, .055), "rack3", n=8, k=6)
+    return m
+@hang
+def wing(): m = Model(); flat(m, [(0, -.12), (.30, -.18), (.62, -.06), (.92, .20), (.60, .14), (.30, .16), (0, .14)], np.eye(4), "steel2", .025); flat(m, [(.05, .02), (.30, .0), (.60, .06), (.30, .13), (.05, .12)], T(0, 0, -.016), "stone3", .01); return m
+@model
+def pipe():
+    m = Model(); spin(m, [(.62, 0), (.62, .85), (.50, .85), (.50, .10)], np.eye(4), "rust2", 28, cap=False); spin(m, [(.74, .82), (.76, .88), (.76, 1.14), (.72, 1.18), (.52, 1.18), (.50, 1.12), (.50, .8)], np.eye(4), "steel", 28, cap=False); cyl(m, .52, .03, (0, 0, .30), "ink", n=24, bevel=0); [ball(m, .04, (.755 * math.cos(a), .755 * math.sin(a), 1.0), "steel2", n=6, k=5) for a in (i / 10 * TAU for i in range(10))]; ring(m, .635, .03, .42, "rust", n=28); return m
+
+# ---------------------------------------------------------------- comics and screens
+@model
+def porch():
+    m = Model(); box(m, (4.6, 2.6, .34), (0, 0, .17), "wood2", bevel=.04); [box(m, (.42, 2.64, .06), (-2.1 + i * .467, 0, .36), "wood3" if i % 2 else "wood", bevel=.015) for i in range(10)]; box(m, (1.5, .5, .18), (0, -1.5, .09), "wood3", bevel=.03)
+    for x in (-2.1, 2.1): box(m, (.15, .15, 2.3), (x, -1.1, 1.5), "white", bevel=.03); box(m, (.15, .15, 2.6), (x, 1.15, 1.6), "white", bevel=.03)
+    for i in range(9): box(m, (.56, 2.9, .07), (-2.24 + i * .56, 0, 2.82), "red2" if i % 2 else "roof", (.10, 0, 0), .02)
+    box(m, (4.5, .1, 2.3), (0, 1.22, 1.5), "cream", bevel=.02); box(m, (.8, .06, 1.5), (.9, 1.15, 1.12), "teal", bevel=.03); [box(m, (1.0 if i else 1.0, .07, .10), (s * 1.6, -1.12, .75 + .4 * i), "white", bevel=.02) for s in (-1, 1) for i in (0, 1)]; [box(m, (.06, .06, .62), (s * (1.25 + .23 * i), -1.12, .75), "white", bevel=.01) for s in (-1, 1) for i in range(4)]
+    # a radio on a small table, and the chair pulled up to it
+    cyl(m, .30, .06, (-1.45, .45, .84), "wood2", n=18); cyl(m, .05, .48, (-1.45, .45, .38), "wood2", n=8); box(m, (.50, .28, .40), (-1.45, .45, 1.09), "wood2", bevel=.05); spin(m, [(.25, 0), (.25, .28)], T(-1.45, .59, 1.27) @ R(math.pi / 2, "X"), "wood2", 24); box(m, (.24, .02, .16), (-1.52, .305, 1.06), "hay2", bevel=0); [cyl(m, .028, .03, (-1.30, .31, 1.02 + .08 * i), "gold", (math.pi / 2, 0, 0), n=10, bevel=.005) for i in range(2)]; flat(m, disc(.10, 16), T(-1.45, .303, 1.32) @ UP, "lamp", .01, .8)
+    box(m, (.7, .6, .20), (-.55, .55, .62), "felt", bevel=.07); box(m, (.7, .18, .7), (-.55, .86, .95), "felt", bevel=.08); [box(m, (.16, .6, .40), (-.55 + s * .38, .55, .72), "felt", bevel=.06) for s in (-1, 1)]
+    # a hook on the wall
+    box(m, (.7, .05, .09), (1.75, 1.14, 1.98), "wood2", bevel=.02); [tube(m, [(1.55 + .2 * i, 1.12, 1.97), (1.55 + .2 * i, 1.02, 1.95), (1.55 + .2 * i, 1.0, 2.01)], .014, "gold", 5) for i in range(3)]; return m
+@hang
+def tanjacket():
+    m = Model(); flat(m, [(-.20, 0), (.20, 0), (.27, -.08), (.24, -.82), (-.24, -.82), (-.27, -.08)], UP, "tan", .13); [tube(m, [(s * .24, 0, -.08), (s * .31, -.02, -.40), (s * .29, -.03, -.72)], .068, "tan", 8) for s in (-1, 1)]; flat(m, [(-.06, 0), (.06, 0), (.0, -.36)], T(0, -.068, 0) @ UP, "white", .012); [flat(m, [(s * .05, .01), (s * .14, -.02), (s * .13, -.22), (s * .015, -.40)], T(0, -.075, 0) @ UP, "tan2", .02) for s in (-1, 1)]; ball(m, .012, (.02, -.09, -.48), "tan2", n=6, k=4); return m
+@model
+def puppetstand():
+    m = Model(); box(m, (3.4, 1.7, .22), (0, 0, .11), "wood2", bevel=.04); [box(m, (.14, .14, 3.4), (s * 1.5, .3, 1.8), "wood", bevel=.03) for s in (-1, 1)]; box(m, (3.3, .16, .16), (0, .3, 3.5), "wood", bevel=.03); [box(m, (.34, .05, 2.6), (s * 1.28, .32, 2.1), "red2", bevel=.02) for s in (-1, 1)]; box(m, (3.0, .05, .42), (0, .22, 3.22), "red", bevel=.02); [box(m, (.9 if k else .06, .06 if k else .7, .05), (0, .0, 3.05), "wood3", bevel=.01) for k in (0, 1)]; return m
+@hang
+def puppet():
+    """a plain wooden artist's figure"""
+    m = Model(); W, D = "wood3", "wood2"; ball(m, (.12, .12, .16), (0, 0, 1.36), W, n=14, k=10); cyl(m, .035, .10, (0, 0, 1.15), D, n=8, bevel=.01); spin(m, [(.09, .82), (.16, .98), (.19, 1.12), (.08, 1.18)], S(1, .7, 1), W, 14); ball(m, (.10, .08, .08), (0, 0, .82), D, n=10, k=8); spin(m, [(.13, .62), (.15, .72), (.09, .80)], S(1, .75, 1), W, 14)
+    for s in (-1, 1): ball(m, .05, (s * .22, 0, 1.10), D, n=8, k=6); tube(m, [(s * .23, 0, 1.08), (s * .27, 0, .86)], .042, W, 8); ball(m, .04, (s * .27, 0, .84), D, n=8, k=6); tube(m, [(s * .27, 0, .82), (s * .28, -.05, .62)], .034, W, 8); ball(m, (.04, .03, .06), (s * .28, -.06, .57), D, n=8, k=6); ball(m, .055, (s * .09, 0, .60), D, n=8, k=6); tube(m, [(s * .09, 0, .58), (s * .10, 0, .34)], .050, W, 8); ball(m, .045, (s * .10, 0, .32), D, n=8, k=6); tube(m, [(s * .10, 0, .30), (s * .10, 0, .08)], .040, W, 8); box(m, (.09, .20, .06), (s * .10, -.05, .03), D, bevel=.02)
+    return m
+@hang
+def threads(): m = Model(); [tube(m, [(x, y, 0), (x * 1.35, y, 1.7)], .008, "white", 3, .3) for x, y in ((-.28, 0), (.28, 0), (0, 0), (-.10, -.02), (.10, -.02))]; return m
+@hang
+def onethread(): m = Model(); tube(m, [(0, 0, 0), (.02, 0, 1.55)], .009, "white", 3, .3); return m
+@hang
+def islet():
+    """a piece of town, out of the ground"""
+    m = Model(); q = random.Random(8); n = 13; vs = []; rings_ = ((1.75, 0), (1.70, -.35), (1.25, -.95), (.65, -1.6), (.15, -2.1))
+    for r, z in rings_: vs += [(r * (.85 + .3 * q.random()) * math.cos(i / n * TAU), r * (.85 + .3 * q.random()) * math.sin(i / n * TAU), z - (.2 * q.random() if z else 0)) for i in range(n)]
+    for k, c in enumerate(("dirt", "bark", "stone2", "stone")): m.add(vs, [[k * n + i, (k + 1) * n + i, (k + 1) * n + (i + 1) % n, k * n + (i + 1) % n] for i in range(n)], np.eye(4), c)
+    m.add(vs[:n], [list(range(n))], np.eye(4), "leaf"); [box(m, (w, d, h), (x, y, h / 2), c, bevel=.02) or box(m, (w * 1.1, d * 1.1, .08), (x, y, h + .02), "roof", bevel=.02) for x, y, w, d, h, c in ((-.6, .3, .6, .55, .8, "cream"), (.35, .55, .7, .5, 1.1, "stone3"), (.75, -.45, .5, .5, .6, "cream"))]; cyl(m, .16, 1.5, (-.15, -.55, 0), "stone3", n=12); cyl(m, .20, .34, (-.15, -.55, 1.5), "roof", r2=.02, n=12, bevel=0); return m
+@model
+def hull():
+    m = Model(); n = 12; L = 1.7; sec = lambda t: (.62 * math.sin(math.pi * min(1, .12 + t * .80)) ** .7, .10 + .42 * abs(t * 2 - 1) ** 3); tube(m, [(0, (t / n - .5) * 2 * L, sec(t / n)[1] * .7 + .06) for t in range(n + 1)], .06, "wood2", 6); [tube(m, [(s * sec(t / n)[0], (t / n - .5) * 2 * L, .62 + .22 * abs(t / n * 2 - 1) ** 2.5) for t in range(n + 1)], .05, "wood2", 6) for s in (-1, 1)]; [box(m, (1.0, .24, .05), (0, y, .46), "wood2", bevel=.015) for y in (-.6, .6)]; [box(m, (.5, .12, .18), (0, y, .08), "stone2", bevel=.03) for y in (-1, 1)]; return m
+def plank(i):
+    def f():
+        m = Model(); n = 10; L = 1.62; s = -1 if i % 2 else 1; k = i // 2; sec = lambda t: .62 * math.sin(math.pi * min(1, .12 + t * .80)) ** .7; f = (.40 + .155 * k); vs = []
+        for j in range(n + 1): t = j / n; w = sec(t); z = .16 + .115 * k + .20 * abs(t * 2 - 1) ** 2.5 * (.7 + .1 * k); vs += [(s * w * f, (t - .5) * 2 * L, z), (s * w * (f + .15), (t - .5) * 2 * L, z + .125), (s * (w * (f + .15) + .05), (t - .5) * 2 * L, z + .11), (s * (w * f + .05), (t - .5) * 2 * L, z - .02)]
+        fs = [[j * 4 + a, (j + 1) * 4 + a, (j + 1) * 4 + (a + 1) % 4, j * 4 + (a + 1) % 4] for j in range(n) for a in range(4)] + [[0, 1, 2, 3], [n * 4 + 3, n * 4 + 2, n * 4 + 1, n * 4]]; return m.add(vs, fs if s < 0 else [q[::-1] for q in fs], np.eye(4), "white")
+    return f
+for i in range(8): MODELS[f"plank{i}"] = plank(i); FLOAT.add(f"plank{i}")
+@model
+def stump():
+    m = Model(); spin(m, [(.72, 0), (.56, .14), (.50, .50), (.47, .78), (.42, .80)], np.eye(4), "bark", 16); cyl(m, .42, .03, (0, 0, .79), "tan", n=16, bevel=0); [ring(m, r, .008, .822, "tan2", n=18, w=4) for r in (.12, .22, .32)]; [tube(m, [(-.24 + .17 * i, -.50, .66), (-.10 + .17 * i, -.535, .22)], lambda t: .034 * math.sin(math.pi * (.08 + t * .88)), "cream", 5) for i in range(3)]
+    tube(m, [(-2.3, .5, .32), (-.95, .3, .32)], .30, "bark", 14); [cyl(m, .27, .02, (x, .3 + (-.95 - x) * -.148 * -1, .32), "tan", (0, s * math.pi / 2, 0), n=14, bevel=0) for x, s in ((-.94, 1),)]; return m
+@model
+def tvset():
+    m = Model(); [box(m, (3.6 - .55 * k, 2.6 - .55 * k, .03), (0, -1.2, .015 + .012 * k), c, bevel=.008) for k, c in enumerate(("teal", "cream", "red", "gold"))]; box(m, (1.7, .7, .55), (0, .35, .28), "wood2", bevel=.04); [box(m, (.76, .03, .40), (s * .41, -.01, .28), "wood", bevel=.02) for s in (-1, 1)]
+    box(m, (1.25, .85, .98), (0, .38, 1.06), "wood2", bevel=.06); box(m, (.92, .05, .76), (-.12, -.05, 1.08), "rack3", bevel=.03); box(m, (.24, .04, .76), (.46, -.05, 1.08), "beige2", bevel=.02); [cyl(m, .06, .05, (.46, -.06, 1.32 - .19 * i), "black", (math.pi / 2, 0, 0), n=12, bevel=.01) for i in range(2)]; [box(m, (.15, .02, .015), (.46, -.075, .86 + .05 * i), "rack3", bevel=0) for i in range(4)]; [tube(m, [(0, .4, 1.55), (s * .45, .4, 2.15)], .012, "steel", 5) for s in (-1, 1)]; [ball(m, .025, (s * .45, .4, 2.16), "steel", n=6, k=5) for s in (-1, 1)]
+    spin(m, [(.10, 0), (.17, .06), (.20, .13)], T(-.85, -1.25, .06), "sky", 16); spin(m, [(.18, 0), (.18, .01)], T(-.85, -1.25, .15), "white", 14); [ball(m, .028, (-.85 + .12 * math.cos(i * 2.4) * (i / 10) ** .5, -1.25 + .12 * math.sin(i * 2.4) * (i / 10) ** .5, .175), ["orange", "red", "petaltip", "leaf"][i % 4], n=6, k=4) for i in range(11)]; box(m, (.30, .12, .44), (-1.25, -.85, .28), "gold", (0, 0, .4), .01); ball(m, (.36, .30, .16), (.55, -1.45, .14), "violet", n=16, k=8); return m
+@model
+def toybox():
+    m = Model(); box(m, (1.3, .8, .62), (0, 0, .33), "blue", bevel=.04); [box(m, (1.34, .06, .09), (0, -.41, z), "petaltip", bevel=.02) for z in (.08, .60)]; flat(m, [(.17 * (1 if i % 2 == 0 else .45) * math.sin(i / 10 * TAU), .17 * (1 if i % 2 == 0 else .45) * math.cos(i / 10 * TAU)) for i in range(10)], T(0, -.42, .34) @ UP, "petaltip", .03); box(m, (1.3, .08, .8), (0, .44, .98), "blue", (-.25, 0, 0), .03)
+    ball(m, .20, (-.38, -.05, .72), "red", n=14, k=10); ring(m, .20, .018, 0, "white", T(-.38, -.05, .72) @ R(.5, "X"), 20, 5); box(m, (.24, .24, .24), (.05, .1, .74), "leaf", (.3, .4, .2), .03); cyl(m, .04, .62, (.36, -.05, .5), "wood3", (.1, .35, 0), n=8, bevel=.01); box(m, (.30, .16, .12), (.40, .12, .70), "steel2", (0, -.3, .4), .03); ball(m, (.13, .11, .13), (.12, -.20, .74), "tan", n=10, k=8); [ball(m, .045, (.12 + s * .10, -.20, .85), "tan", n=6, k=5) for s in (-1, 1)]; return m
+def channel(k):
+    """what the television shows, as flat glowing shapes"""
+    def f():
+        m = Model(); B = lambda w, h, x, z, c, d=0, r=0: box(m, (w, .012, h), (x, -.012 * d, z), c, (0, r, 0), 0, glow=.75); O = lambda r, x, z, c, d=0, n=22: flat(m, disc(r, n), T(x, -.012 * d, z) @ UP, c, .012, .75); W, H = .84, .66
+        if k == 0: B(W, H, 0, 0, "blue"); [B(.055, .62, -.16 + .16 * i, 0, "petaltip", 1, .42) for i in range(3)]
+        if k == 1: B(W, H, 0, 0, "sky"); B(W, .20, 0, -.23, "leaf", 1); flat(m, [(-.38, -.18), (-.24, .06), (-.10, .10), (.02, -.04), (.10, -.18)], T(0, -.024, 0) @ UP, "pumpkin", .012, .5); [B(.05, .035, -.30 + (i * .11) % .36, -.12 + (i * .07) % .18, c, 3, i) for i in range(9) for c in (["red", "gold", "petal2"][i % 3],)]; B(.025, .46, .24, .0, "wood3", 3, .25); B(.16, .03, .185, -.22, "red2", 3, .25)
+        if k == 2: B(W, H, 0, 0, "petaltip"); B(W, .14, 0, -.26, "lime", 1); tube(m, [(-.40, -.03, -.12), (-.28, -.03, .20), (-.18, -.03, .16), (-.10, -.03, -.10), (.02, -.03, -.12), (.14, -.03, .06), (.06, -.03, .20), (-.04, -.03, .08), (.06, -.03, -.10), (.22, -.03, -.02), (.40, -.03, .24)], .014, "red", 6, .6); [B(.012, .30, x, -.12, "white", 1) for x in (-.30, -.16, .28, .36)]; O(.07, .30, .22, "orange", 1)
+        if k == 3: B(W, H, 0, 0, "blue"); B(W, .12, 0, -.27, "green2", 1); B(.10, .40, 0, -.10, "bark", 2); [O(r, x, z, c, 3) for r, x, z, c in ((.17, -.14, .12, "green"), (.17, .14, .12, "green"), (.18, 0, .20, "leaf"))]; B(.26, .17, .0, .08, "wood3", 5); flat(m, [(-.17, .16), (.17, .16), (0, .28)], T(0, -.084, 0) @ UP, "red2", .012, .6); B(.06, .06, -.05, .09, "lamp", 7); [B(.08, .012, .10, -.02 - .05 * i, "wood3", 6) for i in range(5)]
+        if k == 4: B(W, H, 0, 0, "orange"); B(W, .20, 0, -.23, "pumpkin2", 1); flat(m, [(-.38, -.24), (-.24, .06), (-.16, -.05), (-.04, .20), (.12, -.24)], T(0, -.024, 0) @ UP, "bark", .012, .4); [O(.045, -.30 + .10 * i, .24 - .02 * (i - 3) ** 2, "petaltip", 3, 14) for i in range(7)]
+        if k == 5: B(W, H, 0, 0, "leaf"); [B(.12, .10, -.36 + .14 * i, -.28, "bark", 1) for i in range(6)]; [B(.12, .10, .06 + .14 * i, -.02, "gold", 1) for i in range(2)]; O(.05, -.18, -.17, "violet", 1); B(.10, .20, .34, -.18, "steel", 1); O(.07, -.25, .2, "white", 1); O(.05, -.18, .2, "white", 1)
+        if k == 6: B(W, H, 0, 0, "violet2"); B(.56, .07, 0, -.16, "steel", 1); B(.20, .03, -.16, .04, "stone3", 1); B(.20, .03, .16, .04, "stone3", 1); O(.06, -.10, -.06, "sky", 2); O(.06, .33, .12, "red", 2); [B(.10, .012, .20 + .03 * i, .02 + .05 * i, "white", 2, -.5) for i in range(3)]
+        if k == 7: [B(W / 7, H, -W / 2 + W / 14 + i * W / 7, 0, c, 0) for i, c in enumerate(("white", "yellow", "sky", "leaf", "pink", "red", "blue"))]
+        if k == 8: B(W, H, 0, 0, "teal"); B(W, .16, 0, -.25, "beige2", 1); [(O(.12, x, z, a, 2), O(.075, x, z, b, 4), O(.03, x, z, "white", 6)) for x, z, a, b in ((-.24, -.06, "red", "petaltip"), (.02, .04, "sky", "pink"), (.27, -.05, "violet", "lime"))]; O(.045, -.05, -.23, "steel", 3)
+        return m
+    return f
+for k in range(9): MODELS[f"channel{k}"] = channel(k); FLOAT.add(f"channel{k}")
+@model
+def goldbrick(): m = Model(); box(m, (.46, .23, .09), (0, 0, .03), "yellow", bevel=.02); return m
+@hang
+def shoe_f(): m = Model(); ball(m, (.115, .175, .085), (0, -.055, -.35), "chrome", n=14, k=8); ring(m, .072, .020, -.275, "steel", n=14); ball(m, (.05, .02, .03), (0, -.20, -.30), "white", n=8, k=5); flat(m, [(-.03, 0), (.03, 0), (.02, -.09), (-.02, -.09)], T(0, .09, -.36) @ UP, "steel", .05); return m
+@hang
+def shoe_b(): m = Model(); ball(m, (.132, .172, .085), (0, -.05, -.40), "chrome", n=14, k=8); ring(m, .098, .024, -.31, "steel", n=16); ball(m, (.055, .02, .03), (0, -.205, -.36), "white", n=8, k=5); return m
+@model
+def shoepair():
+    m = Model(); cyl(m, .42, .10, (0, 0, 0), "stone3", n=20, bevel=.03)
+    for s in (-1, 1): ball(m, (.075, .15, .07), (s * .11, -.03, .16), "chrome", (0, 0, s * -.12), n=12, k=8); ring(m, .055, .014, .20, "steel", T(s * .11, .05, 0), 12, 5); flat(m, [(-.025, 0), (.025, 0), (.018, -.09), (-.018, -.09)], T(s * .12, .10, .16) @ UP, "steel", .04); ball(m, (.03, .015, .02), (s * .10, -.16, .20), "white", n=6, k=4)
+    return m
+@hang
+def twister(): m = Model(); [ring(m, .10 + .05 * i ** 1.35, .05 + .012 * i, .12 * i, ["stone3", "stone", "pale"][i % 3], T(.05 * math.sin(i * .9), .05 * math.cos(i * .9), 0), 22, 6) for i in range(12)]; return m
+@model
+def oldradio():
+    m = Model(); box(m, (.9, .55, .5), (0, 0, .25), "steel2", bevel=.03); box(m, (.72, .36, .50), (0, 0, .76), "wood2", bevel=.05); box(m, (.34, .02, .30), (-.15, -.185, .77), "hay2", bevel=0); [box(m, (.34, .015, .012), (-.15, -.20, .67 + .05 * i), "wood2", bevel=0) for i in range(5)]; flat(m, disc(.09, 16), T(.20, -.19, .83) @ UP, "lamp", .012, .9); [cyl(m, .03, .03, (.13 + .13 * i, -.18, .65), "gold", (math.pi / 2, 0, 0), n=10, bevel=.005) for i in range(2)]; tube(m, [(.30, .1, 1.0), (.44, .1, 1.55)], .010, "steel", 4); return m
+LETTERS = {"-": [[(.15, 1), (.85, 1)]], "A": [[(0, 0), (.5, 2), (1, 0)], [(.22, .85), (.78, .85)]], "T": [[(0, 2), (1, 2)], [(.5, 2), (.5, 0)]], "I": [[(.5, 0), (.5, 2)]], "M": [[(0, 0), (0, 2), (.5, .9), (1, 2), (1, 0)]], "D": [[(0, 0), (0, 2), (.55, 2), (1, 1.5), (1, .5), (.55, 0), (0, 0)]], "J": [[(1, 2), (1, .45), (.65, 0), (.3, 0), (0, .45)]]} | dict(N=[[(0, 0), (0, 2), (1, 0), (1, 2)]], O=[[(0, 0), (0, 2), (1, 2), (1, 0), (0, 0)]], W=[[(0, 2), (.25, 0), (.5, 1.2), (.75, 0), (1, 2)]], H=[[(0, 0), (0, 2)], [(1, 0), (1, 2)], [(0, 1), (1, 1)]], E=[[(1, 0), (0, 0), (0, 2), (1, 2)], [(0, 1), (.8, 1)]], R=[[(0, 0), (0, 2), (1, 2), (1, 1), (0, 1), (1, 0)]])
+@model
+def nowhere():
+    m = Model(); tube(m, [(0, 0, 0), (.05, 0, 1.2), (.16, .02, 2.3)], .075, "wood2", 7)
+    with m.under(T(.13, -.10, 1.86) @ R(.13, "Y")):
+        box(m, (1.75, .08, .46), (0, 0, 0), "wood3", bevel=.02); box(m, (.10, .09, .50), (.70, 0, .0), "wood", (0, .05, 0), .01)
+        for i, c in enumerate("NOWHERE"): [tube(m, [(-.74 + i * .215 + x * .14, -.05, -.13 + y * .13) for x, y in l], .016, "fur3", 4) for l in LETTERS[c]]
+    [blade(m, .5, .03, "hay2", T(.16 * math.cos(i * 2.4), .16 * math.sin(i * 2.4), 0) @ R(i * 2.4, "Z") @ R(1.2, "X"), nx=1, ny=3) for i in range(7)]; box(m, (.5, .34, .06), (-.95, .1, .30), "wood2", (0, .08, 0), .02); [box(m, (.05, .05, .32), (-.95 + x, .1 + y, .15), "wood2", bevel=.01) for x in (-.2, .2) for y in (-.13, .13)]; return m
+@model
+def rug():
+    """what was on the floor of one particular living room"""
+    m = Model(); [box(m, (2.5 - .4 * k, 1.9 - .4 * k, .03), (0, 0, .015 + .012 * k), c, bevel=.008) for k, c in enumerate(("violet2", "violet", "sky"))]; z = .06
+    cyl(m, .17, .02, (-.75, .35, z), "white", n=18, bevel=.005); cyl(m, .125, .035, (-.75, .35, z + .02), "tan", n=16, bevel=.012); [ball(m, .018, (-.75 + .08 * math.cos(i * 2.4) * (i / 6) ** .5, .35 + .08 * math.sin(i * 2.4) * (i / 6) ** .5, z + .055), "fur3", n=5, k=4) for i in range(7)]; spin(m, [(.06, 0), (.075, .22)], T(-.42, .42, z), "white", 14); spin(m, [(.064, .0), (.082, .26), (.076, .26)], T(-.42, .42, z), "glass2", 14, cap=False)
+    box(m, (.62, .44, .03), (.35, .42, z + .015), "red", (0, 0, .15), .01); [box(m, (.29, .40, .03), (.35 + s * .15, .42 + s * .022, z + .045), "white", (0, s * -.06, .15), .008) for s in (-1, 1)]; ball(m, (.09, .07, .01), (.21, .42, z + .066), "steel", n=12, k=4); ball(m, (.06, .05, .01), (.50, .44, z + .066), "pink", n=12, k=4)
+    with m.under(T(-.55, -.40, z) @ R(-.2, "Z")): box(m, (.46, .26, .05), (0, 0, .025), "stone3", bevel=.015); box(m, (.20, .15, .008), (0, .01, .052), "rack3", bevel=0); [ball(m, .016, (x, y, .052), "steel2", n=6, k=4) for x, y in ((.17, .03), (.17, -.03), (.14, 0), (.20, 0))]; box(m, (.09, .03, .01), (-.17, 0, .052), "steel2", bevel=0); box(m, (.03, .09, .01), (-.17, 0, .052), "steel2", bevel=0)
+    with m.under(T(-.55, -.40, z) @ R(-.2, "Z") @ T(0, .13, .05) @ R(-.45, "X")): box(m, (.46, .04, .26), (0, 0, .13), "stone3", bevel=.015); box(m, (.24, .01, .17), (0, -.022, .13), "sky", bevel=0, glow=.7)
+    with m.under(T(.45, -.42, z) @ R(.12, "Z")): box(m, (.62, .44, .03), (0, 0, .015), "white", bevel=.012); box(m, (.50, .38, .006), (0, 0, .032), "rack2", bevel=0, glow=.6); [box(m, (.07, .07, .006), (-.17 + .11 * (i % 4), .10 - .11 * (i // 4), .036), ["red", "gold", "leaf", "sky", "violet", "orange", "pink", "teal"][i % 8], bevel=0, glow=.7) for i in range(12)]
+    return m
+PR = 2.3
+@hang
+def planet():
+    """small enough to run around"""
+    m = Model(); q = random.Random(21); ball(m, PR, (0, 0, 0), "leaf", n=44, k=30); ico = lambda i, n: (lambda z, a: np.array([math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z]))(1 - 2 * (i + .5) / n, i * 2.399963)
+    def on(d, turn=0, sink=0): d = d / np.linalg.norm(d); a = np.array([0, 0, 1.0]) if abs(d[2]) < .9 else np.array([1.0, 0, 0]); x = np.cross(a, d); x /= np.linalg.norm(x); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = x, np.cross(d, x), d, d * (PR - sink); return M @ R(turn, "Z")
+    N = 46; kinds = [None] * N
+    for i in range(N): kinds[i] = ["tree", "tuft", "flower", "tuft", "stone", "flower", "tuft"][i % 7]
+    kinds[11] = "house"; kinds[29] = "crater"; kinds[38] = "well"
+    for i in range(N):
+        d = ico(i, N); k = kinds[i]
+        if d[2] > .93 and k in ("tree", "house"): k = "tuft"
+        with m.under(on(d, i * 1.3, .02) @ S(1.55 if k in ("tree", "house", "flower") else 1.25)):
+            if k == "tree": tube(m, [(0, 0, 0), (.02, 0, .34)], .045, "bark", 6); ball(m, (.22, .22, .20), (0, 0, .46), ["orange", "green2", "pink"][i // 7 % 3], n=10, k=7)
+            if k == "tuft": [blade(m, .16, .022, "green", R(j * 2.1, "Z") @ R(1.1, "X"), nx=1, ny=2) for j in range(4)]
+            if k == "flower": tube(m, [(0, 0, 0), (0, 0, .15)], .009, "green", 3, close=False); [blade(m, .07, .026, "petal", T(0, 0, .15) @ R(j / 7 * TAU, "Z") @ R(.2, "X"), nx=1, ny=2) for j in range(7)]; ball(m, .025, (0, 0, .16), "seed", n=6, k=4)
+            if k == "stone": ball(m, (.13, .11, .09), (0, 0, .03), "stone3", n=7, k=5)
+            if k == "house": box(m, (.40, .36, .30), (0, 0, .14), "cream", bevel=.02); [box(m, (.30, .44, .04), (s * .12, 0, .36), "red2", (0, s * .72, 0), .01) for s in (-1, 1)]; box(m, (.10, .02, .16), (0, -.185, .09), "teal", bevel=0); box(m, (.07, .01, .07), (.12, -.185, .18), "lamp", bevel=0, glow=1)
+            if k == "crater": ring(m, .30, .05, .02, "dirt", n=22, w=6); cyl(m, .28, .02, (0, 0, .0), "bark", n=18, bevel=0)
+            if k == "well": cyl(m, .13, .14, (0, 0, 0), "stone", n=12, bevel=.02); cyl(m, .10, .02, (0, 0, .13), "blue", n=12, bevel=0)
+    for a in range(60): t = a / 60 * TAU; d = np.array([math.cos(t), .22 * math.sin(3 * t), math.sin(t)]); m.under(on(d, 0, .012)).__enter__(); cyl(m, .13, .02, (0, 0, 0), "sand", n=9, bevel=0); m.at = np.eye(4)
+    return m
+@hang
+def cane(): m = Model(); tube(m, [(0, 0, 0), (0, 0, 1.0), (0, -.03, 1.12), (0, -.12, 1.17), (0, -.20, 1.10)], .020, "white", 8); tube(m, [(0, 0, .02), (0, 0, .30)], .023, "red", 8); return m
+@model
+def redframe():
+    m = Model(); [box(m, (.30, .26, 3.1), (s * 1.15, 0, 1.55), "red", bevel=.04) for s in (-1, 1)]; box(m, (2.9, .30, .34), (0, 0, 3.15), "red", bevel=.05); [box(m, (.10, .30, 2.9), (s * .97, 0, 1.45), "black", bevel=.01) for s in (-1, 1)]; box(m, (1.9, .30, .10), (0, 0, 2.94), "black", bevel=.01); box(m, (2.6, .5, .08), (0, 0, .04), "black", bevel=.02); return m
+
+# ---------------------------------------------------------------- saturday and after
+@hang
+def tail():
+    m = Model(); pts = [(0, 0, 0), (.02, .02, .45), (.02, .0, .85), (.10, -.02, 1.15), (.24, -.02, 1.30), (.36, 0, 1.28)]; p = np.array(pts); f = lambda t: [np.interp(t, np.linspace(0, 1, 6), p[:, k]) for k in range(3)]
+    for i in range(12): tube(m, [f(i / 12), f((i + .5) / 12), f((i + 1) / 12)], .065 - .002 * i, "black" if i % 2 or i > 10 else "orange", 9)
+    return m
+@hang
+def shade_(): m = Model(); ball(m, (.36, .36, .05), (0, 0, .04), "ink", n=18, k=6); [ball(m, (.10, .12, .03), (s * .28, .22, .04), "ink", n=10, k=5) for s in (-1, 1)]; [ball(m, (.05, .03, .02), (s * .12, -.12, .085), "petaltip", n=8, k=5, glow=1) for s in (-1, 1)]; return m
+MODELS["shadow"] = MODELS.pop("shade"); FLOAT.discard("shade"); FLOAT.add("shadow")
+@model
+def tallgrass():
+    m = Model(); [blade(m, .85 + .35 * ((i * 7) % 5) / 5, .05, "green" if i % 2 else "leaf", T(.22 * math.cos(i * 2.4) * (i / 9) ** .5, .22 * math.sin(i * 2.4) * (i / 9) ** .5, 0) @ R(i * 2.1, "Z") @ R(1.25, "X"), curl=-.15, nx=1, ny=3) for i in range(9)]; return m
+@model
+def pads():
+    m = Model()
+    for s in (-1, 1): cyl(m, .78, .10, (s * 1.15, 0, 0), "stone3", n=28, bevel=.04); ring(m, .60, .035, .105, "petal" if s < 0 else "fur", T(s * 1.15, 0, 0), 32, 6); [ball(m, (.08, .12, .02), (s * 1.15 + dx, dy, .105), "petal" if s < 0 else "fur", n=8, k=4) for dx, dy in ((-.14, .05), (.14, -.05))]
+    box(m, (.8, .12, .06), (0, 0, .03), "stone2", bevel=.02); cyl(m, .13, .10, (0, 0, .02), "petaltip", n=16, bevel=.02, glow=.6); return m
+@model
+def gauge():
+    m = Model(); cyl(m, .34, .12, (0, 0, 0), "stone2", n=18); cyl(m, .07, 1.5, (0, 0, .1), "steel2", n=10); cyl(m, .52, .16, (0, .08, 1.85), "steel", (math.pi / 2, 0, 0), n=30, bevel=.03); cyl(m, .45, .02, (0, -.085, 1.85), "white", (math.pi / 2, 0, 0), n=30, bevel=0); [box(m, (.02, .012, .09), (.38 * math.cos(a), -.108, 1.85 + .38 * math.sin(a)), "red" if i > 7 else "black", (0, math.pi / 2 - a, 0), 0) for i in range(11) for a in (math.pi * (1.2 - i * .14),)]
+    for x, y, r in ((-1.3, .6, .42), (1.4, .5, .5), (1.1, -.9, .3), (-1.2, -.8, .34)): ball(m, (r, r * .9, r * .7), (x, y, r * .45), "stone", n=7, k=5)
+    return m
+@hang
+def needle(): m = Model(); flat(m, [(-.022, -.06), (.022, -.06), (.004, .36), (-.004, .36)], UP, "red", .014); cyl(m, .04, .03, (0, .0, 0), "black", (math.pi / 2, 0, 0), n=10, bevel=.005); return m
+@model
+def thumper(): m = Model(); [tube(m, [(0, 0, .75), (.42 * math.cos(a), .42 * math.sin(a), 0)], .03, "steel2", 6) for a in (.5, 2.6, 4.7)]; cyl(m, .13, .85, (0, 0, .35), "rust2", n=14, bevel=.03); ring(m, .14, .02, .9, "gold", n=16); return m
+@hang
+def plunger(): m = Model(); cyl(m, .09, .18, (0, 0, 0), "steel", n=12); cyl(m, .03, .4, (0, 0, .15), "steel2", n=8, bevel=0); return m
+@hang
+def mound(): m = Model(); ball(m, (1.5, 2.6, .85), (0, 0, 0), "sand", n=20, k=10, shape=lambda v: (v[0] * (1 + .05 * math.sin(9 * v[1])), v[1], v[2] * (1 + .10 * math.sin(7 * v[1] + 1)))); return m
+@model
+def chest(): m = Model(); box(m, (1.2, .78, .55), (0, 0, .30), "wood2", bevel=.04); [box(m, (.12, .82, .58), (x, 0, .30), "gold", bevel=.02) for x in (-.45, .45)]; box(m, (1.08, .66, .05), (0, 0, .57), "ink", bevel=0); [flat(m, [(-.05, 0), (.05, 0), (0, .15)], T(-.46 + i * .115, -.34, .57) @ UP, "cream", .04) for i in range(9)]; [flat(m, [(-.05, 0), (.05, 0), (0, .12)], T(s * .54, -.2 + i * .13, .57) @ R(math.pi / 2, "Z") @ UP, "cream", .04) for i in range(4) for s in (-1, 1)]; ball(m, (.24, .44, .05), (.05, -.30, .60), "cheek", (.12, 0, 0), n=12, k=6); return m
+@hang
+def chestlid(): m = Model(); vs = [(x, -.39 + .39 * math.cos(a) , .30 * math.sin(a)) for x in (-.6, .6) for a in (math.pi * i / 10 for i in range(11))]; m.add(vs, [[i, i + 11, i + 12, i + 1] for i in range(10)] + [list(range(11)), [i + 11 for i in range(11)][::-1], [10, 21, 11, 0]], np.eye(4), "wood"); [m.add([(x + d, -.39 + .41 * math.cos(a), .32 * math.sin(a)) for d in (-.06, .06) for a in (math.pi * i / 10 for i in range(11))], [[i, i + 11, i + 12, i + 1] for i in range(10)], np.eye(4), "gold") for x in (-.45, .45)]; [flat(m, [(-.05, 0), (.05, 0), (0, -.13)], T(-.40 + i * .115, -.74, .0) @ UP, "cream", .04) for i in range(8)]; box(m, (.18, .05, .18), (0, -.79, .02), "gold", bevel=.02); [ball(m, (.05, .03, .06), (s * .22, -.72, .20), "ledr", n=8, k=6, glow=1) for s in (-1, 1)]; return m
+@model
+def bluebell(): m = Model(); [(tube(m, [(x, y, 0), (x * 1.3, y * 1.3, h)], .010, "green", 3, close=False), [blade(m, .10, .034, "sky" if i % 2 else "blue", T(x * 1.3, y * 1.3, h) @ R(i / 5 * TAU, "Z") @ R(.35, "X"), nx=1, ny=2) for i in range(5)], ball(m, .018, (x * 1.3, y * 1.3, h + .01), "white", n=5, k=4)) for x, y, h in ((0, 0, .34), (.10, .06, .26), (-.09, .05, .29), (.02, -.11, .22))]; return m
+@hang
+def moon():
+    m = Model(); ball(m, 1.5, (0, 0, 0), "pale", n=34, k=22); q = random.Random(12)
+    for i in range(15): a, u = -math.pi / 2 + (q.random() - .5) * 2.6, (q.random() - .5) * 1.5; n = np.array([math.cos(a) * math.sqrt(1 - u * u) if abs(u) < 1 else 0, math.sin(a) * math.sqrt(max(0, 1 - u * u)), u]); n /= np.linalg.norm(n); r = .12 + .22 * q.random(); up = np.array([0, 0, 1.0]); s = np.cross(up, n); s /= np.linalg.norm(s); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = s, np.cross(n, s), n, n * (1.5 - r * r * .36); m.add([(r * math.cos(b), r * math.sin(b), 0) for b in (j / 14 * TAU for j in range(14))], [list(range(14))], M, "stone3"); ring(m, r, .022, 0, "beige", M, 16, 5)
+    return m
+@model
+def moonstand(): m = Model(); [tube(m, [(s * 1.9, .3, 0), (s * 1.9, .3, 4.4)], .08, "wood2", 7) for s in (-1, 1)]; tube(m, [(-2.0, .3, 4.4), (2.0, .3, 4.4)], .07, "wood2", 7); tube(m, [(0, .3, 4.4), (0, .3, 3.9)], .015, "rope", 4); [(box(m, (.6, .55, .06), (x, -2.4, .5), "steel2", bevel=.02), box(m, (.6, .06, .5), (x, -2.68, .82), "steel2", bevel=.02), [box(m, (.06, .06, .5), (x + a, -2.4 + b, .25), "steel2", bevel=.01) for a in (-.25, .25) for b in (-.22, .22)]) for x in (-.5, .5)]; [box(m, (.20, .10, .012), (.5 + .04 * i, -2.35 + .05 * i, .54 + .012 * i), "sky" if i else "petaltip", (0, 0, .5 * i), 0) for i in (0, 1)]; return m
+@hang
+def hungjacket(): m = Model(); flat(m, [(-.24, 0), (.24, 0), (.31, -.10), (.28, -.62), (-.28, -.62), (-.31, -.10)], UP, "yellow", .16); [tube(m, [(s * .28, 0, -.08), (s * .36, 0, -.35), (s * .34, 0, -.58)], .085, "yellow", 8) for s in (-1, 1)]; box(m, (.44, .20, .10), (0, 0, .02), "white", bevel=.04); box(m, (.58, .18, .03), (0, 0, -.40), "led", bevel=0, glow=.6); return m
+@model
+def ropes():
+    m = Model(); box(m, (3.4, 3.4, .34), (0, 0, .17), "rack", bevel=.05); box(m, (3.2, 3.2, .06), (0, 0, .36), "sky", bevel=.02); [(cyl(m, .07, 1.35, (x * 1.5, y * 1.5, .34), "steel2", n=10), [box(m, (.18, .18, .12), (x * 1.43, y * 1.43, .78 + .30 * k), "gold", (0, 0, math.pi / 4), .03) for k in range(3)]) for x in (-1, 1) for y in (-1, 1)]
+    for k, c in enumerate(("red", "white", "blue")): z = .78 + .30 * k; [tube(m, a, .028, c, 6) for a in ([(-1.5, 1.5, z), (1.5, 1.5, z)], [(-1.5, -1.5, z), (-1.5, 1.5, z)], [(1.5, -1.5, z), (1.5, 1.5, z)])]
+    for z in (.78, 1.38): tube(m, [(-1.5, -1.5, z), (-.6, -1.58, z - .03), (.6, -1.58, z - .03), (1.5, -1.5, z)], .028, "red" if z < 1 else "blue", 6)
+    return m
+@hang
+def hungmask(): m = Model(); ball(m, (.17, .15, .21), (0, 0, 0), "blue", n=16, k=12); [ball(m, (.05, .03, .04), (s * .07, -.135, .03), "gold", (0, s * -.4, 0), n=10, k=6) for s in (-1, 1)]; [ball(m, (.030, .03, .022), (s * .07, -.152, .03), "ink", (0, s * -.4, 0), n=8, k=5) for s in (-1, 1)]; ball(m, (.05, .03, .02), (0, -.13, -.09), "ink", n=8, k=5); flat(m, [(-.02, 0), (.02, 0), (0, .12)], T(0, -.145, .08) @ UP, "gold", .02); return m
+@model
+def monkey():
+    m = Model(); F, G = "fur2", "muzzle"; box(m, (.8, .8, .5), (0, 0, .25), "wood3", bevel=.03); [box(m, (.84, .84, .06), (0, 0, z), "wood2", bevel=.02) for z in (.04, .46)]
+    with m.under(T(0, 0, .5)):
+        ball(m, (.20, .17, .24), (0, 0, .24), F, n=16, k=10); ball(m, (.13, .07, .16), (0, -.12, .23), G, n=12, k=8); ball(m, (.19, .17, .17), (0, -.03, .60), F, n=16, k=12); ball(m, (.14, .06, .12), (0, -.155, .59), G, n=14, k=8); ball(m, (.09, .06, .06), (0, -.19, .53), G, n=12, k=8)
+        for s in (-1, 1): ball(m, (.03, .06, .07), (s * .20, -.02, .61), G, n=10, k=8); ball(m, .020, (s * .055, -.212, .63), "ink", n=8, k=6); tube(m, [(s * .17, -.02, .38), (s * .30, -.10, .24), (s * .20, -.24, .16)], .045, F, 8); ball(m, .055, (s * .19, -.25, .15), G, n=8, k=6); tube(m, [(s * .12, -.04, .08), (s * .22, -.26, .10), (s * .16, -.34, -.12)], .055, F, 8); ball(m, (.05, .09, .04), (s * .16, -.38, -.15), G, n=8, k=6)
+        tube(m, [(0, .15, .08), (.02, .38, .10), (.08, .46, .34), (.02, .40, .52), (-.06, .46, .50)], .026, F, 6)
+    return m
+@model
+def notebook(): m = Model(); box(m, (.40, .54, .06), (0, 0, .05), "ink", (0, 0, .35), .012); box(m, (.38, .52, .04), (.005, -.005, .05), "white", (0, 0, .35), 0); ball(m, (.10, .10, .095), (.42, -.12, .10), "red", n=14, k=10); tube(m, [(.42, -.12, .18), (.44, -.12, .25)], .010, "bark", 4); return m
+@model
+def sealed(): m = Model(); box(m, (.46, .34, .30), (0, 0, .47), "wood2", bevel=.02); cyl(m, .30, .32, (0, 0, 0), "stone2", n=12); [box(m, (.10, .355, .32), (x, 0, .47), "white", (0, .06 * i, 0), 0) for i, x in enumerate((-.10, .09))]; [box(m, (.03, .01, .20), (x, -.182, .47), "red", bevel=0) for x in (-.10, .09)]; tube(m, [(-.24, -.18, .52), (.24, -.18, .45)], .014, "red2", 5); return m
+@model
+def barbell(): m = Model(); tube(m, [(-.95, 0, .36), (.95, 0, .36)], .028, "steel", 8); [cyl(m, r, .09, (s * x - .045, 0, .36), c, (0, math.pi / 2, 0), n=22, bevel=.02) for s in (-1, 1) for x, r, c in ((.62, .36, "black"), (.74, .36, "black"), (.85, .26, "red2"))]; cyl(m, .22, .03, (0, -.55, 0), "white", n=18, bevel=.01); ball(m, (.17, .17, .11), (0, -.55, .10), "tan", n=14, k=8, shape=lambda v: tuple(c * (1 + .06 * math.sin(8 * v[0]) * math.cos(9 * v[1])) for c in v)); ball(m, (.13, .13, .06), (0, -.55, .17), "white", n=12, k=6); ball(m, (.12, .12, .06), (0, -.55, .22), "tan", n=12, k=6); return m
+@model
+def seedbag(): m = Model(); spin(m, [(.26, 0), (.30, .10), (.29, .34), (.20, .50), (.25, .60), (.22, .60)], np.eye(4), "rope", 16); ball(m, (.21, .21, .05), (0, 0, .57), "seed", n=12, k=5); ring(m, .21, .02, .49, "red", n=18); [ball(m, (.035, .055, .02), (.38 + .10 * math.cos(i * 2.4) * i ** .5, -.10 + .10 * math.sin(i * 2.4) * i ** .5, .02), "black" if i % 2 else "cream", (0, 0, i), n=6, k=4) for i in range(9)]; ball(m, (.05, .02, .05), (.16, -.25, .16), "ink", n=8, k=5); return m
+@model
+def attendance():
+    """a class list on a rolling chalkboard, and one small desk"""
+    m = Model(); q = random.Random(11)
+    for s in (-1, 1): box(m, (.09, .09, 2.15), (s * .98, 0, 1.10), "wood2", bevel=.02); box(m, (.10, .80, .09), (s * .98, 0, .10), "wood2", bevel=.02)
+    with m.under(T(0, -.02, 1.42) @ R(-.08, "X")):
+        box(m, (1.86, .07, 1.24), (0, 0, 0), "wood", bevel=.02); box(m, (1.70, .03, 1.08), (0, -.035, 0), "felt", bevel=0); box(m, (1.7, .12, .05), (0, -.08, -.62), "wood3", bevel=.01)
+        for x in (-.5, -.38, .3): box(m, (.09, .025, .025), (x, -.10, -.585), "white", bevel=0)
+        for i, name in enumerate(("A-A-RON", "TIM-O-THEE", "IN-DER-JOT")):   # the class list, in chalk
+            y, w = .22 - i * .30, .142; x0 = -len(name) * w / 2 + .10
+            for j, ch in enumerate(name): [tube(m, [(x0 + j * w + a * .098, -.058, y + b * .098) for a, b in l], .016, "petaltip" if i == 2 else "white", 4, .55) for l in LETTERS[ch]]
+        tube(m, [(-.70, -.058, .47), (.70, -.058, .47)], .008, "white", 4)
+    box(m, (.62, .42, .05), (-.1, -1.45, .66), "wood3", bevel=.02); [box(m, (.05, .05, .64), (-.1 + a * .26, -1.45 + b * .16, .32), "steel2", bevel=0) for a in (-1, 1) for b in (-1, 1)]; ball(m, .07, (.08, -1.42, .75), "red", n=10, k=6)
+    return m
+@hang
+def peanutcup(): m = Model(); n = 24; vs = [(r * (1 + .035 * (-1) ** j * k) * math.cos(j / n * TAU), r * (1 + .035 * (-1) ** j * k) * math.sin(j / n * TAU), z) for r, z, k in ((.21, -.13, 1), (.31, .06, 1), (.29, .10, .3), (.20, .085, 0)) for j in range(n)]; m.add(vs, [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(3) for j in range(n)] + [list(range(n))[::-1], [3 * n + j for j in range(n)]], np.eye(4), "bark"); return m
+
+def bark(name): return (name, *bake(MODELS[name](), name in FLOAT))
+def pack(done, path):
+    raw = open(path, "rb").read(); k = struct.unpack("<I", raw[:4])[0]; old = json.loads(raw[4:4 + k]); body = raw[4 + k:]; names = {d[0] for d in done}; out, blob = {}, bytearray()
+    drop = {"mural", "plinth"}   # no longer placed
+    size = lambda m: (m["n"] * 6, m["n"] * 3, m["n"] * 4, m["n"], m["t"] * (4 if m["wide"] else 2))
+    for name, m in old.items():
+        if name in names or name in drop: continue
+        at = []
+        for o, s in zip(m["at"], size(m)): blob += b"\0" * (-len(blob) % 4); at.append(len(blob)); blob += body[o:o + s]
+        out[name] = {**m, "at": at}
+    for name, v, n, c, f, t in done:
+        s = float(np.abs(v).max()); wide = len(v) > 65535; at = []
+        for a in (np.round(v / s * 32767).astype("<i2"), np.round(n * 127).astype("i1"), np.round(np.concatenate([c, f[:, :1]], 1) * 255).astype("u1"), np.round(f[:, 1:] * 255).astype("u1"), t.astype("<u4" if wide else "<u2")): blob += b"\0" * (-len(blob) % 4); at.append(len(blob)); blob += a.tobytes()
+        out[name] = dict(n=len(v), t=int(t.size), s=s, wide=wide, at=at)
+    blob += b"\0" * (-len(blob) % 4); h = json.dumps(out, separators=(",", ":")).encode(); h += b" " * (-len(h) % 4); open(path, "wb").write(struct.pack("<I", len(h)) + h + bytes(blob)); return len(blob)
+
+if __name__ == "__main__":
+    from multiprocessing import Pool
+    want = sys.argv[1:] or list(MODELS)
+    with Pool(4) as pool: done = pool.map(bark, want, 1)
+    for d in done: print(f"{d[0]:12} {len(d[1]):6} verts {len(d[5]):6} tris")
+    print(pack(done, "../world.bin") / 1e6, "MB")
