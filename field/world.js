@@ -2,6 +2,7 @@
 import * as T from "../lib/three.min.js";
 import * as C from "../lib/cannon.min.js";
 import { makeFinds, CLEAR } from "./finds.js";
+import { point, restyle } from "./style.js";
 import { U, V, LAMPS, paint, ground, water, grass, COMMON } from "./gl.js";
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), TAU = Math.PI * 2;
@@ -42,9 +43,11 @@ export const makeWorld = (scene, {models, plan}, coarse) => {
   const lawn = grass(coarse ? 16000 : 62000, coarse ? 40 : 52); scene.add(lawn);
 
   /* ---------- the farm ---------- */
-  put("bridge", 0, -17); put("booth", 3.0, -9.3, {r:-.12, wall:.95}); put("post", 1.72, -10.3, {wall:.25});
+  put("bridge", 0, -17); put("bridgesign", 0, -11.4); put("booth", 3.0, -9.3, {r:-.12, wall:.95}); put("post", 1.72, -10.3, {wall:.25});
   const toll = new T.Group(); toll.position.set(1.72, 1.0, -10.3); toll.rotation.y = Math.PI; toll.add(mesh("arm")); scene.add(toll);
-  put("signpost", -2.6, 5.4, {r:.35, wall:.25}); put("well", 7.6, 5.2, {r:.5, wall:1.25}); put("windmill", -36, -1.5, {r:.5, wall:1.4}); put("scarecrow", 9.5, 17.6, {r:.3, wall:.3}); put("scarecrow", -12, -45.5, {r:.6, wall:.3});
+  /* the boards point at the real places: the gates, the river where the path meets it, and Kansas, where the capsule came down */
+  { const x = -2.6, z = 5.4, r = .35, to = (a, b) => [a - x, b - z], post = put("signpost", x, z, {r, wall:.25}); post.geometry = point(restyle(post.geometry, {parts:{words:[2, 4, 6]}, glow:{words:.55}}), [{parts:[1, 2], at:.35, tip:1, to:to(0, -25.1)}, {parts:[3, 4], at:-.35, tip:1, to:to(5, -15)}, {parts:[5, 6], at:.15, tip:-1, to:to(-30.5, 20.5)}], r); }
+  put("well", 7.6, 5.2, {r:.5, wall:1.25}); put("windmill", -36, -1.5, {r:.5, wall:1.4}); put("scarecrow", 9.5, 17.6, {r:.3, wall:.3}); put("scarecrow", -12, -45.5, {r:.6, wall:.3});
   const rotor = put("rotor", -36, -1.5, {y:6.45, r:.5}); rotor.rotation.order = "YXZ"; rotor.position.x += Math.sin(.5) * .55; rotor.position.z += Math.cos(.5) * .55;
   const posts = []; const rail = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 2.15), r = -Math.atan2(z1 - z0, x1 - x0); for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; posts.push([x, z, r]); for (const k of [-.7, 0, .7]) walls.push({x:x + Math.cos(r) * k, z:z - Math.sin(r) * k, r:.22}); } };
   rail(-15.6, 13.4, -4.6, 13.2); rail(4.2, 13.4, 9.0, 13.6); rail(3.2, 11.2, 7.5, 12.4); rail(-7, -26.5, -15, -27.5); rail(8, -26.8, 16, -28.4); rail(32, 11.5, 35, 17); many("fence", posts);

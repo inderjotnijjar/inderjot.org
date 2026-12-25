@@ -649,6 +649,20 @@ def attendance():
     return m
 @hang
 def peanutcup(): m = Model(); n = 24; vs = [(r * (1 + .035 * (-1) ** j * k) * math.cos(j / n * TAU), r * (1 + .035 * (-1) ** j * k) * math.sin(j / n * TAU), z) for r, z, k in ((.21, -.13, 1), (.31, .06, 1), (.29, .10, .3), (.20, .085, 0)) for j in range(n)]; m.add(vs, [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(3) for j in range(n)] + [list(range(n))[::-1], [3 * n + j for j in range(n)]], np.eye(4), "bark"); return m
+# the name over the bridge, in strokes: x across, and 0 to 2 up for a capital
+bow = lambda x, y, rx, ry, a0, a1, n=14: [(x + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), y + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+HAND = dict(Q=(1.2, [bow(.6, 1, .6, 1, 90, 450, 24), [(.72, .48), (1.18, -.10)]]), u=(.8, [[(0, 1.25)] + bow(.4, .4, .4, .4, 180, 360), [(.8, 1.25), (.8, 0)]]), e=(.84, [[(.02, .66), (.84, .66)], bow(.42, .625, .42, .625, 3, 318, 20)]),
+            s=(.7, [bow(.35, .93, .31, .32, 35, 270, 10) + bow(.35, .31, .34, .31, 90, -145, 10)[1:]]), t=(.6, [[(.28, 1.75)] + bow(.56, .28, .28, .28, 180, 275, 6), [(0, 1.25), (.6, 1.25)]]), B=(.98, [[(0, 0), (0, 2)], [(0, 2)] + bow(.45, 1.53, .42, .47, 90, -90, 10) + [(0, 1.06)], [(0, 1.06)] + bow(.45, .53, .53, .53, 90, -90, 12) + [(0, 0)]]),
+            r=(.52, [[(0, 1.25), (0, 0)], bow(.44, .75, .44, .5, 180, 75, 8)]), i=(.0, [[(0, 1.25), (0, 0)], [(0, 1.70), (0, 1.78)]]), d=(.84, [bow(.42, .625, .42, .625, 0, 360, 20), [(.84, 2), (.84, 0)]]), g=(.84, [bow(.42, .625, .42, .625, 0, 360, 20), [(.84, 1.25)] + bow(.42, -.18, .42, .42, 0, -150, 10)]))
+@model
+def bridgesign():
+    """who the bridge is named for, over the near end of it"""
+    m = Model(); k, gap, word = .222, .38, "QuestBridge"
+    for s in (-1, 1): box(m, (.2, .2, 4.9), (s * 1.62, 0, 1.95), "wood2", bevel=.035); ball(m, .15, (s * 1.62, 0, 4.48), "gold", n=10, k=8)
+    box(m, (3.6, .14, .14), (0, 0, 4.24), "wood2", bevel=.03); box(m, (3.04, .10, .92), (0, -.03, 3.67), "wood3", bevel=.03); box(m, (2.90, .05, .78), (0, -.075, 3.67), "bark", bevel=.02)
+    x = -(sum(HAND[c][0] for c in word) + gap * (len(word) - 1)) / 2
+    for c in word: [tube(m, [((x + a) * k, -.115, 3.67 + (b - .78) * k) for a, b in l], .030, "cream", 5, .6) for l in HAND[c][1]]; x += HAND[c][0] + gap
+    return m
 # ---------------------------------------------------------------- snorlax & the robot gallery
 @model
 def snorlax():

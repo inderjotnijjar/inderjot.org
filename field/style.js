@@ -17,3 +17,9 @@ export const restyle = (geometry, {parts, colours = {}, glow = {}, blocks = {}, 
 };
 /* somewhere to hang a separate model, like a face, so it follows the part it sits on */
 export const follow = (geometry, list, size) => { const o = new T.Group(), f = foot(geometry, pieces(geometry), list); if (size.some(v => v !== 1)) { o.position.set(...f.map((v, a) => v * (1 - size[a]))); o.scale.set(...size); } return o; };
+/* a post with boards on it: each board swings round the post until its tip points along `to`, [x, z] from the post. `at` is how far round it was made, and `tip` is the end it points with, 1 right or -1 left */
+export const point = (geometry, boards, turned = 0) => {
+  const g = geometry.clone(), of = pieces(geometry), Y = new T.Vector3(0, 1, 0), v = new T.Vector3();
+  for (const {parts, at, tip, to:[x, z]} of boards) { const a = Math.atan2(-z * tip, x * tip) - at - turned; for (const k of ["position", "normal"]) { const b = g.attributes[k]; of.forEach((p, i) => { if (parts.includes(p)) { v.fromBufferAttribute(b, i).applyAxisAngle(Y, a); b.setXYZ(i, v.x, v.y, v.z); } }); } }
+  return g;
+};
