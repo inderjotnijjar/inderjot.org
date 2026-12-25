@@ -125,19 +125,21 @@ def head(m, r0, petals, color="seed", seeds=0, n=20, back=True):
 
 # ---------- shading: how much sky each corner can see ----------
 DIRS = np.array([(math.sqrt(1 - z * z) * math.cos(i * 2.399963), math.sqrt(1 - z * z) * math.sin(i * 2.399963), z) for i in range(36) for z in (math.sqrt(1 - (i + .5) / 36),)])
-def bake(m, floats):
+def bake(m, floats, keep=slice(None)):
+    """keep picks which parts come back; the others still shade them"""
     allv = np.concatenate([p[0] for p in m.parts]); size = np.abs(allv).max(); tri = []; base = 0
     for v, f, *_ in m.parts: tri += [[q[0] + base, q[j] + base, q[j + 1] + base] for q in f for j in range(1, len(q) - 1)]; base += len(v)
     V = allv
     if not floats: k = len(V); s = size * 3; V = np.concatenate([V, [(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)]]); tri += [[k, k + 1, k + 2], [k, k + 2, k + 3]]
     tri = np.array(tri); A = V[tri[:, 0]]; e1 = V[tri[:, 1]] - A; e2 = V[tri[:, 2]] - A; lo = V[tri].min(1); hi = V[tri].max(1); reach = min(2.2, max(.25, size * .5))
     def sky(o, n):
-        near = np.all((lo < o + reach) & (hi > o - reach), 1); a, u, w = A[near], e1[near], e2[near]
+        near = np.flatnonzero(np.all((lo < o + reach) & (hi > o - reach), 1)); a, u, w = A[near], e1[near], e2[near]
+        h = (a - o) @ n; up = np.maximum(h, np.maximum(h + u @ n, h + w @ n)) > 0; a, u, w = a[up], u[up], w[up]   # nothing behind the surface can be in the way
         t = np.cross(n, (0, 1.0, 0) if abs(n[1]) < .9 else (1.0, 0, 0)); t /= np.linalg.norm(t); D = DIRS @ np.array([t, np.cross(n, t), n])
         P = np.cross(D[:, None], w[None]); det = (P * u).sum(-1); ok = np.abs(det) > 1e-10; inv = np.where(ok, 1 / np.where(ok, det, 1), 0); s = o - a; U = (P * s).sum(-1) * inv; Q = np.cross(s, u); W = (D @ Q.T) * inv; d = (Q * w).sum(-1) * inv
         d = np.where(ok & (U >= 0) & (W >= 0) & (U + W <= 1) & (d > 1e-5) & (d < reach), d, np.inf).min(1) if len(a) else np.full(len(D), np.inf); return np.where(np.isfinite(d), 1 - (np.minimum(d, reach) / reach) ** .8, 0).sum()
     vs, ns, cs, fx, ts = [], [], [], [], []
-    for v, f, c, glow in m.parts:
+    for v, f, c, glow in m.parts[keep]:
         acc = np.zeros_like(v); fn = []
         for q in f: n = sum(np.cross(v[q[i]], v[q[(i + 1) % len(q)]]) for i in range(len(q))); fn.append(n); acc[q] += n
         seen = {}

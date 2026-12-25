@@ -239,27 +239,102 @@ def picnic():
     ball(m, (.17, .17, .22), (.45, -.70, .22), "red", n=16, k=12, shape=lambda v: (v[0] * (1 - .4 * max(0, -v[2])), v[1] * (1 - .4 * max(0, -v[2])), v[2])); [ball(m, .012, (.45 + .165 * math.cos(a), -.70 + .165 * math.sin(a), .16 + .05 * (i % 4)), "petaltip", n=4, k=3) for i in range(14) for a in (i * 2.4,)]; [blade(m, .13, .04, "green", T(.45, -.70, .41) @ R(i / 6 * TAU, "Z") @ R(.1, "X"), nx=1, ny=3) for i in range(6)]
     # a stick, and a pair of small round glasses
     tube(m, [(.6, .95, .10), (1.0, .10, .13), (1.35, -.80, .10)], lambda t: .055 + .03 * t, "bark", 8); [ring(m, .07, .010, 0, "gold", T(.72 + s * .085, -.05, .10) @ R(.5, "X"), 18, 5) for s in (-1, 1)]; tube(m, [(.79, -.05, .10), (.65, -.05, .10)], .008, "gold", 4)
+    return m
+# ---- the bears who take turns on the blanket. Each press at the picnic can bring out another one; which goes with what is PICNIC_BEARS in ../spots/comics.js
+#   honey        def picnicbear_honey():
+#   noodles      def picnicbear_noodles():
+#   strawberry   def picnicbear_strawberry():    here already
+#   stick        def picnicbear_teddy():         here already
+#   lunchboxes   def picnicbear_lunch1():  picnicbear_lunch2():  picnicbear_lunch3():    they all show at once, so draw each one where it should sit
+# To add one: write it below with @model on the line above, like the two here, then run  python3 extras.py picnicbear_honey  in this folder and commit ../world.bin with it.
+# Until a bear is in world.bin its turn is skipped and whoever is there stays.
+# Where to draw: (0, 0, 0) is the middle of the seat and z = 0 is the top of the blanket. Facing -y, feet out in front.
+# Room to use: x -.55 to .60, y -.50 to .30, z 0 to 1.25. Past that are the noodles in front, the honey on the -x side and the stick on the other. A stack of three can go up to z 1.9.
+SEAT = T(-.15, .45, .04) @ R(-.12, "Z")   # the same spot is SEAT in ../spots/comics.js
+@model
+def picnicbear_strawberry():
+    m = Model()
     # Lotso (strawberry-magenta plush bear with cream belly, thick brows, and big berry nose)
-    with m.under(T(-.15, .45, .04) @ R(-.12, "Z")):
-        F, G, N = hexc("C73E72"), hexc("9C2756"), hexc("7A153E")
-        ball(m, (.31, .26, .32), (0, 0, .31), F, n=18, k=12)
-        ball(m, (.21, .11, .22), (0, -.17, .30), "cream", n=14, k=10)
-        ball(m, (.25, .22, .22), (0, -.03, .76), F, n=18, k=12)
-        ball(m, (.135, .11, .095), (0, -.22, .70), "cream", n=14, k=8)
-        ball(m, (.058, .042, .044), (0, -.325, .735), N, n=10, k=8)
-        for s in (-1, 1):
-            ball(m, (.095, .05, .095), (s * .19, .0, .94), F, n=10, k=8)
-            ball(m, (.052, .025, .052), (s * .19, -.038, .94), "cream", n=8, k=6)
-            ball(m, (.022, .015, .022), (s * .085, -.225, .805), "ink", n=8, k=6)
-            # Signature bushy cream eyebrows
-            box(m, (.095, .028, .034), (s * .090, -.228, .860), "cream", (0, s * -.18, 0), .012)
-            ball(m, (.10, .11, .20), (s * .30, -.08, .41), F, (.45, s * -.5, 0), n=10, k=8)
-            ball(m, (.12, .22, .12), (s * .19, -.27, .14), F, n=10, k=8)
-            ball(m, (.085, .03, .085), (s * .20, -.465, .145), "cream", n=10, k=6)
-            ball(m, (.045, .016, .045), (s * .20, -.488, .135), G, n=8, k=5)
-        # Lotso's wooden mallet/cane leaning by his side
-        tube(m, [(.38, -.28, .04), (.46, -.12, .56)], .022, "wood2", 7)
-        cyl(m, .055, .16, (.46, -.12, .56), "wood", (0, math.pi / 2, .35), n=10, bevel=.015)
+    F, G, N = hexc("C73E72"), hexc("9C2756"), hexc("7A153E")
+    ball(m, (.31, .26, .32), (0, 0, .31), F, n=18, k=12)
+    ball(m, (.21, .11, .22), (0, -.17, .30), "cream", n=14, k=10)
+    ball(m, (.25, .22, .22), (0, -.03, .76), F, n=18, k=12)
+    ball(m, (.135, .11, .095), (0, -.22, .70), "cream", n=14, k=8)
+    ball(m, (.058, .042, .044), (0, -.325, .735), N, n=10, k=8)
+    for s in (-1, 1):
+        ball(m, (.095, .05, .095), (s * .19, .0, .94), F, n=10, k=8)
+        ball(m, (.052, .025, .052), (s * .19, -.038, .94), "cream", n=8, k=6)
+        ball(m, (.022, .015, .022), (s * .085, -.225, .805), "ink", n=8, k=6)
+        # Signature bushy cream eyebrows
+        box(m, (.095, .028, .034), (s * .090, -.228, .860), "cream", (0, s * -.18, 0), .012)
+        ball(m, (.10, .11, .20), (s * .30, -.08, .41), F, (.45, s * -.5, 0), n=10, k=8)
+        ball(m, (.12, .22, .12), (s * .19, -.27, .14), F, n=10, k=8)
+        ball(m, (.085, .03, .085), (s * .20, -.465, .145), "cream", n=10, k=6)
+        ball(m, (.045, .016, .045), (s * .20, -.488, .135), G, n=8, k=5)
+    # Lotso's wooden mallet/cane leaning by his side
+    tube(m, [(.38, -.28, .04), (.46, -.12, .56)], .022, "wood2", 7)
+    cyl(m, .055, .16, (.46, -.12, .56), "wood", (0, math.pi / 2, .35), n=10, bevel=.015)
+    return m
+def smooth(pts, k=5):
+    """more points along the same path, so a bent arm is round"""
+    p = [np.array(q, float) for q in (pts[0], *pts, pts[-1])]; return [.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(p, p[1:], p[2:], p[3:]) for t in (i / k for i in range(k))] + [p[-1]]
+def onbelly(a, z, out=0):
+    """a point on a sitting bear's front: a is how far round from the middle, z how high"""
+    w = math.sqrt(max(.04, 1 - ((z - .31) / .32) ** 2)); return ((.31 * w + out) * math.sin(a), -(.26 * w + out) * math.cos(a), z)
+def cloth(m, color, z0, z1, edge, out, n=26, k=8):
+    """cloth over the body, from one front edge round the back to the other. edge(t) is where the front opens, t from hem to neck"""
+    vs = []
+    for j in range(k + 1):
+        t = j / k; e = edge(t); vs += [onbelly(e + (TAU - 2 * e) * i / n, z0 + (z1 - z0) * t, out) for i in range(n + 1)]
+    return m.add(vs, [[j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i] for j in range(k) for i in range(n)], np.eye(4), color)
+@model
+def picnicbear_teddy():
+    """Theodore Roosevelt, as a teddy bear: his hat from the Rough Riders with one side pinned up, spectacles on a cord, a watch chain, and plenty to say"""
+    m = Model(); F, FUR, PAD, HAIR, HAT, HAT2, VEST, VEST2, NAVY = [hexc(c) for c in ("A9743F", "8A5A30", "E2BD8A", "4B2A18", "B79A6B", "94794F", "6E6A3C", "555229", "2F4F86")]
+    ball(m, (.31, .26, .32), (0, 0, .31), F, n=20, k=14); ball(m, (.25, .22, .22), (0, -.03, .76), F, n=22, k=14)
+    # shirt, waistcoat, buttons, and a watch on a chain
+    vs = [onbelly(a / 6 * .62, .20 + j / 6 * .36, .012) for j in range(7) for a in range(-6, 7)]; m.add(vs, [[j * 13 + i, j * 13 + i + 1, (j + 1) * 13 + i + 1, (j + 1) * 13 + i] for j in range(6) for i in range(12)], np.eye(4), "white")
+    gap = lambda t: .035 + .62 * max(0, t - .42) ** 1.15 + .10 * max(0, .16 - t) / .16; cloth(m, VEST, .13, .56, gap, .026)
+    for s in (-1, 1): tube(m, [onbelly(s * gap(t), .13 + .43 * t, .030) for t in (.40, .5, .6, .7, .8, .9, 1)], .013, VEST2, 6)
+    for z in (.18, .235, .29): ball(m, (.017, .012, .017), onbelly(.07, z, .034), "gold", n=8, k=5)
+    tube(m, [onbelly(.07 + .62 * t, .25 - .20 * t * (1 - t) + .015 * t, .040) for t in (i / 10 for i in range(11))], .0085, "petaltip", 5); ball(m, (.030, .014, .030), onbelly(.70, .262, .036), "gold", n=10, k=6)
+    # a blue bandana with white spots
+    tube(m, [(.175 * math.sin(a), -.01 - .165 * math.cos(a), .565 - .02 * math.cos(a)) for a in (i / 20 * TAU for i in range(21))], .038, NAVY, 8)
+    ball(m, (.040, .032, .036), (0, -.205, .535), NAVY, n=10, k=7)
+    for s in (-1, 1): flat(m, [(0, 0), (s * .085, -.10), (s * .012, -.125)], T(0, -.228, .535) @ R(-.12, "X") @ UP, NAVY, .018)
+    for x, z in ((-.040, -.075), (.040, -.075), (-.028, -.105), (.028, -.105)): ball(m, (.011, .006, .011), (x, -.246, .535 + z + .006), "white", n=6, k=4)
+    for a in (-1.15, -.75, -.4, .4, .75, 1.15): ball(m, .0125, (.210 * math.sin(a), -.01 - .200 * math.cos(a), .566 - .02 * math.cos(a)), "white", n=6, k=4)
+    # legs out in front, sewn on at the hip, with stitches on the feet
+    for s in (-1, 1):
+        ball(m, (.115, .215, .115), (s * .19, -.27, .125), F, (0, 0, s * .10), n=14, k=10); ball(m, (.088, .030, .092), (s * .212, -.462, .135), PAD, n=14, k=7)
+        for x in (-.034, 0, .034): tube(m, [(s * .212 + x, -.489, .192), (s * .212 + x * 1.1, -.478, .225)], .0065, HAIR, 4)
+    # one paw on his hip, the other in the air, making a point
+    tube(m, smooth([(.215, -.02, .50), (.365, -.05, .43), (.395, -.13, .31), (.275, -.215, .235)]), lambda t: .078 - .012 * t, F, 12); ball(m, (.070, .066, .066), (.262, -.222, .232), F, n=12, k=8)
+    tube(m, smooth([(-.215, -.02, .50), (-.36, -.06, .52), (-.435, -.12, .66), (-.425, -.16, .83)]), lambda t: .078 - .010 * t, F, 12); ball(m, (.076, .070, .080), (-.422, -.165, .865), F, n=12, k=8); ball(m, (.042, .018, .044), (-.418, -.226, .868), PAD, n=10, k=6)
+    # face: muzzle, nose, the grin, and the moustache over it
+    ball(m, (.150, .105, .100), (0, -.205, .690), PAD, n=18, k=10); ball(m, (.050, .036, .036), (0, -.312, .752), "ink", n=12, k=8)
+    ball(m, (.082, .030, .048), (0, -.288, .652), "ink", n=14, k=8); box(m, (.128, .020, .036), (0, -.314, .664), "white", bevel=.008); [box(m, (.0045, .006, .034), (x, -.3245, .664), "stone2", bevel=0) for x in (-.032, 0, .032)]
+    for s in (-1, 1): tube(m, [(s * .004, -.318, .712), (s * .050, -.324, .712), (s * .100, -.306, .694), (s * .148, -.268, .668), (s * .172, -.236, .672)], lambda t: .034 * (1 - t ** 2.2) + .005, HAIR, 9)
+    # spectacles, with a cord down to the waistcoat
+    for s in (-1, 1):
+        ball(m, (.026, .016, .030), (s * .092, -.232, .815), "ink", n=10, k=8); ball(m, .0085, (s * .092 + .010, -.249, .828), "white", n=6, k=4)
+        ring(m, .064, .0095, 0, "gold", T(s * .092, -.262, .812) @ UP, 24, 6); tube(m, [(s * .155, -.258, .820), (s * .215, -.140, .835)], .007, "gold", 5)
+        tube(m, [(s * .045, -.262, .905), (s * .098, -.256, .918), (s * .150, -.232, .898)], .017, HAIR, 6)
+    tube(m, [(-.028, -.262, .822), (0, -.272, .832), (.028, -.262, .822)], .0085, "gold", 5)
+    tube(m, smooth([(.155, -.258, .795), (.200, -.235, .700), (.205, -.215, .600), (.150, -.262, .470), onbelly(.33, .40, .040)], 3), .0055, "ink", 4)
+    for s in (-1, 1): ball(m, (.088, .050, .088), (s * .235, -.010, .880), F, (0, s * .35, 0), n=14, k=9); ball(m, (.052, .026, .052), (s * .238, -.048, .880), PAD, (0, s * .35, 0), n=12, k=7)
+    # the hat, pushed back so you can see him
+    with m.under(T(0, .035, .935) @ R(-.34, "X")):
+        n = 36; r = lambda a: .315 + .02 * math.cos(2 * a); up = lambda a: .20 * max(0, math.cos(a)) ** 3; rows = [(.150, 0), (.215, 0), (.275, .45), (1, 1)]; vs = []
+        for side in (.010, -.010):
+            for w, k in ((.150, 0), (.205, .10), (.260, .42), (.315, 1)):
+                for i in range(n): a = i / n * TAU; h = up(a) * k; q = (w + .02 * k * math.cos(2 * a)) - .55 * h; vs.append((q * math.cos(a), q * math.sin(a) * 1.02, h + side + .012 * k * math.sin(a) ** 2 * (k - 1)))
+        at = lambda b, j, i: (b * 4 + j) * n + i % n
+        fs = [[at(0, j, i), at(0, j + 1, i), at(0, j + 1, i + 1), at(0, j, i + 1)] for j in range(3) for i in range(n)] + [[at(1, j, i), at(1, j, i + 1), at(1, j + 1, i + 1), at(1, j + 1, i)] for j in range(3) for i in range(n)] + [[at(0, 3, i), at(1, 3, i), at(1, 3, i + 1), at(0, 3, i + 1)] for i in range(n)]
+        m.add(vs, fs, np.eye(4), HAT)
+        crown = [(.168, 0), (.170, .06), (.160, .13), (.138, .175), (.085, .192), (.01, .188)]; cv = [(q * math.cos(a) * .94, q * math.sin(a) * 1.06, z - .036 * math.exp(-(q * math.cos(a) / .06) ** 2) * (z > .15)) for q, z in crown for a in (i / 28 * TAU for i in range(28))]
+        m.add(cv, [[j * 28 + i, j * 28 + (i + 1) % 28, (j + 1) * 28 + (i + 1) % 28, (j + 1) * 28 + i] for j in range(5) for i in range(28)] + [[140 + i for i in range(28)]], np.eye(4), HAT)
+        spin(m, [(.176, .006), (.179, .020), (.177, .048), (.170, .056)], S(.95, 1.06, 1), NAVY, 28, cap=False); ball(m, (.012, .032, .032), (.234, 0, .128), "gold", (0, .25, 0), n=10, k=7)
     return m
 def lunch(c, lid, face):
     def f():
@@ -953,7 +1028,14 @@ def hal9000():
     for i in range(7):
         box(m, (.38, .024, .018), (0, -.116, .26 + i * .06), "rack3", bevel=0)
     return m
-def bark(name): return (name, *bake(MODELS[name](), name in FLOAT))
+def bark(name):
+    """the picnic is shaded with somebody sitting on it, and each bear with the picnic around it, so neither looks like it's floating"""
+    seated = name.startswith("picnicbear_")
+    if name != "picnic" and not seated: return (name, *bake(MODELS[name](), name in FLOAT))
+    m = MODELS["picnic"](); n = len(m.parts); bear = MODELS[name if seated else "picnicbear_strawberry"]()
+    m.parts += [(v @ SEAT[:3, :3].T + SEAT[:3, 3], *rest) for v, *rest in bear.parts]; v, nn, *rest = bake(m, False, slice(n, None) if seated else slice(n))
+    if seated: k = UP[:3, :3].T; back = k @ SEAT[:3, :3] @ k.T; v = ((v - k @ SEAT[:3, 3]) @ back).astype(np.float32); nn = (nn @ back).astype(np.float32)
+    return (name, v, nn, *rest)
 def pack(done, path):
     raw = open(path, "rb").read(); k = struct.unpack("<I", raw[:4])[0]; old = json.loads(raw[4:4 + k]); body = raw[4 + k:]; names = {d[0] for d in done}; out, blob = {}, bytearray()
     drop = {"mural", "plinth"}   # no longer placed

@@ -1,7 +1,18 @@
 /* Things to wear, a picnic, some cats, and somebody asleep on the path. Same rules as ../finds.js. The words are in copy.txt. */
 import { CLIPS } from "../clips.js";
 
-/* The picnic bear's colours. Change a hex and reload; nothing needs rebuilding. */
+/* Who's sitting at the picnic. Each line goes with the same line of [field picnic] in copy.txt, in order, and comes out when that one is pressed.
+   A list of names shows them all together. Any that aren't in world.bin yet are skipped, and whoever is there stays. How to add one is in field/make/extras.py, above picnicbear_strawberry. */
+export const PICNIC_BEARS = {
+  start:"picnicbear_strawberry",
+  honey:"picnicbear_honey",
+  noodles:"picnicbear_noodles",
+  strawberry:"picnicbear_strawberry",
+  stick:"picnicbear_teddy",
+  lunchboxes:["picnicbear_lunch1", "picnicbear_lunch2", "picnicbear_lunch3"],
+};
+
+/* The pink picnic bear's colours. Change a hex and reload; nothing needs rebuilding. */
 export const BEAR_PALETTES = {
   picnic:{fur:"#C73E72", soles:"#9C2756", muzzleAndBelly:"#FFE9C9", nose:"#7A153E", eyes:"#05030A"},
 };
@@ -11,9 +22,9 @@ const BAKED = {
 };
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 /* a copy of a model with one bear's colours put on it, so nothing else that shares the model changes */
-const recolour = (geometry, bear, within = () => true) => {
-  const g = geometry.clone(), at = g.attributes.position, tint = g.attributes.tint.array, swaps = Object.entries(BAKED[bear]).map(([part, hex]) => [rgb(hex), rgb(BEAR_PALETTES[bear][part])]);
-  for (let i = 0; i < at.count; i++) { if (!within(at.getX(i), at.getY(i), at.getZ(i))) continue; const o = i * 4, hit = swaps.find(([from]) => from.every((c, k) => Math.abs(c - tint[o + k]) < 2)); hit && hit[1].forEach((c, k) => { tint[o + k] = c; }); }
+const recolour = (geometry, bear) => {
+  const g = geometry.clone(), tint = g.attributes.tint.array, swaps = Object.entries(BAKED[bear]).map(([part, hex]) => [rgb(hex), rgb(BEAR_PALETTES[bear][part])]);
+  for (let i = 0; i < g.attributes.tint.count; i++) { const o = i * 4, hit = swaps.find(([from]) => from.every((c, k) => Math.abs(c - tint[o + k]) < 2)); hit && hit[1].forEach((c, k) => { tint[o + k] = c; }); }
   return g;
 };
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, k) => 1 - Math.exp(-dt * k), TAU = Math.PI * 2, smooth = k => k * k * (3 - 2 * k);
@@ -58,12 +69,18 @@ export default ({T, U, V, paint, put, many, mesh, scene, puff, api, spot, beats,
     beats.push((dt, me) => { sat -= dt; const t = U.uTime.value; cats.forEach((c, i) => { const p = c.g.position, dx = me.x - p.x, dz = me.z - p.z, near = Math.hypot(dx, dz) < 8, want = near ? Math.atan2(dx, dz) : c.home + .25 * Math.sin(t * .3 + i * 2), turn = Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw)); c.yaw += turn * ease(dt, sat > 0 ? 6 : 1.6 + i * .5); c.g.rotation.set(0, c.yaw, .03 * Math.sin(t * .8 + i * 1.7)); c.g.scale.y = c.g.scale.x * (1 + .012 * Math.sin(t * 2 + i)); c.wink -= dt; if (c.wink < -.16) c.wink = 2 + Math.random() * 4; c.face.scale.y = c.wink < 0 ? .12 : 1; }); }); }
 
   /* ---------- a blanket with something for everybody ---------- */
-  { const [x, z] = PICNIC, at = (dx, dz) => [x + dx, z + dz]; const spread = put("picnic", x, z); spread.geometry = recolour(spread.geometry, "picnic", (px, py, pz) => Math.abs(px + .15) < .5 && pz < .1); wall([...at(-.15, -.45), .30]); const S = [1.35, 1.15, .95], loose = [[2.15, .15], [2.35, -.75], [2.85, -.15]], boxes = [1, 2, 3].map((n, i) => { const o = put("lunch" + n, ...at(...loose[i]), {s:S[i], r:.3 - i * .35}); return {o, y:0}; }); wall([...at(2.3, -.2), .55]); let stacked = 0, up = 0, bow = 0;
+  { const [x, z] = PICNIC, at = (dx, dz) => [x + dx, z + dz]; put("picnic", x, z); wall([...at(-.15, -.45), .30]); const S = [1.35, 1.15, .95], loose = [[2.15, .15], [2.35, -.75], [2.85, -.15]], boxes = [1, 2, 3].map((n, i) => { const o = put("lunch" + n, ...at(...loose[i]), {s:S[i], r:.3 - i * .35}); return {o, y:0}; }); wall([...at(2.3, -.2), .55]); let stacked = 0, up = 0, bow = 0;
+    /* the bears, all in one seat: a set for each line, and only the ones that have been made */
+    const seat = group(...at(-.15, -.45), -.12, .04), made = {}, bear = name => { if (name in made) return made[name]; const o = mesh(name); if (!o.geometry.attributes.position) return made[name] = null; if (name === "picnicbear_strawberry") o.geometry = recolour(o.geometry, "picnic"); o.visible = false; seat.add(o); return made[name] = o; };
+    const { start, ...turns } = PICNIC_BEARS, cast = names => [names].flat().map(bear).filter(Boolean), sets = Object.values(turns).map(cast); let here = [], sprung = 9;
+    const sit = set => { if (!set || !set.length || set.length === here.length && set.every((o, i) => o === here[i])) return false; here.forEach(o => { o.visible = false; }); set.forEach(o => { o.visible = true; }); here = set; return true; }; sit(cast(start));
+    const swap = i => { if (!sit(sets[i])) return; sprung = 0; puff(seat.position.x, .55, seat.position.z, api.calm ? 10 : 30, {what:.4, speed:1.7, up:.9, life:.6}); };
+    beats.push(dt => { if (sprung > 1.2) return; sprung += dt; const k = api.calm || sprung > 1.2 ? 0 : .42 * Math.exp(-sprung * 5.5) * Math.cos(sprung * 15); seat.scale.set(1 + k * .45, 1 - k, 1 + k * .45); });
     /* seven bands, each a row of short glowing pieces bent over the blanket */
     const HUES = [[.95, .06, .05], [.95, .30, .03], [.90, .62, .05], [.08, .70, .16], [.04, .42, .95], [.16, .10, .85], [.52, .10, .80]], N = 22, M = new T.Matrix4(), Q = new T.Quaternion(), P = V(), W = V(), Z = V(0, 0, 1), YAW = new T.Quaternion().setFromAxisAngle(V(0, 1, 0), .42);
     const bands = HUES.map((c, j) => { const o = many("beamblade", Array.from({length:N}, () => [x, z, 0, .001]), tinted(c), false); o.visible = false; o.frustumCulled = false; return {o, R:3.05 - j * .15}; });
     const bend = (from, to) => bands.forEach(({o, R}) => { for (let i = 0; i < N; i++) { const k = (i + .5) / N, a = Math.PI * (1 - k), on = clamp((to * (N + 3) - i) / 3) * (1 - clamp((from * (N + 3) - i) / 3)), len = Math.PI * R / N / 1.15 * 1.04; Q.setFromAxisAngle(Z, a); P.set(Math.cos(a) * R, Math.sin(a) * R, 0).sub(W.set(0, .915 * len, 0).applyQuaternion(Q)).applyQuaternion(YAW); P.x += x; P.z += z - .2; Q.premultiply(YAW); o.setMatrixAt(i, M.compose(P, Q, W.set(2.3 * on + .001, len, 2.3 * on + .001))); } o.instanceMatrix.needsUpdate = true; });
-    api.talk(x, z, "field picnic", {r:2.9, y:2.3, up:2.7, each:i => { if (!i) stacked = 0; if (i === 4) { stacked = 1; api.play("clunk"); } else api.play("bell", i); }, done:() => { bow = 7; api.play("chord"); api.medal("picnic"); puff(x, 1.2, z, 70, {speed:3, up:2, life:1.8}); }});
+    api.talk(x, z, "field picnic", {r:2.9, y:2.3, up:2.7, each:i => { swap(i); if (!i) stacked = 0; if (i === 4) { stacked = 1; api.play("clunk"); } else api.play("bell", i); }, done:() => { bow = 7; api.play("chord"); api.medal("picnic"); puff(x, 1.2, z, 70, {speed:3, up:2, life:1.8}); }});
     beats.push(dt => { up += (stacked - up) * ease(dt, 5); boxes.forEach(({o}, i) => { const k = clamp(up * 1.5 - i * .25), [ax, az] = loose[i], y = [0, .30 * S[0], .30 * (S[0] + S[1])][i]; o.position.set(x + ax + (2.3 - ax) * k, y * k + Math.sin(k * Math.PI) * .5 * (i ? 1 : 0), z + az + (-.2 - az) * k); });
       if (bow <= 0) return; bow = Math.max(0, bow - dt); bands.forEach(({o}) => { o.visible = bow > 0; }); bend(smooth(clamp((1.4 - bow) / 1.4)), smooth(clamp((7 - bow) / 1.4))); }); }
 
