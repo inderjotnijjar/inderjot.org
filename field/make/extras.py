@@ -102,7 +102,7 @@ def _glossy_nose(m, x, z, surf_fn, rx, ry, rz, col, pad=0.018):
     hx, hz = x - rx * 0.26, z + rz * 0.30
     hy = _ey(x, ny, z, rx, ry, rz, hx, hz, pad=0.003)
     ball(m, (rx * 0.26, ry * 0.24, rz * 0.24), (hx, hy, hz), "white", n=8, k=6, glow=.45)
-# ---------------------------------------------------------------- PvZ GW2 Sunflower (you_head + animated eyes)
+# ---------------------------------------------------------------- the sunflower you play: its head, and the eyes that move
 
 EYE_AT = (.118, -.136, .052)   # makeYou in you.js mounts flower_eye_l/r here for blinking & tracking
 
