@@ -343,6 +343,7 @@ high note: What happens if everything pushes demand up at once. The more that ge
 heading: Five questions I keep coming back to
 text: I don't have these figured out yet. They come up in my classes and research, and I expect my senior thesis to
   take on at least one of them.
+hint: Tap a card to turn it over.
 
 1 name: Technofeudalism, or just capitalism?
 1 line: Have the owners of AI’s machines become new lords who collect rent, or is this capitalism with better tools?
