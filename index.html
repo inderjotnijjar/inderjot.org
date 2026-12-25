@@ -217,6 +217,42 @@ main .qs .door{color:#FFF8EC}
 .grid3 b{display:block;font:600 22px/1.1 var(--d)}
 .grid3 span{display:block;font-size:15px;color:var(--mute);margin-top:6px}
 .off{margin-top:56px}
+/* the shelf: with scripts on, five things to tap; without them, the same things and words in a plain list */
+.things{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:36px 14px;margin-top:20px}
+.things svg{display:block;height:150px;aspect-ratio:120/204;overflow:visible}
+.things b{display:block;margin-top:14px;font:600 22px/1.1 var(--d)}
+.things span{display:block;font-size:15px;color:var(--mute);margin-top:6px}
+.shows{grid-column:1/-1;order:1}
+.dark{fill:light-dark(#3A2110,#8A5E33)}.wire{stroke:light-dark(#3A2110,#B17F4A)}.neck{fill:light-dark(#5A3517,#A87443)}.shell{fill:light-dark(#2B3A6B,#4A62B8)}
+.shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:20px;padding:26px clamp(8px,3vw,36px) 20px;border-radius:16px;background:var(--pale)}
+.shelf li{display:grid}
+.shelf button{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 0 10px;border:0;border-radius:6px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shelf button:focus-visible{z-index:1}
+.shelf svg{display:block;width:min(100%,150px);aspect-ratio:120/204;overflow:visible}
+.shelf b{align-self:stretch;font:600 16px/1.3 "Public Sans",sans-serif;text-wrap:balance}
+.shelf b::before{content:"";display:block;height:14px;margin:0 -.5px 22px;background:var(--tan)}
+.shelf b{position:relative}.shelf li:first-child b::before{border-radius:3px 0 0 3px}.shelf li:last-child b::before{border-radius:0 3px 3px 0}
+.shelf li:is(:first-child,:last-child) b::after{content:"";position:absolute;top:14px;left:18%;width:22px;height:16px;background:#8A5E33;clip-path:polygon(0 0,100% 0,54% 100%,0 100%)}.shelf li:last-child b::after{left:auto;right:18%;transform:scaleX(-1)}
+.shelf b i{display:inline-block;padding:0 8px;font-style:normal;border-bottom:2px solid transparent}
+.shelf [aria-pressed=true] i{border-color:var(--sun)}
+.said{display:grid;margin-top:22px;min-height:60px}
+.said>*{grid-area:1/1;visibility:hidden}.said>.now{visibility:visible}
+.said>p,.said>span{justify-self:center;text-align:center;font:500 clamp(20px,1.1rem + .4vw,24px)/1.35 var(--d);max-width:46ch;text-wrap:balance}
+.said>p{color:var(--mute)}
+.said .grid3{margin-top:0}
+@media(max-width:639px){.shelf{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:22px}.shelf li{grid-column:span 2}.shelf li:nth-child(n+4){grid-column:span 3}
+.shelf li:nth-child(-n+3) svg{aspect-ratio:120/130}.shelf li:nth-child(n+4) svg{width:min(100%,124px)}.shelf b{font-size:14px}.shelf b i{padding:0 4px}
+.shelf li:nth-child(4) b::before{border-radius:3px 0 0 3px}.shelf li:nth-child(3) b::before{border-radius:0 3px 3px 0}
+.said .grid3{gap:12px}.said .grid3 div{padding:0;background:none}.said .grid3 span{margin-top:2px}}
+.mv{transform-box:fill-box;transform-origin:50% 100%;transition:transform .2s}
+@media(hover:hover){.shelf button:hover .mv{transform:translateY(-5px)}}
+.shelf .scene{opacity:0}.shelf .on .scene{opacity:1;animation:tune .5s steps(4)}
+.on .glove{animation:punch .6s ease-in-out}.on .pad{animation:wag .5s linear}.on .guitar{animation:wag .7s linear}.on .strings{animation:strum .09s linear 9}.on .bk{animation:stack .5s cubic-bezier(.3,1.4,.6,1) backwards}
+@keyframes punch{25%{transform:translate(18%,-14%) rotate(16deg)}50%{transform:none}75%{transform:translate(14%,-10%) rotate(12deg)}}
+@keyframes wag{20%,60%{transform:rotate(-5deg)}40%,80%{transform:rotate(5deg)}}
+@keyframes stack{from{transform:translateY(-130px);opacity:0}}
+@keyframes tune{0%,60%{opacity:.2}30%{opacity:1}}
+@keyframes strum{50%{transform:translateX(1.6px)}}
 @media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
 
 /* contact + footer */
@@ -465,21 +501,24 @@ footer .c{font-size:14px;text-align:right}
       <li><b data-t="about/5 name">Curiosity</b><span data-t="about/5 line">Most things are more complicated than they first look. I try to stay interested in why.</span></li>
     </ul>
   </div>
-  <div class="off">
+  <div class="off" id="shelf">
     <h3 data-t="about/title 1">Off the clock</h3>
-    <div class="grid3">
-      <div><b data-t="about/name 1">Boxing and bodybuilding</b><span data-t="about/line 1">They keep me disciplined.</span></div>
-      <div><b data-t="about/name 2">Making and playing games</b><span data-t="about/line 2">The Anomaly, Indy, and more hours of Brawl Stars than I'd like to admit.</span></div>
-      <div><b data-t="about/name 3">Lego, comics, and Star Wars figures</b><span data-t="about/line 3">Marvel and DC comics, Lego sets, and Star Wars figures on the shelf.</span></div>
-      <div><b data-t="about/name 4">Music</b><span data-t="about/line 4">I like to sing, a lot. I want to learn piano and guitar.</span></div>
-    </div>
-  </div>
-  <div class="off">
-    <h3 data-t="about/title 2">Shows I keep coming back to</h3>
-    <div class="grid3">
-      <div><b data-t="about/name 5">Andor</b><span data-t="about/line 5">The best political writing in Star Wars. I built a political theory paper around it.</span></div>
-      <div><b data-t="about/name 6">Mr. Robot</b><span data-t="about/line 6">One company owns the systems everyone depends on. The show is about what it costs to fight that.</span></div>
-      <div><b data-t="about/name 7">Vinland Saga</b><span data-t="about/line 7">Thorfinn starts out wanting revenge and ends up strong enough to be gentle. I think about that a lot.</span></div>
+    <div class="things">
+      <div><svg viewBox="-60 -204 120 204" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="mv glove"><g transform="translate(-22 0) scale(1)"><path d="M-17 -30H17V-6Q17 0 11 0H-11Q-17 0 -17 -6Z" fill="#FFF6E8"/><path d="M-17 -21H17" stroke="#B3261E" stroke-width="3"/><path d="M-20 -32Q-32 -52 -27 -74Q-20 -98 4 -97Q29 -95 29 -68Q29 -48 20 -32Z" fill="#C8321F"/><path d="M-24 -50Q-40 -58 -36 -73Q-32 -84 -22 -78Q-10 -70 -9 -56" fill="#A82617"/></g><g transform="translate(30 0) scale(-1 1)"><path d="M-17 -30H17V-6Q17 0 11 0H-11Q-17 0 -17 -6Z" fill="#FFF6E8"/><path d="M-17 -21H17" stroke="#B3261E" stroke-width="3"/><path d="M-20 -32Q-32 -52 -27 -74Q-20 -98 4 -97Q29 -95 29 -68Q29 -48 20 -32Z" fill="#C8321F"/><path d="M-24 -50Q-40 -58 -36 -73Q-32 -84 -22 -78Q-10 -70 -9 -56" fill="#A82617"/></g></g></svg>
+        <b data-t="about/name 1">Boxing and bodybuilding</b><span data-t="about/line 1">They keep me disciplined.</span></div>
+      <div><svg viewBox="-60 -204 120 204" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="mv pad"><path d="M-30 0H30L22 -12H-22Z" fill="#8A5E33"/><path d="M-34 -72Q0 -80 34 -72Q50 -68 55 -34Q58 -10 44 -10Q35 -10 25 -29H-25Q-35 -10 -44 -10Q-58 -10 -55 -34Q-50 -68 -34 -72Z" class="shell"/><path d="M-36 -58h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" fill="#FFF6E8"/><circle cx="30" cy="-55" r="5.5" fill="#F6B93B"/><circle cx="42" cy="-46" r="5.5" fill="#E8590C"/><circle cx="18" cy="-46" r="5.5" fill="#8FD0F0"/><circle cx="30" cy="-37" r="5.5" fill="#7FB069"/></g></svg>
+        <b data-t="about/name 2">Making and playing games</b><span data-t="about/line 2">The Anomaly, Indy, and more hours of Brawl Stars than I'd like to admit.</span></div>
+      <div><svg viewBox="-60 -204 120 204" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="mv bricks"><g class="bk"><rect x="-42" y="-30" width="11" height="7" rx="1.5" fill="#2741A8"/><rect x="-24" y="-30" width="11" height="7" rx="1.5" fill="#2741A8"/><rect x="-6" y="-30" width="11" height="7" rx="1.5" fill="#2741A8"/><rect x="12" y="-30" width="11" height="7" rx="1.5" fill="#2741A8"/><rect x="30" y="-30" width="11" height="7" rx="1.5" fill="#2741A8"/><rect x="-46" y="-24" width="90" height="24" rx="2" fill="#3454D1"/></g><g class="bk" style="animation-delay:.12s"><rect x="-26" y="-60" width="11" height="7" rx="1.5" fill="#D99A1C"/><rect x="-8" y="-60" width="11" height="7" rx="1.5" fill="#D99A1C"/><rect x="10" y="-60" width="11" height="7" rx="1.5" fill="#D99A1C"/><rect x="-30" y="-54" width="54" height="24" rx="2" fill="#F6B93B"/></g><g class="bk" style="animation-delay:.24s"><rect x="-8" y="-90" width="11" height="7" rx="1.5" fill="#BF4504"/><rect x="10" y="-90" width="11" height="7" rx="1.5" fill="#BF4504"/><rect x="28" y="-90" width="11" height="7" rx="1.5" fill="#BF4504"/><rect x="-12" y="-84" width="54" height="24" rx="2" fill="#E8590C"/></g><g class="bk" style="animation-delay:.36s"><rect x="-16" y="-120" width="11" height="7" rx="1.5" fill="#3B5E2A"/><rect x="2" y="-120" width="11" height="7" rx="1.5" fill="#3B5E2A"/><rect x="-20" y="-114" width="36" height="24" rx="2" fill="#4F7A3A"/></g></g></svg>
+        <b data-t="about/name 3">Lego, comics, and Star Wars figures</b><span data-t="about/line 3">Marvel and DC comics, Lego sets, and Star Wars figures on the shelf.</span></div>
+      <div class="shows"><svg viewBox="-60 -204 120 204" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="mv set"><path d="M-14 -88L-30 -116M10 -88L28 -118" class="wire" stroke-width="3" stroke-linecap="round"/><path d="M-34 -8L-40 0M34 -8L40 0" class="wire" stroke-width="5" stroke-linecap="round"/><rect x="-54" y="-90" width="108" height="84" rx="10" fill="#7A4A22"/><rect x="-45" y="-81" width="74" height="66" rx="8" fill="#1A1410"/><g class="scene"><rect x="-45" y="-81" width="74" height="66" rx="8" fill="#1B2B5E"/><circle cx="-8" cy="-40" r="16" fill="#F6B93B"/><path d="M-45 -40Q-20 -50 0 -38T29 -40V-23Q29 -15 21 -15H-37Q-45 -15 -45 -23Z" fill="#E8590C"/></g><circle cx="41" cy="-68" r="4.5" fill="#F6B93B"/><circle cx="41" cy="-52" r="4.5" fill="#F5E3C8"/></g></svg>
+        <b data-t="about/title 2">Shows I keep coming back to</b>
+        <div class="grid3">
+          <div><b data-t="about/name 5">Andor</b><span data-t="about/line 5">The best political writing in Star Wars. I built a political theory paper around it.</span></div>
+          <div><b data-t="about/name 6">Mr. Robot</b><span data-t="about/line 6">One company owns the systems everyone depends on. The show is about what it costs to fight that.</span></div>
+          <div><b data-t="about/name 7">Vinland Saga</b><span data-t="about/line 7">Thorfinn starts out wanting revenge and ends up strong enough to be gentle. I think about that a lot.</span></div>
+        </div></div>
+      <div><svg viewBox="-60 -204 120 204" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="mv guitar"><g transform="rotate(7)"><rect x="-6" y="-172" width="12" height="100" class="neck"/><path d="M-10 -196H10L7 -170H-7Z" class="dark"/><path d="M-22 -98Q-30 -82 -22 -68Q-42 -54 -38 -28Q-32 0 0 0Q32 0 38 -28Q42 -54 22 -68Q30 -82 22 -98Q12 -108 0 -104Q-12 -108 -22 -98Z" fill="#D88A35"/><circle cy="-62" r="13" class="dark"/><rect x="-15" y="-28" width="30" height="7" rx="2" class="neck"/><g class="strings" stroke="#FFF6E8" stroke-width="1.3"><path d="M-3.6 -186V-25"/><path d="M0 -186V-25"/><path d="M3.6 -186V-25"/></g></g></g></svg>
+        <b data-t="about/name 4">Music</b><span data-t="about/line 4">I like to sing, a lot. I want to learn piano and guitar.</span></div>
     </div>
   </div>
 </div></section>
@@ -609,6 +648,25 @@ addEventListener("resize", () => scrubs.forEach(s => { s.p = -1; }));
 requestAnimationFrame(tick);
 /* footer loops quietly while on screen */
 new IntersectionObserver(es => { if (es[0].isIntersecting && !reduce) { if (!vd.src) vd.src = "media/dusk.mp4"; vd.play().catch(() => {}); } else vd.pause(); }).observe(vd);
+
+/* off the clock: each entry becomes a thing on the shelf; tapping one moves it and shows its line underneath */
+{
+  const box = document.querySelector("#shelf .things"), make = (tag, cls = "") => Object.assign(document.createElement(tag), {className:cls});
+  const shelf = make("ul", "shelf"), said = make("div", "said"), hint = make("p", "now"), btns = [];
+  hint.dataset.t = "about/shelf hint"; hint.textContent = "Tap something on the shelf."; said.setAttribute("aria-live", "polite"); said.append(hint);
+  [...box.children].forEach(it => {
+    const li = make("li"), btn = make("button"), name = it.querySelector("b"), words = it.lastElementChild, label = make("b"), text = make("i");
+    text.dataset.t = name.dataset.t; text.innerHTML = name.innerHTML; label.append(text);
+    btn.type = "button"; btn.setAttribute("aria-pressed", false); btn.append(it.querySelector("svg"), label); li.append(btn); shelf.append(li); said.append(words); btns.push(btn);
+    btn.addEventListener("click", () => {
+      btns.forEach(b => { b.classList.remove("on"); b.setAttribute("aria-pressed", b === btn); });
+      btn.getBoundingClientRect(); btn.classList.add("on"); /* so a second tap plays it again */
+      [...said.children].forEach(w => w.classList.toggle("now", w === words));
+      if (words.getBoundingClientRect().bottom > innerHeight) words.scrollIntoView({block:"nearest", behavior:reduce ? "auto" : "smooth"});
+    });
+  });
+  box.replaceWith(shelf, said);
+}
 
 /* the card table: stacked = they hold a royal flush, so no river can save you; reshuffled = a fair deal */
 {

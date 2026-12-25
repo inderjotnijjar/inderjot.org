@@ -434,6 +434,7 @@ text 4: I speak English, Punjabi, Hindi, and Spanish, and I’m learning Mandari
 5 line: Most things are more complicated than they first look. I try to stay interested in why.
 
 title 1: Off the clock
+shelf hint: Tap something on the shelf.
 name 1: Boxing and bodybuilding
 line 1: They keep me disciplined.
 name 2: Making and playing games
