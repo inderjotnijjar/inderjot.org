@@ -463,6 +463,8 @@ link 2: LinkedIn
 line 2: linkedin.com/in/inderjots
 link 3: GitHub
 line 3: github.com/inderjotnijjar
+link 5: Instagram
+line 5: instagram.com/theinderjotsingh
 link 4: Résumé
 line 4: Read online or save as PDF
 small print: Inderjot Singh is the name I go by. My legal name, on transcripts and official documents, is Inderjot
