@@ -1280,7 +1280,7 @@ lunch: Stack the lunchboxes
 [field picnic]
 - Try the honey | Pooh’s on his second jar.
 - Try the noodles | Po made too many. On purpose.
-- Smell the strawberry | Don’t trust it.
+- Smell the strawberry | Lotso smells like strawberries.
 - Pick up the stick | Teddy Roosevelt left it. Speak softly.
 - Stack the lunchboxes | Grizz, then Panda, then Ice Bear.
 

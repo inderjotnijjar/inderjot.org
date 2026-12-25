@@ -4,7 +4,7 @@ import { CLIPS } from "../clips.js";
 /* Who's sitting at the picnic. Each line goes with the same line of [field picnic] in copy.txt, in order, and comes out when that one is pressed.
    A list of names shows them all together. Any that aren't in world.bin yet are skipped, and whoever is there stays. How to add one is in field/make/extras.py, above picnicbear_strawberry. */
 export const PICNIC_BEARS = {
-  start:"picnicbear_strawberry",
+  start:"picnicbear_honey",
   honey:"picnicbear_honey",
   noodles:"picnicbear_noodles",
   strawberry:"picnicbear_strawberry",
