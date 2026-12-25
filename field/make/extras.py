@@ -50,14 +50,14 @@ def you_head():
         r = .37 * math.sqrt((i + 70) / 200); a = i * 2.399963; x, z = r * math.cos(a), r * math.sin(a)
         if r < .27 or (abs(x) < .2 and z > .02 and r < .3): continue
         ball(m, (.018, .013, .018), (x, -.133 * math.sqrt(max(0, 1 - (r / .37) ** 2)), z), "seed2" if i % 3 else "skin2", n=6, k=4)
-    ball(m, (.262, .050, .232), (0, -.092, -.010), "skin2", n=26, k=12)
+    ball(m, (.262, .050, .232), (0, -.092, -.010), "skin2", n=56, k=28)
     for s in (-1, 1):
         ball(m, (.082, .035, .102), (s * .135, -.112, .058), "white", n=16, k=10); ball(m, (.050, .018, .034), (s * .205, -.118, -.085), "cheek", n=12, k=6)
-        # a leaf for each eyebrow
-        blade(m, .125, .026, "green", T(s * .075, -.150, .178) @ R(s * -.16, "Y") @ R(-s * math.pi / 2, "Z") @ R(-.9, "Y") @ R(.0, "X"), curl=.12, cup=.2, nx=2, ny=5)
+        # a leaf for each eyebrow, one the mirror of the other so both catch the light
+        blade(m, .125, .026, "green", S(-s, 1, 1) @ T(-.078, -.150, .193) @ R(.16, "Y") @ R(math.pi / 2, "Z") @ R(-.9, "Y"), curl=.12, cup=.2, nx=2, ny=5)
     # a smile: one thin curved line that lies on the face
     lip = lambda x, z: (x, -.096 - .050 * math.sqrt(1 - (x / .262) ** 2 - ((z + .010) / .232) ** 2), z)
-    tube(m, [lip(.066 * t / 6, -.128 + .026 * (t / 6) ** 2) for t in range(-6, 7)], lambda t: .004 + .005 * math.sin(t * math.pi), "seed", 7)
+    tube(m, [lip(.105 * t / 8, -.142 + .050 * (t / 8) ** 2) for t in range(-8, 9)], lambda t: .005 + .0065 * math.sin(t * math.pi), "fur3", 8)
     for s, L in ((-1, .20), (1, .26)): blade(m, L, .055, "leaf" if s > 0 else "green", T(0, .02, .36) @ R(s * -.55, "Y") @ UP @ R(.3, "X"), curl=.35, nx=2, ny=5)
     return m
 @hang
