@@ -1,6 +1,6 @@
 /* Three machines and an old radio, two stones for two halves, a painting, a puppet, and a boat. The words are in ../../copy.txt. */
 const LAB = [42.5, -31.5, .35], STONES = [-9, 45], EASEL = [14.5, 18.5, .3], STAGE = [26.5, -45.5, .2], BOAT = [27.5, -9.5, 1.15];
-export const CLEAR = [[LAB[0], LAB[1], 4.2], [STONES[0], STONES[1], 3.4], [-6, 49, 2.6], [EASEL[0], EASEL[1], 2.6], [STAGE[0], STAGE[1], 2.8], [26.4, -49.3, 2.6], [46, -27.4, 2.6], [31, -5.4, 2], [BOAT[0], BOAT[1], 2.8]];
+export const CLEAR = [[LAB[0], LAB[1], 6.4], [40.5, -28.0, 4.5], [STONES[0], STONES[1], 3.4], [-6, 49, 2.6], [EASEL[0], EASEL[1], 2.6], [STAGE[0], STAGE[1], 2.8], [26.4, -49.3, 2.6], [46, -27.4, 2.6], [31, -5.4, 2], [BOAT[0], BOAT[1], 2.8]];
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, k) => 1 - Math.exp(-dt * k), turn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), TAU = Math.PI * 2;
 
 export default ({T, U, V, paint, put, mesh, scene, puff, api, spot, beats, wall, walls}) => {
@@ -38,7 +38,53 @@ export default ({T, U, V, paint, put, mesh, scene, puff, api, spot, beats, wall,
     const dial = spot(rx, rz, () => off ? "" : api.t("field porch/old radio"), () => { api.play("hum"); waves = 3; api.say(rx, 2.2, rz, api.t("field porch/old radio says"), 7); }, {r:1.6, y:2});
     wall([rx, rz, .5]); const solid = walls && walls[walls.length - 1];
     beats.push(dt => { if (off === null) { const s = api.t("field porch/show"); if (s) { off = /^off/i.test(s); box.visible = !off; if (off) { dial.r = 0; if (solid) solid.x = 999; } } } if (waves > 0) { waves -= dt; if (Math.random() < dt * 7) puff(rx, 1.6, rz, 1, {what:.4, speed:.4, up:.7, life:1}); } });
-  }
+      /* ---------- robot gallery (9 visitors around the lab) ---------- */
+    const BOTS = [
+      ["irongiant", -1.6, -3.2,  .15, 1.0, .85, 3.6, "Iron Giant",    "You are who you choose to be.",                       "giant"],
+      ["optimus",   -3.9, -2.5,  .55, 1.0, .75, 3.3, "Optimus Prime", "Freedom is the right of all sentient beings.",        "optimus"],
+      ["ultron",      .5, -2.9, -.15, 1.0, .58, 2.7, "Ultron",        "There are no strings on me.",                         "ultron"],
+      ["baymax",    -4.8,  -.4, 1.10, 1.0, .75, 2.7, "Baymax",        "Hello. I am Baymax, your personal healthcare companion.", "baymax"],
+      ["hal9000",   -5.3,  2.2, 1.70, 1.0, .52, 2.6, "HAL 9000",      "I'm sorry, Dave. I'm afraid I can't do that.",        "hal"],
+      ["walle",     -3.2,  3.9, 2.50, 1.0, .55, 2.0, "WALL-E",        "WALL-E! ... Directive?",                              "walle"],
+      ["bmo",       -1.1,  4.4, 3.00, 1.0, .42, 1.8, "BMO",           "Who wants to play video games?!",                     "bmo"],
+      ["r2d2",       1.1,  4.2,-2.90, 1.0, .52, 1.9, "R2-D2",         "Beep boop bweep!",                                    "r2d2"],
+      ["irobot",     2.5,  2.9,-2.20, 1.0, .50, 2.4, "Sonny (NS-5)",  "I had a dream.",                                      "sonny"],
+    ].map(([id, a, b, rot, s, rad, sayY, label, line, sfx], i) => {
+      const [bx, bz] = at(a, b), o = put(id, bx, bz, {r:LAB[2] + rot, s});
+      wall([bx, bz, rad]);
+      const bot = {id, o, x:bx, z:bz, r:LAB[2] + rot, phase:i * 1.1, pop:0};
+      spot(bx, bz, () => label, () => {
+        bot.pop = 1;
+        api.play(sfx);
+        api.say(bx, sayY, bz, line, 3.6);
+        puff(bx, sayY * .55, bz, id === "ultron" || id === "hal9000" ? 8 : 14, {speed:1.1, up:.9, life:.7});
+      }, {r:rad + 1.05, y:sayY - .2});
+      return bot;
+    });
+
+    beats.push((dt, me) => {
+      const t = U.uTime.value;
+      for (const b of BOTS) {
+        b.pop = Math.max(0, b.pop - dt * 2.2);
+        const hop = Math.sin(b.pop * Math.PI);
+        if (b.id === "baymax") {
+          const br = 1 + .022 * Math.sin(t * 2.1) + hop * .05;
+          b.o.scale.set(br, 1 - .015 * Math.sin(t * 2.1) + hop * .04, br);
+        } else if (b.id === "bmo" || b.id === "walle" || b.id === "r2d2") {
+          b.o.position.y = hop * .18;
+          b.o.rotation.y = b.r + (b.id === "r2d2" ? Math.sin(t * 1.6 + b.phase) * .28 + hop * 1.2 : Math.sin(t * 2.2 + b.phase) * .08);
+          b.o.rotation.z = hop * Math.sin(t * 18) * .08;
+        } else if (b.id === "hal9000") {
+          b.o.scale.setScalar(1 + hop * .025);
+        } else {
+          const d = Math.hypot(me.x - b.x, me.z - b.z);
+          const want = d < 6.5 ? clamp(turn(Math.atan2(me.x - b.x, me.z - b.z), b.r), -.45, .45) : 0;
+          b.o.rotation.y += (b.r + want - b.o.rotation.y) * ease(dt, 3.5);
+          b.o.rotation.x = hop * .06;
+        }
+      }
+    });
+}
 
   /* ---------- two stones ---------- */
   {
