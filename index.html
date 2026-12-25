@@ -157,7 +157,29 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px}
 .qs li span{display:block;font-size:15px;color:var(--mute);margin-top:8px}
 .qs li a{display:inline-block;margin-top:12px;font-size:14px;font-weight:600}
 .qs>p{color:var(--mute);max-width:70ch;margin-top:10px}
-
+/* with scripts on, the questions are a dealt hand of cards you turn over; without them the list above stands */
+.hint{font-size:15px;font-weight:600}
+.qs ol.hand{--gut:clamp(16px,4vw,40px);position:relative;display:flex;gap:0;margin:6px calc(-1*var(--gut)) 0;padding:20px calc(var(--gut) + 6px) 30px;overflow-x:auto;scroll-snap-type:x proximity}
+.qs li.flip{position:relative;flex:none;display:grid;width:240px;aspect-ratio:5/7;margin:0 -4px;padding:0;background:none;border-radius:14px;perspective:1200px;cursor:pointer;scroll-snap-align:center;transform:translateY(var(--drop)) rotate(var(--tilt));transition:transform .35s cubic-bezier(.3,.7,.3,1)}
+.flip:nth-child(1){--tilt:-3deg;--drop:9px}.flip:nth-child(2){--tilt:-1.5deg;--drop:2px}.flip:nth-child(3){--tilt:.4deg;--drop:0px}.flip:nth-child(4){--tilt:1.6deg;--drop:3px}.flip:nth-child(5){--tilt:3.2deg;--drop:10px}
+.qs li.flip.up{z-index:1;transform:none}
+.flip button{position:absolute;inset:0;padding:0;border:0;border-radius:14px;background:none;cursor:pointer}
+.turner{position:relative;z-index:1;display:grid;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.flip.up .turner{transform:rotateY(180deg)}
+.face,.down{position:relative;grid-area:1/1;border-radius:14px;background:#FFFBF3;box-shadow:0 0 0 1px #DCCFBF,0 2px 4px rgba(36,22,13,.16),0 10px 22px rgba(36,22,13,.2);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.face{display:grid;align-content:center;justify-items:start;padding:50px 20px;color:#1A1410;transform:rotateY(180deg)}
+.qs .face b{font-size:21px}.qs .face span{font-size:14px;line-height:1.45;color:#5E5047}main .qs .face a{margin-top:10px;text-wrap:pretty;color:#3454D1}
+.face i{position:absolute;left:13px;top:11px;display:grid;justify-items:center;font:600 22px/1 var(--d)}
+.face i+i{left:auto;top:auto;right:13px;bottom:11px;transform:rotate(180deg)}
+.face.red i{color:#B3261E}
+.down{padding:11px;display:grid}
+.down div{display:grid;place-items:center;border-radius:6px;border:2px solid #3454D1;box-shadow:inset 0 0 0 3px #FFFBF3,inset 0 0 0 4px #3454D1;background:repeating-linear-gradient(45deg,#5AB4E5 0 1.5px,transparent 1.5px 14px),repeating-linear-gradient(-45deg,#5AB4E5 0 1.5px,transparent 1.5px 14px),#3454D1}
+.down img{width:112px;height:112px;padding:14px;border-radius:50%;background:#FFFBF3;box-shadow:0 0 0 3px #3454D1,0 0 0 5px #FFFBF3}
+.flip.up .down{pointer-events:none}
+@media(min-width:780px){.qs ol.hand{flex-wrap:wrap;justify-content:center;row-gap:18px;padding-inline:0;overflow:visible}}
+@media(min-width:780px) and (max-width:1199px){.qs ol.hand{max-width:740px;margin-inline:auto}}
+@media(hover:hover){.qs li.flip:not(.up):hover{z-index:2;transform:translateY(-10px) rotate(var(--tilt))}}
+@media(prefers-reduced-motion:reduce){.turner,.qs li.flip{transition:none}}
 .door{position:relative;display:block;margin-top:28px;border-radius:20px;overflow:hidden;color:#FFF8EC;text-decoration:none;background:#1B2B5E}
 main .qs .door{color:#FFF8EC}
 .door img{display:block;width:100%;height:clamp(220px,30vw,360px);object-fit:cover;transition:transform .8s ease-out}
@@ -217,6 +239,45 @@ main .qs .door{color:#FFF8EC}
 .grid3 b{display:block;font:600 22px/1.1 var(--d)}
 .grid3 span{display:block;font-size:15px;color:var(--mute);margin-top:6px}
 .off{margin-top:56px}
+/* the shelf: with scripts on, five things to tap; without them, the same things and words in a plain list */
+.things{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:36px 14px;margin-top:20px}
+.things svg{display:block;height:110px;aspect-ratio:120/130;overflow:visible}.things>:last-child svg{height:170px;aspect-ratio:120/204}
+.things b{display:block;margin-top:14px;font:600 22px/1.1 var(--d)}
+.things span{display:block;font-size:15px;color:var(--mute);margin-top:6px}
+.shows{grid-column:1/-1;order:1}
+.dark{fill:light-dark(#3A2110,#8A5E33)}.wire{stroke:light-dark(#3A2110,#B17F4A)}.neck{fill:light-dark(#5A3517,#A87443)}.shell{fill:light-dark(#2B3A6B,#4A62B8)}
+.shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:20px;padding:26px clamp(8px,3vw,36px) 20px;border-radius:16px;background:var(--pale)}
+.shelf li{display:grid}
+.shelf button{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 0 10px;border:0;border-radius:6px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shelf button:focus-visible{z-index:1}
+.shelf svg{display:block;width:min(100%,150px);aspect-ratio:120/204;overflow:visible}
+.shelf b{align-self:stretch;font:600 16px/1.3 "Public Sans",sans-serif;text-wrap:balance}
+.shelf b::before{content:"";display:block;height:14px;margin:0 -.5px 22px;background:var(--tan)}
+.shelf b{position:relative}.shelf li:first-child b::before{border-radius:3px 0 0 3px}.shelf li:last-child b::before{border-radius:0 3px 3px 0}
+.shelf li:is(:first-child,:last-child) b::after{content:""}
+.shelf b::after{position:absolute;top:14px;left:18%;width:22px;height:16px;background:#8A5E33;clip-path:polygon(0 0,100% 0,54% 100%,0 100%)}.shelf li:last-child b::after{left:auto;right:18%;transform:scaleX(-1)}
+.shelf b i{display:block;padding:0 8px;font-style:normal}
+.shelf [aria-pressed=true] i{text-decoration:underline 2px var(--sun);text-underline-offset:5px}
+.said{display:grid;margin-top:22px;min-height:60px}
+.said>*{grid-area:1/1;visibility:hidden}.said>.now{visibility:visible}
+.said>p,.said>span{place-self:start center;text-align:center;font:500 clamp(20px,1.1rem + .4vw,24px)/1.35 var(--d);max-width:46ch;text-wrap:balance}
+.said>p{color:var(--mute)}
+.said .grid3{margin-top:0}
+@media(max-width:639px){.shelf{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:22px}.shelf li{grid-column:span 2}.shelf li:nth-child(n+4){grid-column:span 3}
+.shelf li:nth-child(-n+3) svg{aspect-ratio:120/130}.shelf li:nth-child(n+4) svg{width:min(100%,108px)}.shelf b{font-size:14px}.shelf b i{padding:0 4px}
+.shelf li:nth-child(4) b::before{border-radius:3px 0 0 3px}.shelf li:nth-child(3) b::before{border-radius:0 3px 3px 0}
+.shelf li:is(:nth-child(3),:nth-child(4)) b::after{content:""}.shelf li:nth-child(3) b::after{left:auto;right:18%;transform:scaleX(-1)}
+.said .grid3{gap:12px}.said .grid3 div{padding:0;background:none}.said .grid3 span{margin-top:2px}}
+@media(max-width:359px){.shelf b{font-size:13px}.shelf b i{padding:0}}
+.mv{transform-box:fill-box;transform-origin:50% 100%;transition:transform .2s}
+@media(hover:hover){.shelf button:hover .mv{transform:translateY(-5px)}}
+.shelf .scene{opacity:0}.shelf .on .scene{opacity:1;animation:tune .5s steps(4)}
+.on .glove{animation:punch .6s ease-in-out}.on .pad{animation:wag .5s linear}.on .guitar{animation:wag .7s linear}.on .strings{animation:strum .09s linear 9}.on .bk{animation:stack .5s cubic-bezier(.3,1.4,.6,1) backwards}
+@keyframes punch{25%{transform:translate(18%,-14%) rotate(16deg)}50%{transform:none}75%{transform:translate(14%,-10%) rotate(12deg)}}
+@keyframes wag{20%,60%{transform:rotate(-5deg)}40%,80%{transform:rotate(5deg)}}
+@keyframes stack{from{transform:translateY(-130px);opacity:0}}
+@keyframes tune{0%,60%{opacity:.2}30%{opacity:1}}
+@keyframes strum{50%{transform:translateX(1.6px)}}
 @media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
 
 /* contact + footer */
@@ -468,21 +529,24 @@ footer .c{font-size:14px;text-align:right}
       <li><b data-t="about/5 name">Curiosity</b><span data-t="about/5 line">Most things are more complicated than they first look. I try to stay interested in why.</span></li>
     </ul>
   </div>
-  <div class="off">
+  <div class="off" id="shelf">
     <h3 data-t="about/title 1">Off the clock</h3>
-    <div class="grid3">
-      <div><b data-t="about/name 1">Boxing and bodybuilding</b><span data-t="about/line 1">They keep me disciplined.</span></div>
-      <div><b data-t="about/name 2">Making and playing games</b><span data-t="about/line 2">The Anomaly, Indy, and more hours of Brawl Stars than I'd like to admit.</span></div>
-      <div><b data-t="about/name 3">Lego, comics, and Star Wars figures</b><span data-t="about/line 3">Marvel and DC comics, Lego sets, and Star Wars figures on the shelf.</span></div>
-      <div><b data-t="about/name 4">Music</b><span data-t="about/line 4">I like to sing, a lot. I want to learn piano and guitar.</span></div>
-    </div>
-  </div>
-  <div class="off">
-    <h3 data-t="about/title 2">Shows I keep coming back to</h3>
-    <div class="grid3">
-      <div><b data-t="about/name 5">Andor</b><span data-t="about/line 5">The best political writing in Star Wars. I built a political theory paper around it.</span></div>
-      <div><b data-t="about/name 6">Mr. Robot</b><span data-t="about/line 6">One company owns the systems everyone depends on. The show is about what it costs to fight that.</span></div>
-      <div><b data-t="about/name 7">Vinland Saga</b><span data-t="about/line 7">Thorfinn starts out wanting revenge and ends up strong enough to be gentle. I think about that a lot.</span></div>
+    <div class="things">
+      <div><svg viewBox="-60 -204 120 204" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="mv glove"><g transform="translate(-22 0) scale(1)"><path d="M-17 -30H17V-6Q17 0 11 0H-11Q-17 0 -17 -6Z" fill="#FFF6E8"/><path d="M-17 -21H17" stroke="#B3261E" stroke-width="3"/><path d="M-20 -32Q-32 -52 -27 -74Q-20 -98 4 -97Q29 -95 29 -68Q29 -48 20 -32Z" fill="#C8321F"/><path d="M-24 -50Q-40 -58 -36 -73Q-32 -84 -22 -78Q-10 -70 -9 -56" fill="#A82617"/></g><g transform="translate(30 0) scale(-1 1)"><path d="M-17 -30H17V-6Q17 0 11 0H-11Q-17 0 -17 -6Z" fill="#FFF6E8"/><path d="M-17 -21H17" stroke="#B3261E" stroke-width="3"/><path d="M-20 -32Q-32 -52 -27 -74Q-20 -98 4 -97Q29 -95 29 -68Q29 -48 20 -32Z" fill="#C8321F"/><path d="M-24 -50Q-40 -58 -36 -73Q-32 -84 -22 -78Q-10 -70 -9 -56" fill="#A82617"/></g></g></svg>
+        <b data-t="about/name 1">Boxing and bodybuilding</b><span data-t="about/line 1">They keep me disciplined.</span></div>
+      <div><svg viewBox="-60 -204 120 204" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="mv pad"><path d="M-30 0H30L22 -12H-22Z" fill="#8A5E33"/><path d="M-34 -72Q0 -80 34 -72Q50 -68 55 -34Q58 -10 44 -10Q35 -10 25 -29H-25Q-35 -10 -44 -10Q-58 -10 -55 -34Q-50 -68 -34 -72Z" class="shell"/><path d="M-36 -58h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" fill="#FFF6E8"/><circle cx="30" cy="-55" r="5.5" fill="#F6B93B"/><circle cx="42" cy="-46" r="5.5" fill="#E8590C"/><circle cx="18" cy="-46" r="5.5" fill="#8FD0F0"/><circle cx="30" cy="-37" r="5.5" fill="#7FB069"/></g></svg>
+        <b data-t="about/name 2">Making and playing games</b><span data-t="about/line 2">The Anomaly, Indy, and more hours of Brawl Stars than I'd like to admit.</span></div>
+      <div><svg viewBox="-60 -204 120 204" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="mv bricks"><g class="bk"><rect x="-42" y="-30" width="11" height="7" rx="1.5" fill="#2741A8"/><rect x="-24" y="-30" width="11" height="7" rx="1.5" fill="#2741A8"/><rect x="-6" y="-30" width="11" height="7" rx="1.5" fill="#2741A8"/><rect x="12" y="-30" width="11" height="7" rx="1.5" fill="#2741A8"/><rect x="30" y="-30" width="11" height="7" rx="1.5" fill="#2741A8"/><rect x="-46" y="-24" width="90" height="24" rx="2" fill="#3454D1"/></g><g class="bk" style="animation-delay:.12s"><rect x="-26" y="-60" width="11" height="7" rx="1.5" fill="#D99A1C"/><rect x="-8" y="-60" width="11" height="7" rx="1.5" fill="#D99A1C"/><rect x="10" y="-60" width="11" height="7" rx="1.5" fill="#D99A1C"/><rect x="-30" y="-54" width="54" height="24" rx="2" fill="#F6B93B"/></g><g class="bk" style="animation-delay:.24s"><rect x="-8" y="-90" width="11" height="7" rx="1.5" fill="#BF4504"/><rect x="10" y="-90" width="11" height="7" rx="1.5" fill="#BF4504"/><rect x="28" y="-90" width="11" height="7" rx="1.5" fill="#BF4504"/><rect x="-12" y="-84" width="54" height="24" rx="2" fill="#E8590C"/></g><g class="bk" style="animation-delay:.36s"><rect x="-16" y="-120" width="11" height="7" rx="1.5" fill="#3B5E2A"/><rect x="2" y="-120" width="11" height="7" rx="1.5" fill="#3B5E2A"/><rect x="-20" y="-114" width="36" height="24" rx="2" fill="#4F7A3A"/></g></g></svg>
+        <b data-t="about/name 3">Lego, comics, and Star Wars figures</b><span data-t="about/line 3">Marvel and DC comics, Lego sets, and Star Wars figures on the shelf.</span></div>
+      <div class="shows"><svg viewBox="-60 -204 120 204" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="mv set"><path d="M-14 -88L-30 -116M10 -88L28 -118" class="wire" stroke-width="3" stroke-linecap="round"/><path d="M-34 -8L-40 0M34 -8L40 0" class="wire" stroke-width="5" stroke-linecap="round"/><rect x="-54" y="-90" width="108" height="84" rx="10" fill="#7A4A22"/><rect x="-45" y="-81" width="74" height="66" rx="8" fill="#1A1410"/><g class="scene"><rect x="-45" y="-81" width="74" height="66" rx="8" fill="#1B2B5E"/><circle cx="-8" cy="-40" r="16" fill="#F6B93B"/><path d="M-45 -40Q-20 -50 0 -38T29 -40V-23Q29 -15 21 -15H-37Q-45 -15 -45 -23Z" fill="#E8590C"/></g><circle cx="41" cy="-68" r="4.5" fill="#F6B93B"/><circle cx="41" cy="-52" r="4.5" fill="#F5E3C8"/></g></svg>
+        <b data-t="about/title 2">Shows I keep coming back to</b>
+        <div class="grid3">
+          <div><b data-t="about/name 5">Andor</b><span data-t="about/line 5">The best political writing in Star Wars. I built a political theory paper around it.</span></div>
+          <div><b data-t="about/name 6">Mr. Robot</b><span data-t="about/line 6">One company owns the systems everyone depends on. The show is about what it costs to fight that.</span></div>
+          <div><b data-t="about/name 7">Vinland Saga</b><span data-t="about/line 7">Thorfinn starts out wanting revenge and ends up strong enough to be gentle. I think about that a lot.</span></div>
+        </div></div>
+      <div><svg viewBox="-60 -204 120 204" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="mv guitar"><g transform="rotate(7)"><rect x="-6" y="-172" width="12" height="100" class="neck"/><path d="M-10 -196H10L7 -170H-7Z" class="dark"/><path d="M-22 -98Q-30 -82 -22 -68Q-42 -54 -38 -28Q-32 0 0 0Q32 0 38 -28Q42 -54 22 -68Q30 -82 22 -98Q12 -108 0 -104Q-12 -108 -22 -98Z" fill="#D88A35"/><circle cy="-62" r="13" fill="#3A2110"/><rect x="-15" y="-28" width="30" height="7" rx="2" fill="#5A3517"/><g class="strings" stroke="#FFF6E8" stroke-width="1.3"><path d="M-3.6 -186V-25"/><path d="M0 -186V-25"/><path d="M3.6 -186V-25"/></g></g></g></svg>
+        <b data-t="about/name 4">Music</b><span data-t="about/line 4">I like to sing, a lot. I want to learn piano and guitar.</span></div>
     </div>
   </div>
 </div></section>
@@ -612,6 +676,41 @@ addEventListener("resize", () => scrubs.forEach(s => { s.p = -1; }));
 requestAnimationFrame(tick);
 /* footer loops quietly while on screen */
 new IntersectionObserver(es => { if (es[0].isIntersecting && !reduce) { if (!vd.src) vd.src = "media/dusk.mp4"; vd.play().catch(() => {}); } else vd.pause(); }).observe(vd);
+
+/* the five questions are dealt face down, ace to five; a tap, Enter or Space turns one over, and again turns it back */
+{
+  const make = (tag, cls, text = "") => Object.assign(document.createElement(tag), {className:cls, textContent:text});
+  const hand = document.querySelector(".qs ol"), hint = make("p", "hint"), say = () => { hint.textContent = W("questions/hint", {}, "Tap a card to turn it over."); };
+  say(); copy.ready.then(say); hand.before(hint); hand.classList.add("hand");
+  [...hand.children].forEach((li, i, all) => {
+    const btn = make("button", ""), turner = make("div", "turner"), face = make("div", `face${i === 1 || i === 2 ? " red" : ""}`), down = make("div", "down");
+    const corner = () => { const c = make("i", ""); c.setAttribute("aria-hidden", "true"); c.innerHTML = `${"A2345"[i]}<br>${"♠♥♦♣♠"[i]}\uFE0E`; return c; };
+    const set = up => { li.classList.toggle("up", up); face.inert = !up; btn.setAttribute("aria-expanded", up); };
+    btn.type = "button"; btn.setAttribute("aria-label", `Turn over question ${i + 1} of ${all.length}`); btn.setAttribute("aria-controls", face.id = `question-${i + 1}`);
+    down.setAttribute("aria-hidden", "true"); down.innerHTML = '<div><img src="favicon-sunflower.svg" alt="" width="112" height="112"></div>';
+    face.append(corner(), corner(), ...li.childNodes); turner.append(face, down); li.append(btn, turner); li.classList.add("flip"); set(false);
+    li.addEventListener("click", e => { if (!e.target.closest("a") && (e.target === btn || getSelection().isCollapsed)) { const up = !li.classList.contains("up"); set(up); if (up) hand.scrollTo({left:li.offsetLeft - (hand.clientWidth - li.offsetWidth) / 2, behavior:reduce ? "auto" : "smooth"}); } });
+  });
+}
+
+/* off the clock: each entry becomes a thing on the shelf; tapping one moves it and shows its line underneath */
+{
+  const box = document.querySelector("#shelf .things"), make = (tag, cls = "") => Object.assign(document.createElement(tag), {className:cls});
+  const shelf = make("ul", "shelf"), said = make("div", "said"), hint = make("p", "now"), btns = [];
+  hint.dataset.t = "about/shelf hint"; hint.textContent = "Tap something on the shelf."; said.setAttribute("aria-live", "polite"); said.append(hint);
+  [...box.children].forEach(it => {
+    const li = make("li"), btn = make("button"), name = it.querySelector("b"), words = it.lastElementChild, label = make("b"), text = make("i");
+    text.dataset.t = name.dataset.t; text.innerHTML = name.innerHTML; label.append(text);
+    btn.type = "button"; btn.setAttribute("aria-pressed", false); btn.append(it.querySelector("svg"), label); li.append(btn); shelf.append(li); said.append(words); btns.push(btn);
+    btn.addEventListener("click", () => {
+      btns.forEach(b => { b.classList.remove("on"); b.setAttribute("aria-pressed", b === btn); });
+      btn.getBoundingClientRect(); btn.classList.add("on"); /* so a second tap plays it again */
+      [...said.children].forEach(w => w.classList.toggle("now", w === words));
+      if (words.getBoundingClientRect().bottom > innerHeight) words.scrollIntoView({block:"nearest", behavior:reduce ? "auto" : "smooth"});
+    });
+  });
+  box.replaceWith(shelf, said);
+}
 
 /* the card table: stacked = they hold a royal flush, so no river can save you; reshuffled = a fair deal */
 {
