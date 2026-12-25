@@ -4,12 +4,12 @@ import { CLIPS } from "../clips.js";
 /* The two bears' colours. Change a hex and reload; nothing needs rebuilding. */
 export const BEAR_PALETTES = {
   sleeping:{fur:"#8E5A36", shadow:"#74472B", claws:"#4A2C1E", muzzle:"#D9AE7E", nose:"#1E1830", eyes:"#FFF6E8", cheeks:"#F0653C", collar:"#F2A93B"},
-  picnic:{fur:"#C9A36B", soles:"#A98350", muzzleAndBelly:"#FFE9C9", noseAndEyes:"#1E1830", patch:"#4C7FB8"},
+  picnic:{fur:"#C73E72", soles:"#9C2756", muzzleAndBelly:"#FFE9C9", nose:"#7A153E", eyes:"#05030A"},
 };
 /* what those same parts are painted in world.bin: leave these alone, they're how each part is found */
 const BAKED = {
   sleeping:{fur:"#8E5A36", shadow:"#74472B", claws:"#4A2C1E", muzzle:"#D9AE7E", nose:"#1E1830", eyes:"#FFF6E8", cheeks:"#F0653C", collar:"#F2A93B"},
-  picnic:{fur:"#C9A36B", soles:"#A98350", muzzleAndBelly:"#FFE9C9", noseAndEyes:"#1E1830", patch:"#4C7FB8"},
+  picnic:{fur:"#C73E72", soles:"#9C2756", muzzleAndBelly:"#FFE9C9", nose:"#7A153E", eyes:"#05030A"},
 };
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 /* a copy of a model with one bear's colours put on it, so nothing else that shares the model changes */

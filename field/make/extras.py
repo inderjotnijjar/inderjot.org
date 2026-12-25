@@ -44,19 +44,41 @@ bearface = lambda x, z: -.04 - .27 * math.sqrt(max(.05, 1 - (x / .30) ** 2 - ((z
 @hang
 def you_head():
     m = Model()
-    with m.under(R(math.pi / 2, "X")): head(m, .37, [(15, .36, .105, .16, "petal"), (15, .33, .10, -.02, "petal2")], "skin", n=30)
-    # seeds only round the rim, like a mane, so the middle is all face
-    for i in range(130):
-        r = .37 * math.sqrt((i + 70) / 200); a = i * 2.399963; x, z = r * math.cos(a), r * math.sin(a)
-        if r < .27 or (abs(x) < .2 and z > .02 and r < .3): continue
-        ball(m, (.018, .013, .018), (x, -.133 * math.sqrt(max(0, 1 - (r / .37) ** 2)), z), "seed2" if i % 3 else "skin2", n=6, k=4)
-    ball(m, (.262, .050, .232), (0, -.092, -.010), "skin2", n=26, k=12)
+    BROWN, FACE, LASH = hexc("9A5527"), hexc("BA723A"), hexc("2D150C")
+    # Lush overlapping golden petals (PvZ GW fuller silhouette) + green calyx back
+    with m.under(R(math.pi / 2, "X")):
+        head(m, .37, [
+            (18, .38, .112, .18, "petal"),
+            (18, .35, .106, -.02, "petaltip"),
+            (14, .31, .095, -.18, "petal2"),
+        ], BROWN, n=32)
+        for i in range(10):
+            a = i / 10 * TAU
+            blade(m, .24, .065, "green", T(0, 0, -.12) @ R(a, "Z") @ T(0, .30, 0) @ R(-.35, "X"), curl=.15, nx=2, ny=3)
+    # Smooth warm inner face dome
+    ball(m, (.275, .052, .250), (0, -.092, -.005), FACE, n=28, k=14)
+    # Big joyful PvZ GW eyes (aligned so you.js pupils at (±.13, -.142, .05) sit cleanly on top)
     for s in (-1, 1):
-        ball(m, (.082, .035, .102), (s * .135, -.112, .058), "white", n=16, k=10); ball(m, (.050, .018, .034), (s * .205, -.118, -.085), "cheek", n=12, k=6)
-        # a leaf for each eyebrow
-        blade(m, .125, .026, "green", T(s * .075, -.150, .178) @ R(s * -.16, "Y") @ R(-s * math.pi / 2, "Z") @ R(-.9, "Y") @ R(.0, "X"), curl=.12, cup=.2, nx=2, ny=5)
-    ball(m, (.060, .018, .044), (0, -.133, -.108), "seed", n=16, k=8, shape=lambda v: (v[0], v[1], min(v[2], .12 + .25 * v[0] ** 2))); ball(m, (.034, .012, .018), (0, -.146, -.134), "cheek", n=10, k=6)
-    for s, L in ((-1, .20), (1, .26)): blade(m, L, .055, "leaf" if s > 0 else "green", T(0, .02, .36) @ R(s * -.55, "Y") @ UP @ R(.3, "X"), curl=.35, nx=2, ny=5)
+        ball(m, (.088, .034, .112), (s * .132, -.110, .055), "white", (0, s * -.06, 0), n=18, k=12)
+        # Curved upper lash rim + cute outer eyelash flick
+        tube(m, [
+            (s * .055, -.136, .118),
+            (s * .110, -.143, .162),
+            (s * .175, -.140, .148),
+            (s * .222, -.130, .105),
+        ], lambda t: .013 + .006 * math.sin(t * math.pi), LASH, 8)
+        tube(m, [(s * .206, -.133, .122), (s * .252, -.124, .146)], lambda t: .011 - .007 * t, LASH, 6)
+        tube(m, [(s * .218, -.130, .098), (s * .258, -.122, .110)], lambda t: .009 - .006 * t, LASH, 6)
+        # Warm rosy blush cheeks
+        ball(m, (.056, .016, .034), (s * .208, -.119, -.068), "cheek", n=12, k=6)
+    # Wide cheerful open smile + bright pink tongue
+    ball(m, (.088, .018, .058), (0, -.132, -.106), LASH, n=18, k=10,
+         shape=lambda v: (v[0], v[1], min(v[2], .22 + .32 * v[0] ** 2)))
+    ball(m, (.052, .015, .028), (0, -.143, -.135), "pink", n=12, k=6)
+    tube(m, [(-.108, -.134, -.072), (-.055, -.145, -.102), (0, -.148, -.110), (.055, -.145, -.102), (.108, -.134, -.072)], .009, LASH, 6)
+    # Perky twin top leaves tucked slightly back so hats still sit cleanly
+    for s, L in ((-1, .21), (1, .26)):
+        blade(m, L, .060, "leaf" if s > 0 else "green", T(0, .04, .36) @ R(s * -.52, "Y") @ UP @ R(.28, "X"), curl=.34, nx=2, ny=5)
     return m
 @hang
 def mane():
@@ -237,11 +259,27 @@ def picnic():
     ball(m, (.17, .17, .22), (.45, -.70, .22), "red", n=16, k=12, shape=lambda v: (v[0] * (1 - .4 * max(0, -v[2])), v[1] * (1 - .4 * max(0, -v[2])), v[2])); [ball(m, .012, (.45 + .165 * math.cos(a), -.70 + .165 * math.sin(a), .16 + .05 * (i % 4)), "petaltip", n=4, k=3) for i in range(14) for a in (i * 2.4,)]; [blade(m, .13, .04, "green", T(.45, -.70, .41) @ R(i / 6 * TAU, "Z") @ R(.1, "X"), nx=1, ny=3) for i in range(6)]
     # a stick, and a pair of small round glasses
     tube(m, [(.6, .95, .10), (1.0, .10, .13), (1.35, -.80, .10)], lambda t: .055 + .03 * t, "bark", 8); [ring(m, .07, .010, 0, "gold", T(.72 + s * .085, -.05, .10) @ R(.5, "X"), 18, 5) for s in (-1, 1)]; tube(m, [(.79, -.05, .10), (.65, -.05, .10)], .008, "gold", 4)
-    # a stuffed bear somebody has loved for a long time
+    # Lotso (strawberry-magenta plush bear with cream belly, thick brows, and big berry nose)
     with m.under(T(-.15, .45, .04) @ R(-.12, "Z")):
-        F, G = "tan", "tan2"; ball(m, (.27, .23, .30), (0, 0, .30), F, n=16, k=12); ball(m, (.18, .10, .20), (0, -.15, .29), "cream", n=14, k=10); ball(m, (.23, .21, .21), (0, -.03, .74), F, n=16, k=12); ball(m, (.11, .10, .08), (0, -.21, .69), "cream", n=12, k=8); ball(m, (.035, .025, .025), (0, -.31, .72), "black", n=8, k=6)
-        for s in (-1, 1): ball(m, (.09, .05, .09), (s * .17, .0, .92), F, n=10, k=8); ball(m, (.022, .015, .022), (s * .085, -.215, .79), "black", n=8, k=6); ball(m, (.09, .10, .19), (s * .28, -.08, .40), F, (.5, s * -.5, 0), n=10, k=8); ball(m, (.11, .21, .11), (s * .17, -.26, .13), F, n=10, k=8); ball(m, (.08, .03, .08), (s * .18, -.45, .14), G, n=10, k=6)
-        box(m, (.10, .02, .10), (.12, -.235, .40), "blue", (0, .2, 0), .01)
+        F, G, N = hexc("C73E72"), hexc("9C2756"), hexc("7A153E")
+        ball(m, (.31, .26, .32), (0, 0, .31), F, n=18, k=12)
+        ball(m, (.21, .11, .22), (0, -.17, .30), "cream", n=14, k=10)
+        ball(m, (.25, .22, .22), (0, -.03, .76), F, n=18, k=12)
+        ball(m, (.135, .11, .095), (0, -.22, .70), "cream", n=14, k=8)
+        ball(m, (.058, .042, .044), (0, -.325, .735), N, n=10, k=8)
+        for s in (-1, 1):
+            ball(m, (.095, .05, .095), (s * .19, .0, .94), F, n=10, k=8)
+            ball(m, (.052, .025, .052), (s * .19, -.038, .94), "cream", n=8, k=6)
+            ball(m, (.022, .015, .022), (s * .085, -.225, .805), "ink", n=8, k=6)
+            # Signature bushy cream eyebrows
+            box(m, (.095, .028, .034), (s * .090, -.228, .860), "cream", (0, s * -.18, 0), .012)
+            ball(m, (.10, .11, .20), (s * .30, -.08, .41), F, (.45, s * -.5, 0), n=10, k=8)
+            ball(m, (.12, .22, .12), (s * .19, -.27, .14), F, n=10, k=8)
+            ball(m, (.085, .03, .085), (s * .20, -.465, .145), "cream", n=10, k=6)
+            ball(m, (.045, .016, .045), (s * .20, -.488, .135), G, n=8, k=5)
+        # Lotso's wooden mallet/cane leaning by his side
+        tube(m, [(.38, -.28, .04), (.46, -.12, .56)], .022, "wood2", 7)
+        cyl(m, .055, .16, (.46, -.12, .56), "wood", (0, math.pi / 2, .35), n=10, bevel=.015)
     return m
 def lunch(c, lid, face):
     def f():
@@ -438,14 +476,42 @@ def channel(k):
 for k in range(9): MODELS[f"channel{k}"] = channel(k); FLOAT.add(f"channel{k}")
 @model
 def goldbrick(): m = Model(); box(m, (.46, .23, .09), (0, 0, .03), "yellow", bevel=.02); return m
+def _ruby_bow(m, x, y, z, s=1.0):
+    RUBY, GEM = hexc("D81132"), hexc("FF5C77")
+    for k in (-1, 1):
+        flat(m, [(0, -.018 * s), (k * .055 * s, -.032 * s), (k * .062 * s, .028 * s), (0, .016 * s)],
+             T(x, y, z) @ UP @ R(k * .12, "Z"), RUBY, .016 * s, glow=.15)
+    ball(m, (.018 * s, .016 * s, .020 * s), (x, y - .010 * s, z), GEM, n=8, k=6, glow=.45)
 @hang
-def shoe_f(): m = Model(); ball(m, (.115, .175, .085), (0, -.055, -.35), "chrome", n=14, k=8); ring(m, .072, .020, -.275, "steel", n=14); ball(m, (.05, .02, .03), (0, -.20, -.30), "white", n=8, k=5); flat(m, [(-.03, 0), (.03, 0), (.02, -.09), (-.02, -.09)], T(0, .09, -.36) @ UP, "steel", .05); return m
+def shoe_f():
+    m = Model(); RUBY, DEEP, SPARK = hexc("C80F2E"), hexc("8F0920"), hexc("FF6B81")
+    ball(m, (.115, .178, .084), (0, -.055, -.35), RUBY, n=16, k=10, glow=.12)
+    ring(m, .072, .020, -.275, DEEP, n=16); ball(m, (.065, .09, .02), (0, -.04, -.285), "cream", n=10, k=4)
+    _ruby_bow(m, 0, -.198, -.295, 1.05)
+    for dx, dy, dz in ((-.06, -.15, -.32), (.06, -.15, -.32), (0, -.22, -.34), (-.08, -.08, -.33), (.08, -.08, -.33)):
+        ball(m, .010, (dx, dy, dz), SPARK, n=5, k=4, glow=.75)
+    flat(m, [(-.028, 0), (.028, 0), (.018, -.095), (-.018, -.095)], T(0, .09, -.36) @ UP, DEEP, .048)
+    return m
 @hang
-def shoe_b(): m = Model(); ball(m, (.132, .172, .085), (0, -.05, -.40), "chrome", n=14, k=8); ring(m, .098, .024, -.31, "steel", n=16); ball(m, (.055, .02, .03), (0, -.205, -.36), "white", n=8, k=5); return m
+def shoe_b():
+    m = Model(); RUBY, DEEP, SPARK = hexc("C80F2E"), hexc("8F0920"), hexc("FF6B81")
+    ball(m, (.132, .175, .084), (0, -.05, -.40), RUBY, n=16, k=10, glow=.12)
+    ring(m, .098, .024, -.31, DEEP, n=16); ball(m, (.085, .09, .02), (0, -.04, -.32), "cream", n=10, k=4)
+    _ruby_bow(m, 0, -.205, -.355, 1.15)
+    for dx, dy, dz in ((-.07, -.16, -.38), (.07, -.16, -.38), (0, -.22, -.39)):
+        ball(m, .011, (dx, dy, dz), SPARK, n=5, k=4, glow=.75)
+    return m
 @model
 def shoepair():
-    m = Model(); cyl(m, .42, .10, (0, 0, 0), "stone3", n=20, bevel=.03)
-    for s in (-1, 1): ball(m, (.075, .15, .07), (s * .11, -.03, .16), "chrome", (0, 0, s * -.12), n=12, k=8); ring(m, .055, .014, .20, "steel", T(s * .11, .05, 0), 12, 5); flat(m, [(-.025, 0), (.025, 0), (.018, -.09), (-.018, -.09)], T(s * .12, .10, .16) @ UP, "steel", .04); ball(m, (.03, .015, .02), (s * .10, -.16, .20), "white", n=6, k=4)
+    m = Model(); RUBY, DEEP, SPARK = hexc("C80F2E"), hexc("8F0920"), hexc("FF6B81")
+    cyl(m, .42, .10, (0, 0, 0), "stone3", n=20, bevel=.03)
+    for s in (-1, 1):
+        ball(m, (.078, .155, .070), (s * .11, -.03, .16), RUBY, (0, 0, s * -.12), n=14, k=8, glow=.14)
+        ring(m, .055, .014, .20, DEEP, T(s * .11, .05, 0), 14, 5)
+        flat(m, [(-.024, 0), (.024, 0), (.016, -.09), (-.016, -.09)], T(s * .12, .10, .16) @ UP, DEEP, .04)
+        _ruby_bow(m, s * .10, -.162, .202, .75)
+        for dx, dz in ((-.03, .19), (.03, .19), (0, .17)):
+            ball(m, .009, (s * .10 + dx, -.17, dz), SPARK, n=5, k=4, glow=.8)
     return m
 @hang
 def twister(): m = Model(); [ring(m, .10 + .05 * i ** 1.35, .05 + .012 * i, .12 * i, ["stone3", "stone", "pale"][i % 3], T(.05 * math.sin(i * .9), .05 * math.cos(i * .9), 0), 22, 6) for i in range(12)]; return m
@@ -583,7 +649,315 @@ def attendance():
     return m
 @hang
 def peanutcup(): m = Model(); n = 24; vs = [(r * (1 + .035 * (-1) ** j * k) * math.cos(j / n * TAU), r * (1 + .035 * (-1) ** j * k) * math.sin(j / n * TAU), z) for r, z, k in ((.21, -.13, 1), (.31, .06, 1), (.29, .10, .3), (.20, .085, 0)) for j in range(n)]; m.add(vs, [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(3) for j in range(n)] + [list(range(n))[::-1], [3 * n + j for j in range(n)]], np.eye(4), "bark"); return m
-
+# ---------------------------------------------------------------- snorlax & the robot gallery
+@model
+def snorlax():
+    """sleeping big, blocking nothing important"""
+    m = Model(); TEAL, BELLY, PAD = hexc("235769"), hexc("F3E4C6"), hexc("8A5236")
+    # Big plump seated body + huge cream belly
+    ball(m, (.86, .76, .84), (0, .05, .76), TEAL, n=26, k=16)
+    ball(m, (.68, .26, .68), (0, -.54, .73), BELLY, n=24, k=14)
+    # Round head + pointy ears
+    ball(m, (.46, .42, .41), (0, -.04, 1.60), TEAL, n=22, k=14)
+    ball(m, (.35, .14, .28), (0, -.36, 1.54), BELLY, n=18, k=12)
+    # Widow's peak dip on forehead
+    flat(m, [(-.14, .12), (.14, .12), (0, -.03)], T(0, -.455, 1.72) @ UP, TEAL, .05)
+    for s in (-1, 1):
+        flat(m, [(0, 0), (s * .22, -.02), (s * .14, .29)], T(s * .23, -.02, 1.88) @ R(s * -.18, "Y") @ UP, TEAL, .09)
+        # Closed sleepy eyes
+        tube(m, [(s * .07, -.475, 1.61), (s * .14, -.485, 1.622), (s * .21, -.465, 1.605)], .014, "ink", 6)
+        # Chunky resting arms + tiny white claws
+        tube(m, [(s * .72, -.05, 1.12), (s * .96, -.16, .74), (s * .84, -.42, .52)], lambda t: .22 - .04 * t, TEAL, 12)
+        ball(m, (.17, .17, .15), (s * .82, -.46, .48), TEAL, n=10, k=8)
+        for c in (-1, 0, 1):
+            ball(m, (.026, .042, .026), (s * .82 + c * .05, -.61, .46), "white", n=6, k=4)
+        # Big splayed cream feet with brown paw pads + 3 claws
+        ball(m, (.28, .20, .33), (s * .56, -.64, .31), BELLY, (.18, 0, s * -.22), n=16, k=10)
+        ball(m, (.16, .06, .18), (s * .58, -.82, .27), PAD, (.18, 0, s * -.22), n=12, k=8)
+        for c in (-1, 0, 1):
+            ball(m, (.038, .05, .055), (s * .56 + c * .085, -.74, .60), "white", n=6, k=5)
+    # Happy curved smile + two tiny upward fangs
+    tube(m, [(-.14, -.475, 1.46), (0, -.495, 1.44), (.14, -.475, 1.46)], .013, "ink", 6)
+    for s in (-1, 1):
+        flat(m, [(-.022, 0), (.022, 0), (0, .052)], T(s * .085, -.488, 1.455) @ UP, "white", .014)
+    return m
+@model
+def walle():
+    """compactor cube, treads, and binocular eyes"""
+    m = Model(); Y, Y2, TR = hexc("D89B2B"), hexc("B4791C"), "rack3"
+    # Triangular rubber treads on both sides
+    for s in (-1, 1):
+        tx = s * .39
+        flat(m, [(-.28, .04), (.26, .04), (.06, .34), (-.16, .34)], T(tx, 0, 0) @ R(math.pi / 2, "Z") @ UP, TR, .15)
+        for y, z, r in ((-.20, .12, .085), (.18, .12, .085), (-.04, .27, .075)):
+            cyl(m, r, .17, (tx - .085, y, z), "steel2", (0, math.pi / 2, 0), n=12, bevel=.01)
+    # Boxy yellow compactor torso
+    box(m, (.60, .54, .56), (0, .02, .50), Y, bevel=.04)
+    box(m, (.48, .05, .44), (0, -.26, .51), Y2, bevel=.02)
+    box(m, (.42, .04, .11), (0, -.28, .66), "steel2", bevel=.01)
+    # Solar charge gauge + front badge
+    box(m, (.16, .03, .06), (.10, -.295, .66), "led", bevel=0, glow=.85)
+    box(m, (.06, .03, .06), (-.12, -.295, .66), "red", bevel=0)
+    for i in range(4):
+        box(m, (.38, .03, .03), (0, -.285, .36 + i * .065), "steel2", bevel=0)
+    # Arms on side rails + 3-prong hands
+    for s in (-1, 1):
+        tube(m, [(s * .31, -.04, .62), (s * .38, -.28, .54), (s * .30, -.46, .52)], .036, "steel2", 8)
+        box(m, (.09, .14, .09), (s * .28, -.51, .52), Y2, bevel=.015)
+        for dz in (-.03, .03):
+            box(m, (.04, .11, .025), (s * .28, -.59, .52 + dz), "steel", bevel=.005)
+    # Tall thin neck + iconic tilted binocular eyes
+    tube(m, [(0, .04, .77), (0, .09, .95), (0, -.04, 1.07)], .042, "steel2", 8)
+    for s in (-1, 1):
+        with m.under(T(s * .135, -.07, 1.11) @ R(s * .16, "Y") @ R(.06, "X")):
+            box(m, (.21, .24, .16), (0, 0, 0), "chrome", bevel=.045)
+            cyl(m, .072, .05, (0, -.105, 0), "steel2", (math.pi / 2, 0, 0), n=16, bevel=.01)
+            cyl(m, .056, .03, (0, -.128, 0), "ink", (math.pi / 2, 0, 0), n=16, bevel=0)
+            ball(m, .016, (s * -.015, -.156, .022), "glass2", n=8, k=6, glow=.75)
+    # Tiny boot with a green plant sprout beside him
+    box(m, (.13, .22, .08), (.66, -.18, .04), "bark", (0, 0, -.3), .02)
+    cyl(m, .062, .16, (.68, -.12, .05), "bark", n=10, bevel=.015)
+    tube(m, [(.68, -.12, .20), (.68, -.12, .35)], .012, "green", 5)
+    for s in (-1, 1):
+        blade(m, .11, .042, "leaf", T(.68, -.12, .34) @ R(s * .9, "Z") @ R(.55, "X"), nx=2, ny=3)
+    return m
+@model
+def baymax():
+    """personal healthcare companion"""
+    m = Model(); W = hexc("F7F9FD")
+    # Soft marshmallow inflatable torso
+    spin(m, [
+        (.32, .34), (.54, .46), (.66, .72), (.68, 1.02),
+        (.61, 1.32), (.50, 1.58), (.36, 1.78), (.18, 1.88)
+    ], S(1, .88, 1), W, 28)
+    # Stubby inflatable legs
+    for s in (-1, 1):
+        spin(m, [(.18, 0), (.21, .08), (.24, .34), (.25, .52)], T(s * .26, .02, 0), W, 18)
+        # Long soft curved arms
+        tube(m, [(s * .54, .0, 1.55), (s * .76, -.02, 1.20), (s * .78, -.10, .82), (s * .68, -.16, .62)],
+             lambda t: .20 - .055 * t, W, 16)
+        ball(m, (.13, .13, .15), (s * .66, -.17, .56), W, n=12, k=8)
+    # Subtle healthcare access port on right chest
+    ring(m, .065, .012, 0, "stone3", T(.24, -.52, 1.38) @ R(math.pi / 2 + .22, "X") @ R(-.28, "Y"), 18, 5)
+    # Smooth oval head + iconic o---o face
+    ball(m, (.26, .21, .19), (0, -.04, 2.02), W, n=24, k=14)
+    for s in (-1, 1):
+        ball(m, (.034, .022, .034), (s * .098, -.236, 2.02), "ink", n=12, k=8)
+    tube(m, [(-.095, -.245, 2.02), (0, -.252, 2.02), (.095, -.245, 2.02)], .008, "ink", 6)
+    return m
+@model
+def r2d2():
+    """astromech droid"""
+    m = Model(); B = hexc("1E55B0")
+    # Cylindrical white body + cobalt blue chest stripes & vents
+    cyl(m, .31, .60, (0, 0, .26), "white", n=26, bevel=.025)
+    cyl(m, .24, .10, (0, 0, .18), "steel2", r2=.29, n=20, bevel=.01)
+    for z in (.74, .65, .56):
+        box(m, (.26, .04, .048), (0, -.30, z), B, bevel=.008)
+    box(m, (.16, .04, .18), (0, -.30, .42), B, bevel=.01)
+    box(m, (.10, .04, .10), (0, -.315, .42), "steel", bevel=.006)
+    # Silver dome head + blue panels + photoreceptor eye
+    ball(m, (.305, .305, .305), (0, 0, .86), "chrome", n=26, k=16,
+         shape=lambda v: (v[0], v[1], max(0.0, v[2])))
+    ring(m, .302, .018, .88, B, n=26, w=5)
+    box(m, (.14, .06, .13), (0, -.28, 1.01), B, (.25, 0, 0), .012)
+    ball(m, .042, (0, -.305, 1.02), "ink", n=12, k=8)
+    ball(m, .020, (.10, -.29, .95), "ledr", n=8, k=6, glow=1)
+    ball(m, .024, (-.11, -.285, .96), "sky", n=8, k=6, glow=.9)
+    # Two angled outer legs + boxy feet + center stabilizer foot
+    for s in (-1, 1):
+        cyl(m, .10, .08, (s * .35 - .04, 0, .74), "white", (0, math.pi / 2, 0), n=14, bevel=.015)
+        box(m, (.11, .16, .66), (s * .38, .02, .42), "white", (.08, 0, 0), .02)
+        box(m, (.06, .08, .44), (s * .42, .02, .44), B, (.08, 0, 0), .01)
+        box(m, (.16, .28, .12), (s * .38, -.01, .06), "white", bevel=.025, taper=.82)
+        box(m, (.10, .10, .04), (s * .38, -.13, .08), B, bevel=.005)
+    box(m, (.14, .22, .11), (0, -.26, .055), "white", bevel=.02, taper=.8)
+    tube(m, [(0, -.12, .24), (0, -.25, .09)], .042, "steel2", 8)
+    return m
+@model
+def irongiant():
+    """you stay, i go; towering retro-steel giant"""
+    m = Model(); IG, IG2, IG3 = hexc("5B6E7E"), hexc("3A4754"), hexc("7D90A0")
+    # Sturdy iron boots + articulated legs
+    for s in (-1, 1):
+        box(m, (.34, .54, .18), (s * .34, -.06, .09), IG, bevel=.05)
+        cyl(m, .16, .66, (s * .34, 0, .16), IG, r2=.18, n=14, bevel=.03)
+        ball(m, .18, (s * .34, -.02, .84), IG2, n=12, k=8)
+        cyl(m, .19, .62, (s * .34, 0, .86), IG, r2=.21, n=14, bevel=.03)
+    # Pelvis, waist, and broad heroic tapered chest
+    box(m, (.88, .46, .28), (0, 0, 1.54), IG2, bevel=.06)
+    cyl(m, .32, .26, (0, 0, 1.66), IG2, n=16, bevel=.03)
+    box(m, (1.16, .66, .82), (0, 0, 2.24), IG, bevel=.10, taper=1.18)
+    for i in range(4):
+        box(m, (.76, .06, .045), (0, -.35, 2.02 + i * .13), IG2, bevel=.01)
+    # Huge rounded shoulders + powerful arms (right arm slightly raised in a gentle wave)
+    for s in (-1, 1):
+        ball(m, (.28, .28, .26), (s * .76, 0, 2.52), IG3, n=14, k=10)
+    # Left arm relaxed
+    tube(m, [(-.80, 0, 2.44), (-.94, -.05, 1.92), (-.90, -.18, 1.38)], lambda t: .15 + .03 * t, IG, 12)
+    ball(m, .15, (-.92, -.06, 1.92), IG2, n=10, k=8)
+    box(m, (.18, .20, .22), (-.90, -.20, 1.24), IG2, bevel=.04)
+    # Right arm raised gently
+    tube(m, [(.80, 0, 2.44), (1.02, -.12, 2.12), (1.12, -.34, 2.58)], lambda t: .15 + .02 * t, IG, 12)
+    ball(m, .15, (1.02, -.12, 2.12), IG2, n=10, k=8)
+    box(m, (.20, .14, .24), (1.14, -.36, 2.74), IG2, (.15, -.2, 0), .04)
+    # Neck + iconic finned cranium, glowing warm eyes, and bolted underbite jaw
+    cyl(m, .16, .18, (0, 0, 2.64), IG2, n=12, bevel=.02)
+    ball(m, (.26, .28, .28), (0, -.02, 3.00), IG, n=18, k=12)
+    flat(m, [(-.24, 0), (.24, 0), (.18, .18), (-.18, .16)], T(0, -.02, 3.22) @ R(math.pi / 2, "Z") @ UP, IG3, .065)
+    box(m, (.42, .34, .18), (0, -.09, 2.81), IG3, bevel=.05)
+    box(m, (.36, .04, .05), (0, -.265, 2.86), IG2, bevel=0)
+    for s in (-1, 1):
+        ball(m, (.058, .035, .052), (s * .105, -.265, 3.01), "lamp", n=10, k=8, glow=1)
+        cyl(m, .045, .04, (s * .24 - .02, -.04, 2.84), IG2, (0, math.pi / 2, 0), n=10, bevel=.005)
+    return m
+@model
+def bmo():
+    """who wants to play video games"""
+    m = Model(); BM, BM2, SCR = hexc("58C4B0"), hexc("3D9B8A"), hexc("C4F5DE")
+    # Cute noodle legs + feet
+    for s in (-1, 1):
+        tube(m, [(s * .12, 0, .28), (s * .12, 0, .05), (s * .12, -.09, .04)], .036, BM2, 8)
+    # Upright teal console body
+    box(m, (.48, .32, .62), (0, 0, .57), BM, bevel=.045)
+    # Glowing mint screen + happy pixel face
+    box(m, (.38, .03, .26), (0, -.162, .69), SCR, bevel=.01, glow=.55)
+    for s in (-1, 1):
+        ball(m, (.022, .012, .026), (s * .078, -.180, .715), "ink", n=8, k=6)
+    tube(m, [(-.055, -.180, .655), (0, -.184, .635), (.055, -.180, .655)], .010, "ink", 6)
+    # Floppy slot, yellow D-pad, and iconic colorful face buttons
+    box(m, (.22, .025, .028), (-.05, -.166, .51), "rack", bevel=0)
+    ball(m, .022, (.12, -.166, .51), "blue", n=8, k=6)
+    box(m, (.10, .025, .032), (-.12, -.168, .41), "yellow", bevel=.005)
+    box(m, (.032, .025, .10), (-.12, -.168, .41), "yellow", bevel=.005)
+    ball(m, .036, (.11, -.168, .38), "red", n=10, k=6)
+    ball(m, .024, (.04, -.168, .44), "leaf", n=8, k=6)
+    flat(m, [(-.032, -.02), (.032, -.02), (0, .034)], T(.14, -.174, .45) @ UP, "sky", .018)
+    for x in (-.06, .03):
+        box(m, (.055, .02, .018), (x, -.168, .32), "blue", bevel=.004)
+    # Noodle arms waving cheerfully
+    tube(m, [(-.24, 0, .56), (-.38, -.06, .66), (-.42, -.12, .80)], .032, BM2, 8)
+    tube(m, [(.24, 0, .56), (.38, -.08, .50), (.40, -.16, .42)], .032, BM2, 8)
+    return m
+@model
+def optimus():
+    """freedom is the right of all sentient beings"""
+    m = Model(); OR, OB, OS, OG = hexc("C8232C"), hexc("1E4899"), "chrome", "steel2"
+    # Royal blue blocky legs + outer wheels + silver knee vents
+    for s in (-1, 1):
+        box(m, (.32, .48, .18), (s * .28, -.05, .09), OB, bevel=.03)
+        box(m, (.30, .34, .74), (s * .28, 0, .54), OB, bevel=.035)
+        box(m, (.18, .08, .16), (s * .28, -.18, .88), OS, bevel=.015)
+        cyl(m, .15, .10, (s * .45 - .05, .04, .36), "black", (0, math.pi / 2, 0), n=16, bevel=.02)
+        cyl(m, .08, .11, (s * .45 - .055, .04, .36), OS, (0, math.pi / 2, 0), n=12, bevel=.01)
+        box(m, (.26, .26, .48), (s * .26, 0, 1.16), OS, bevel=.03)
+    # Pelvis & radiator grille abs
+    box(m, (.76, .38, .24), (0, 0, 1.44), OS, bevel=.03)
+    box(m, (.22, .06, .16), (0, -.20, 1.44), "yellow", bevel=.01)
+    box(m, (.42, .34, .32), (0, 0, 1.70), OS, bevel=.025)
+    for i in range(4):
+        box(m, (.32, .04, .03), (0, -.18, 1.59 + i * .07), OG, bevel=0)
+    # Iconic red semi-truck cab chest + twin sky-blue windshields
+    box(m, (1.06, .56, .62), (0, 0, 2.16), OR, bevel=.045)
+    for s in (-1, 1):
+        box(m, (.40, .05, .36), (s * .24, -.29, 2.20), "sky", (0, 0, s * -.06), .015, glow=.35)
+        # Big red shoulders + tall silver smokestacks
+        box(m, (.36, .42, .44), (s * .72, 0, 2.28), OR, bevel=.04)
+        cyl(m, .055, .86, (s * .84, .10, 2.10), OS, n=12, bevel=.01)
+        box(m, (.24, .24, .44), (s * .74, 0, 1.84), OR, bevel=.03)
+        box(m, (.26, .28, .44), (s * .76, -.08, 1.40), OR, bevel=.03)
+        box(m, (.20, .20, .18), (s * .76, -.10, 1.10), OB, bevel=.03)
+    # Iconic blue helmet + ear antennae + silver faceplate + glowing blue eyes
+    box(m, (.38, .40, .42), (0, 0, 2.68), OB, bevel=.06)
+    box(m, (.10, .42, .16), (0, -.02, 2.89), OS, bevel=.02)
+    for s in (-1, 1):
+        box(m, (.06, .08, .34), (s * .21, .02, 2.78), OB, bevel=.01)
+    box(m, (.26, .08, .18), (0, -.20, 2.58), OS, bevel=.02)
+    for s in (-1, 1):
+        box(m, (.10, .04, .055), (s * .075, -.205, 2.72), "sky", bevel=.006, glow=1)
+    return m
+@model
+def irobot():
+    """Sonny / NS-5: sleek pearl-white polymer shell over graphite joints"""
+    m = Model(); W, J, ICE = hexc("F0F4F8"), hexc("454C59"), hexc("7EE4FF")
+    # Slender futuristic legs (exposed dark joints + sculpted white plates)
+    for s in (-1, 1):
+        box(m, (.14, .28, .08), (s * .16, -.05, .04), W, bevel=.03)
+        tube(m, [(s * .16, 0, .08), (s * .17, .02, .48)], lambda t: .062 + .018 * t, W, 12)
+        ball(m, .078, (s * .17, 0, .52), J, n=10, k=8)
+        tube(m, [(s * .17, 0, .56), (s * .15, 0, .96)], lambda t: .078 + .022 * t, W, 12)
+    # Dark waist core + sculpted aerodynamic white chest armor
+    cyl(m, .15, .28, (0, 0, .96), J, r2=.13, n=14, bevel=.02)
+    ball(m, (.24, .18, .28), (0, -.01, 1.38), W, n=18, k=12)
+    box(m, (.36, .08, .26), (0, -.15, 1.41), W, bevel=.035)
+    box(m, (.16, .05, .18), (0, -.14, 1.15), J, bevel=.01)
+    # Slender articulated arms
+    for s in (-1, 1):
+        ball(m, .095, (s * .28, 0, 1.50), W, n=12, k=8)
+        tube(m, [(s * .30, 0, 1.46), (s * .34, -.02, 1.14)], .062, W, 10)
+        ball(m, .062, (s * .34, -.02, 1.12), J, n=10, k=8)
+        tube(m, [(s * .34, -.02, 1.10), (s * .32, -.10, .82)], .054, W, 10)
+        ball(m, (.055, .07, .08), (s * .31, -.12, .75), W, n=8, k=6)
+    # Translucent-style neck + smooth ovoid NS-5 head with calm ice-blue eyes
+    cyl(m, .065, .14, (0, 0, 1.58), J, n=12, bevel=.01)
+    ball(m, (.145, .165, .185), (0, -.01, 1.80), W, n=20, k=14)
+    for s in (-1, 1):
+        ball(m, (.032, .016, .018), (s * .054, -.162, 1.825), ICE, n=10, k=6, glow=.95)
+    box(m, (.065, .01, .010), (0, -.168, 1.735), J, bevel=0)
+    return m
+@model
+def ultron():
+    """there are no strings on me"""
+    m = Model(); U1, U2, CR = hexc("6E7584"), hexc("323642"), hexc("FF2438")
+    # Armored titanium legs
+    for s in (-1, 1):
+        box(m, (.20, .34, .11), (s * .22, -.05, .055), U2, bevel=.03)
+        tube(m, [(s * .22, 0, .10), (s * .23, .02, .56)], lambda t: .085 + .025 * t, U1, 10)
+        ball(m, .095, (s * .23, -.02, .60), U2, n=10, k=8)
+        tube(m, [(s * .23, 0, .64), (s * .20, 0, 1.12)], lambda t: .10 + .025 * t, U1, 10)
+    # Ribbed dark core + broad angular plated chest + glowing crimson reactor
+    cyl(m, .19, .34, (0, 0, 1.10), U2, r2=.16, n=14, bevel=.02)
+    box(m, (.68, .40, .54), (0, 0, 1.62), U1, bevel=.06, taper=1.18)
+    flat(m, [(-.14, .10), (.14, .10), (0, -.14)], T(0, -.22, 1.66) @ UP, CR, .035, glow=1)
+    # Sharp swept shoulder pauldrons + clawed arms
+    for s in (-1, 1):
+        box(m, (.28, .32, .22), (s * .46, 0, 1.82), U1, (0, s * .25, 0), .04)
+        box(m, (.06, .08, .12), (s * .34, -.21, 1.72), CR, (0, s * -.3, 0), 0, glow=1)
+        tube(m, [(s * .48, 0, 1.74), (s * .56, -.08, 1.34), (s * .52, -.24, .98)], lambda t: .09 - .015 * t, U1, 10)
+        box(m, (.12, .14, .14), (s * .51, -.26, .90), U2, bevel=.02)
+    # Sleek menacing Ultron skull + swept ear fins + crimson eyes & snarling mouth grille
+    cyl(m, .085, .14, (0, 0, 1.88), U2, n=10, bevel=.01)
+    ball(m, (.17, .20, .22), (0, -.02, 2.12), "chrome", n=18, k=12)
+    for s in (-1, 1):
+        flat(m, [(0, -.04), (.18, .14), (.10, .18), (-.04, .06)], T(s * .16, .02, 2.16) @ R(math.pi / 2, "Z") @ UP, U1, .03)
+        box(m, (.072, .025, .028), (s * .065, -.205, 2.16), CR, (0, s * -.22, 0), .004, glow=1)
+    box(m, (.16, .04, .065), (0, -.205, 2.02), CR, bevel=.008, glow=1)
+    for x in (-.05, 0, .05):
+        box(m, (.014, .05, .072), (x, -.212, 2.02), U2, bevel=0)
+    return m
+@model
+def hal9000():
+    """i'm sorry dave, i'm afraid i can't do that"""
+    m = Model(); RED, CORE, BLUE = hexc("D80014"), hexc("FFAA22"), hexc("2B76C9")
+    # Dark brushed floor plinth
+    box(m, (.76, .42, .10), (0, 0, .05), "rack3", bevel=.025)
+    # Brushed aluminum outer frame + glossy black monolith glass panel
+    box(m, (.62, .20, 1.98), (0, 0, 1.09), "chrome", bevel=.025)
+    box(m, (.54, .21, 1.90), (0, -.005, 1.09), "ink", bevel=.012)
+    # Iconic top HAL | 9000 split badge
+    box(m, (.23, .02, .11), (-.12, -.112, 1.88), BLUE, bevel=.004)
+    box(m, (.23, .02, .11), (.12, -.112, 1.88), "rack2", bevel=.004)
+    # Iconic recessed circular metallic lens + glowing crimson eye + amber pinpoint core
+    ring(m, .205, .030, 0, "chrome", T(0, -.115, 1.24) @ R(math.pi / 2, "X"), 32, 8)
+    ring(m, .165, .022, 0, "steel2", T(0, -.120, 1.24) @ R(math.pi / 2, "X"), 28, 6)
+    ball(m, (.155, .045, .155), (0, -.105, 1.24), "ink", n=24, k=12)
+    ball(m, (.105, .036, .105), (0, -.125, 1.24), RED, n=20, k=10, glow=.92)
+    ball(m, (.032, .024, .032), (0, -.148, 1.24), CORE, n=12, k=8, glow=1)
+    # Lower speaker grille panel
+    box(m, (.46, .02, .48), (0, -.110, .44), "steel2", bevel=.008)
+    for i in range(7):
+        box(m, (.38, .024, .018), (0, -.116, .26 + i * .06), "rack3", bevel=0)
+    return m
 def bark(name): return (name, *bake(MODELS[name](), name in FLOAT))
 def pack(done, path):
     raw = open(path, "rb").read(); k = struct.unpack("<I", raw[:4])[0]; old = json.loads(raw[4:4 + k]); body = raw[4 + k:]; names = {d[0] for d in done}; out, blob = {}, bytearray()

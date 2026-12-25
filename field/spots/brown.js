@@ -3,13 +3,15 @@ import { restyle } from "../style.js";
 
 /* The shoes by the yellow bricks, on their stand and on your feet. Change a hex and reload; nothing needs rebuilding. */
 export const SHOE_STYLE = {
-  color:"#D5DCEA",      /* the shoe itself */
-  metallic:"#8E8BA8",   /* the metal rim and the bow */
-  sparkle:"#FFF6E8",    /* the highlight on each toe */
-  sparkleGlow:0,        /* 0 to 1: how much that highlight lights up by itself */
+  color:"#C80F2E",      /* the shoe itself */
+  metallic:"#8F0920",   /* the rim and the heel */
+  bow:"#D81132",        /* the bow */
+  gem:"#FF5C77",        /* the knot in the bow */
+  sparkle:"#FF6B81",    /* the dots of light on each shoe */
+  sparkleGlow:0,        /* 0 leaves the glow as it was made; above 0 to 1 sets how much the dots light up */
 };
 /* which pieces of each model are which: leave these alone, they're how each part is found */
-const SHOE_PARTS = {shoepair:{color:[1, 4], metallic:[2, 5], sparkle:[3, 6]}, shoe_f:{color:[0], metallic:[1, 3], sparkle:[2]}, shoe_b:{color:[0], metallic:[1], sparkle:[2]}};
+const SHOE_PARTS = {shoepair:{color:[1, 6], metallic:[2, 7], bow:[3, 8], gem:[4, 9], sparkle:[5, 10]}, shoe_f:{color:[0], metallic:[1, 6], bow:[3], gem:[4], sparkle:[5]}, shoe_b:{color:[0], metallic:[1], bow:[3], gem:[4], sparkle:[5]}};
 export const shoeStyle = (geometry, name) => restyle(geometry, {parts:SHOE_PARTS[name], colours:SHOE_STYLE, glow:{sparkle:SHOE_STYLE.sparkleGlow}});
 
 const PORCH = [-43, -28.5, .22], TOWER = [-9, -52.6], ROLL = [-4.2, -49.6], BEAR = [5.6, -26.9, -.45];
