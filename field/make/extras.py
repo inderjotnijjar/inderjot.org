@@ -582,22 +582,6 @@ def attendance():
     box(m, (.62, .42, .05), (-.1, -1.45, .66), "wood3", bevel=.02); [box(m, (.05, .05, .64), (-.1 + a * .26, -1.45 + b * .16, .32), "steel2", bevel=0) for a in (-1, 1) for b in (-1, 1)]; ball(m, .07, (.08, -1.42, .75), "red", n=10, k=6)
     return m
 @hang
-def pineapple():
-    """somebody's cottage, wood door and shutters, a hammock's worth of porch light"""
-    m = Model(); ball(m, (1.05, 1.05, 1.4), (0, 0, 1.15), "petal2", n=26, k=18)
-    for r in range(8):
-        for i in range(14):
-            ph = (r + .8) / 9.2 * math.pi; a = (i + r % 2 * .5) / 14 * TAU; x, y, z = math.sin(ph) * math.cos(a), math.sin(ph) * math.sin(a), math.cos(ph)
-            ball(m, .13, (1.02 * x, 1.02 * y, 1.15 + 1.37 * z), "petaltip" if (i + r) % 3 else "petal", n=6, k=4)
-    for l in range(3):
-        for i in range(8 - l): blade(m, 1.15 - l * .1, .2, "green" if (i + l) % 2 else "green2", T(0, 0, 2.45) @ R((i + l * .4) / (8 - l) * TAU, "Z") @ R(.7 + l * .33, "X"), curl=-.25, nx=2, ny=5)
-    box(m, (.66, .20, 1.00), (0, -.98, .60), "wood2", bevel=.03); [box(m, (.17, .04, .86), (x, -1.09, .58), "red", bevel=.01) for x in (-.18, 0, .18)]; ball(m, .035, (.20, -1.13, .56), "gold", n=8, k=5)
-    box(m, (1.0, .46, .06), (0, -1.16, 1.18), "wood", (.28, 0, 0), .02); box(m, (.9, .5, .10), (0, -1.25, .06), "stone3", bevel=.03)
-    for x, y, z, r in ((-.68, -.80, 1.55, -.70), (.70, -.78, 1.45, .74)):   # square windows, one shutter each side
-        with m.under(T(x, y, z) @ R(r, "Z")): box(m, (.34, .10, .38), (0, 0, 0), "cream", bevel=.02); box(m, (.26, .12, .30), (0, 0, 0), "lamp", bevel=0, glow=.6); box(m, (.02, .13, .30), (0, 0, 0), "cream", bevel=0); [box(m, (.13, .06, .40), (s * .25, .02, 0), "teal", bevel=.01) for s in (-1, 1)]
-    cyl(m, .13, .16, (.52, -1.30, .10), "brick", n=12); [blade(m, .34, .07, "leaf", T(.52, -1.30, .24) @ R(i * 1.26, "Z") @ R(.9, "X"), nx=1, ny=3) for i in range(5)]
-    return m
-@hang
 def peanutcup(): m = Model(); n = 24; vs = [(r * (1 + .035 * (-1) ** j * k) * math.cos(j / n * TAU), r * (1 + .035 * (-1) ** j * k) * math.sin(j / n * TAU), z) for r, z, k in ((.21, -.13, 1), (.31, .06, 1), (.29, .10, .3), (.20, .085, 0)) for j in range(n)]; m.add(vs, [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(3) for j in range(n)] + [list(range(n))[::-1], [3 * n + j for j in range(n)]], np.eye(4), "bark"); return m
 
 def bark(name): return (name, *bake(MODELS[name](), name in FLOAT))
