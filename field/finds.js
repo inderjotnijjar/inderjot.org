@@ -15,7 +15,7 @@ export const CLEAR = [[-30.5, 20.5, 4], [30.4, 23.6, 5], [6.2, 27, 3], [-8, 27, 
 export const makeFinds = ({put, many, walls, mesh, scene, puff, plan}) => {
   /* field.js fills these in for real once there is somebody to play; until then they do nothing. Words come from ../copy.txt */
   const no = () => {}, t = (id, fills, other) => window.copy ? copy.t(id, fills, other) : other || "", api = {kyber:V(.35, 1, .45), live:false, touch:false, calm:false, t, w:(k, fills) => t(`field things/${k}`, fills), list:part => window.copy ? copy.list(part) : [], loud:() => false, speed:() => 0, who:() => "flower", have:() => false, on:() => false, perched:() => false};
-  for (const k of ["medal", "say", "play", "sheet", "note", "table", "wear", "be", "join", "swap", "go", "visit", "bounce", "shove", "hop", "lunge", "open", "dance", "look", "perch", "pin"]) api[k] = no;
+  for (const k of ["medal", "say", "play", "sheet", "note", "table", "wear", "be", "join", "swap", "go", "visit", "bounce", "shove", "hop", "lunge", "open", "dance", "look", "perch", "pin", "cue", "clip", "loop"]) api[k] = no;
   const w = (k, fills) => api.w(k, fills), spots = [], beats = [], group = (x, z, r = 0, y = 0) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = r; scene.add(g); return g; };
   const spot = (x, z, label, run, {r = 2.1, y = 1.9} = {}) => { const s = {x, z, r, y, label:typeof label === "function" ? label : () => label, run}; spots.push(s); return s; }, wall = (...list) => list.forEach(([x, z, r]) => walls.push({x, z, r}));
   /* a conversation: "- button | reply" lines from copy.txt, one after another */

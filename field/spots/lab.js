@@ -1,4 +1,30 @@
 /* Three machines and an old radio, two stones for two halves, a painting, a puppet, and a boat. The words are in ../../copy.txt. */
+import { restyle, follow } from "../style.js";
+
+/* The three robots' colours. Change a hex and reload; nothing needs rebuilding. */
+export const ROBOT_PALETTES = {
+  helper:{shell:"#D8CDB4", trim:"#B8AB90", powerLight:"#8CFFC8", wheelsAndArms:"#6D6A8C", screenFrame:"#2A2545", screen:"#4D4673", face:"#8CFFC8", flagpole:"#D8955E", flag:"#F2A93B"},
+  digger:{body:"#B0623A", legsAndHead:"#8A4A2E", joints:"#6D6A8C", visor:"#05030A", eyes:"#FFD98A", antennaTip:"#F2A93B", pot:"#C9503A", soil:"#8F5B3F", stem:"#5E9A3C", leaf:"#74AE45", petals:"#FFB81F", flowerCentre:"#5A2E1B", flowerBack:"#3F7A35"},
+  decider:{cabinet:"#8E8BA8", trim:"#6D6A8C", baseAndScreenFrame:"#2A2545", screen:"#4D4673", tick:"#8CFFC8", slot:"#05030A", paper:"#FFF6E8", buttons:"#D6CCD6"},
+};
+/* How big each part is: [width, height, depth], where 1 is the size it was made. A part grows from the middle of its underside, and the face, eyes and tick move with whatever they're on. */
+export const ROBOT_SIZES = {
+  helper:{whole:[1, 1, 1], base:[1, 1, 1], monitor:[1, 1, 1], arms:[1, 1, 1]},
+  digger:{whole:[1, 1, 1], legs:[1, 1, 1], body:[1, 1, 1], head:[1, 1, 1], flowerpot:[1, 1, 1]},
+  decider:{whole:[1, 1, 1], base:[1, 1, 1], cabinet:[1, 1, 1]},
+};
+/* which pieces of each model are which: leave these alone, they're how each part is found */
+const PAINTED = {
+  helper:{shell:[0, 4], trim:[1, 6], powerLight:[2], wheelsAndArms:[3, 7, 10], screenFrame:[5], flagpole:[8], flag:[9]}, helperface:{screen:[0], face:[1]},
+  digger:{body:[1, 4, 6, 9, 11, 15], legsAndHead:[0, 3, 7, 13], joints:[2, 5, 8, 10, 12, 16], visor:[14], antennaTip:[17], pot:[18], soil:[19], stem:[20], leaf:[21], petals:[22], flowerCentre:[23], flowerBack:[24]}, diggereyes:{eyes:[0]},
+  decider:{cabinet:[1], trim:[2, 6], baseAndScreenFrame:[0, 3], slot:[4], paper:[5], buttons:[7]}, verdict:{screen:[0], tick:[1]},
+};
+const BLOCKS = {
+  helper:{base:[0, 1, 2, 3], monitor:[4, 5, 6], arms:[7, 8, 9, 10]},
+  digger:{legs:[0, 1, 2, 3, 4, 5], body:[6, 7, 8, 9, 10, 11, 12], head:[13, 14, 15, 16, 17], flowerpot:[18, 19, 20, 21, 22, 23, 24]},
+  decider:{base:[0], cabinet:[1, 2, 3, 4, 5, 6, 7]},
+};
+
 const LAB = [42.5, -31.5, .35], STONES = [-9, 45], EASEL = [14.5, 18.5, .3], STAGE = [26.5, -45.5, .2], BOAT = [27.5, -9.5, 1.15];
 export const CLEAR = [[LAB[0], LAB[1], 4.2], [STONES[0], STONES[1], 3.4], [-6, 49, 2.6], [EASEL[0], EASEL[1], 2.6], [STAGE[0], STAGE[1], 2.8], [26.4, -49.3, 2.6], [46, -27.4, 2.6], [31, -5.4, 2], [BOAT[0], BOAT[1], 2.8]];
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, k) => 1 - Math.exp(-dt * k), turn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), TAU = Math.PI * 2;
@@ -13,17 +39,20 @@ export default ({T, U, V, paint, put, mesh, scene, puff, api, spot, beats, wall,
 
   /* ---------- three machines ---------- */
   {
+    /* a robot in its colours and sizes, and its face on the part that carries it */
+    const robot = (seat, name, face, on) => { const o = mesh(name), made = o.geometry, sizes = ROBOT_SIZES[name], colours = ROBOT_PALETTES[name], carry = follow(made, BLOCKS[name][on], sizes[on]); o.geometry = restyle(made, {parts:PAINTED[name], colours, blocks:BLOCKS[name], sizes}); face.geometry = restyle(face.geometry, {parts:PAINTED[face.userData.model], colours}); carry.add(face); seat.add(o, carry); seat.scale.set(...sizes.whole); };
+    const front = (name, glow) => { const o = mesh(name, paint("", {uGlow:glow}), false); o.userData.model = name; return o; };
     const at = (a, b) => inside(LAB, a, b), met = new Set(); let ready = false;
     lean(LAB, 3.8, .74, .5); put("labfloor", LAB[0], LAB[1], {r:LAB[2]});
     const seat = (a, b, r = 0) => group([...at(a, b), LAB[2] + r], .08), met1 = id => { met.add(id); if (met.size === 3 && !ready) { ready = true; ask.r = 1.7; tell.r = 0; api.medal("asked"); api.play("chord"); } };
 
-    const h = seat(-1.95, -.2, .25), helper = mesh("helper"), glow = {value:.9}, face = mesh("helperface", paint("", {uGlow:glow}), false); face.position.set(0, .83, .315); h.add(helper, face); const hx = h.position.x, hz = h.position.z, hr = h.rotation.y; wall([hx, hz, .62]); let hop = 0, blink = 2, keen = 0;
+    const h = seat(-1.95, -.2, .25), glow = {value:.9}, face = front("helperface", glow); face.position.set(0, .83, .315); robot(h, "helper", face, "monitor"); const hx = h.position.x, hz = h.position.z, hr = h.rotation.y; wall([hx, hz, .62]); let hop = 0, blink = 2, keen = 0;
     { const [x, z] = at(-1.75, .8); api.talk(x, z, "field helper", {r:1.6, y:2, up:2.3, each:() => { hop = 1; keen = 2.4; api.play("bell", 3 + Math.floor(Math.random() * 4)); }, done:() => met1("helper")}); }
 
-    const d = seat(.15, -.95, .02), eyelight = {value:.15}, eyes = mesh("diggereyes", paint("", {uGlow:eyelight}), false); d.add(mesh("digger"), eyes); wall([...at(.15, -1.0), .85], [...at(-.45, .1), .35], [...at(.75, .1), .35]); let nod = 0, near = 0;
+    const d = seat(.15, -.95, .02), eyelight = {value:.15}, eyes = front("diggereyes", eyelight); robot(d, "digger", eyes, "head"); wall([...at(.15, -1.0), .85], [...at(-.45, .1), .35], [...at(.75, .1), .35]); let nod = 0, near = 0;
     { const [x, z] = at(.15, .95); api.talk(x, z, "field digger", {r:1.5, y:2.7, up:3, each:() => { nod = 1; api.play("thump", 3); const [a, b] = at(.15, .05); puff(a, 1.7, b, 14, {speed:.9, up:.9, life:1.1}); }, done:() => met1("digger")}); }
 
-    const c = seat(2.05, -.85, -.18), verdict = mesh("verdict", paint("", {uGlow:{value:1}}), false); c.add(mesh("decider"), verdict); verdict.position.set(0, 1.98, .412); verdict.visible = false; wall([c.position.x, c.position.z, .72]); let rattle = 0, printed = 0;
+    const c = seat(2.05, -.85, -.18), verdict = front("verdict", {value:1}); robot(c, "decider", verdict, "cabinet"); verdict.position.set(0, 1.98, .412); verdict.visible = false; wall([c.position.x, c.position.z, .72]); let rattle = 0, printed = 0;
     const [cx, cz] = at(1.95, .5), tell = api.talk(cx, cz, "field decider", {r:1.6, y:3, up:3.3, each:() => { rattle = 1; printed = 1.1; api.play("clunk"); }, done:() => met1("decider")}), ask = spot(cx, cz, () => ready ? api.t("field lab/ask") : "", () => { ready = false; ask.r = 0; tell.r = 1.6; api.play("bell", 6); api.visit(4); }, {r:0, y:3});
 
     beats.push((dt, me) => {

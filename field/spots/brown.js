@@ -1,4 +1,17 @@
 /* Two places I'm from: the bear, the library and the yellow bricks at one end, and Nowhere at the other. */
+import { restyle } from "../style.js";
+
+/* The shoes by the yellow bricks, on their stand and on your feet. Change a hex and reload; nothing needs rebuilding. */
+export const SHOE_STYLE = {
+  color:"#D5DCEA",      /* the shoe itself */
+  metallic:"#8E8BA8",   /* the metal rim and the bow */
+  sparkle:"#FFF6E8",    /* the highlight on each toe */
+  sparkleGlow:0,        /* 0 to 1: how much that highlight lights up by itself */
+};
+/* which pieces of each model are which: leave these alone, they're how each part is found */
+const SHOE_PARTS = {shoepair:{color:[1, 4], metallic:[2, 5], sparkle:[3, 6]}, shoe_f:{color:[0], metallic:[1, 3], sparkle:[2]}, shoe_b:{color:[0], metallic:[1], sparkle:[2]}};
+export const shoeStyle = (geometry, name) => restyle(geometry, {parts:SHOE_PARTS[name], colours:SHOE_STYLE, glow:{sparkle:SHOE_STYLE.sparkleGlow}});
+
 const PORCH = [-43, -28.5, .22], TOWER = [-9, -52.6], ROLL = [-4.2, -49.6], BEAR = [5.6, -26.9, -.45];
 export const CLEAR = [[BEAR[0], BEAR[1], 2.4], [1.8, -23.8, 1.2], [-46, 7.5, 2.8], [PORCH[0], PORCH[1], 4], [-40.4, -24.6, 2], [TOWER[0], TOWER[1], 4.4], [-7, -48, 2], [ROLL[0], ROLL[1], 2.7], [-3.2, -46.4, 1.6], [-5, -45, 1]];
 
@@ -11,7 +24,7 @@ export default ({T, U, V, put, many, mesh, scene, puff, api, spot, beats, wall, 
 
   /* ---------- yellow bricks, from the bridge up through the gates ---------- */
   { let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, bricks = []; for (let row = 0; row < 25; row++) { const z = -22.75 - row * .255, wide = 1 - clamp((row - 19) / 6) * .5; for (let i = -2; i <= 2; i++) { const x = (i + (row % 2 ? .25 : -.25)) * .5; if (Math.abs(x) > .95 * wide || rnd() < (row > 20 ? .35 : .05)) continue; bricks.push([x + (rnd() - .5) * .05, z + (rnd() - .5) * .04, (rnd() - .5) * .14, .97 + rnd() * .06, rnd() * .018 - .012]); } } many("goldbrick", bricks);
-    const x = 1.8, z = -23.8, pair = put("shoepair", x, z, {r:.4}); wall([x, z, .42]);
+    const x = 1.8, z = -23.8, pair = put("shoepair", x, z, {r:.4}); pair.geometry = shoeStyle(pair.geometry, "shoepair"); wall([x, z, .42]);
     spot(x, z, () => w(api.on("shoes") ? "shoes back" : "shoes"), () => { const on = !api.on("shoes"); api.wear("shoes", on); api.play(on ? "chord" : "tick"); if (on) { api.medal("shoes"); api.say(x, 2.5, z, w("shoes says"), 3.4); } }, {r:1.8, y:1.7}); beats.push(() => { pair.visible = !api.on("shoes"); });
     /* three clicks: hop on the spot three times and you're back in Kansas */
     let up = false, clicks = 0, since = 9; beats.push((dt, me) => { since += dt; if (since > 1.7 || me.speed > 1.2) clicks = 0; const now = me.air > .05; if (now && !up && api.live && api.on("shoes") && !api.on("cape") && !api.perched() && me.speed < 1.2) { since = 0; api.play("bell", clicks * 2); puff(me.x, .3, me.z, 10, {speed:1.4}); if (++clicks === 3) { clicks = 0; api.go(-28.6, 17.4, w("gates out")); } } up = now; }); }

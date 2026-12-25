@@ -1,5 +1,6 @@
 /* What was on the living room floor, a planet small enough to run around, and what came after school. */
 import { waltz } from "./music.js";
+import { CLIPS } from "../clips.js";
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, k) => 1 - Math.exp(-dt * k), TAU = Math.PI * 2;
 export const CLEAR = [[-49, 13, 5.2], [-50, 18, 4], [-45, 17.5, 4.4], [48, 25, 4.2], [-49.5, 2, 2.9], [-10, -42, 2.7], [-27.6, -46.2, 3.8], [-14.5, 29.5, 3.4]];
@@ -26,11 +27,11 @@ export default ({T, U, V, paint, put, many, mesh, scene, puff, api, spot, beats,
     const roll = (dt, vx, vz) => { const v = Math.hypot(vx, vz); if (v < .05) return; /* the ground goes the other way */ ball.quaternion.premultiply(q.setFromAxisAngle(axis.set(-vz / v, 0, vx / v), v * dt / R)).normalize(); gone += v * dt; if (gone > TAU * R) api.medal("planet"); };
     const off = () => { on = false; api.pin(null); tune.stop(); api.shove(-7, 3); };
     const s = spot(X, Z, () => api.w(on ? "planet down" : "planet"), () => { if (on) { api.play("bell", 0); off(); return; } on = true; gone = 0; api.pin({x:X, z:Z, y:H + R - .05, move:roll}); api.play("chord"); puff(X, H + R + .4, Z, 60, {speed:3, up:1.6, life:1.6}); if (first) { first = false; api.say(X, H + R + 2.9, Z, api.w("planet says"), 4); } }, {r:3.5, y:H + R + .5});
-    beats.push((dt, me) => { if (on && Math.hypot(me.x - X, me.z - Z) > 1.5) { on = false; api.pin(null); tune.stop(); }
+    beats.push((dt, me) => { const yours = api.live && Math.hypot(me.x - X, me.z - Z) < CLIPS.planet.near && api.loop("planet"); if (on && Math.hypot(me.x - X, me.z - Z) > 1.5) { on = false; api.pin(null); tune.stop(); }
       s.r = on ? 1 : 3.5; s.y = on ? H + R + 2.9 : H + R + .5; spin += ((on ? 0 : .16) - spin) * ease(dt, 2); if (spin > .002) ball.quaternion.premultiply(q.setFromAxisAngle(tilt, spin * dt));
       dim += ((on ? 1 : 0) - dim) * ease(dt, 1.4); if (dim > .01) U.uGloom.value = Math.max(U.uGloom.value, .46 * dim); if (!on) return; api.look(1.28, .6);
       if ((twinkle -= dt) < 0) { twinkle = .16; const a = Math.random() * TAU, r = 3 + Math.random() * 2.6; puff(X + Math.cos(a) * r, 1.6 + Math.random() * 6, Z + Math.sin(a) * r, 2, {speed:.18, up:.06, life:2.4}); }
-      if (api.live !== false && api.loud()) tune.step(dt); else tune.stop(); }); }
+      if (api.live !== false && api.loud() && !yours) tune.step(dt); else tune.stop(); }); }
 
   /* ---------- a gauge that wasn't built for this ---------- */
   { const X = -49.5, Z = 2, R = .5, face = group(X, Z, R); face.scale.setScalar(1.35); put("gauge", 0, 0, {to:face}); wall([X, Z, .5]); const hand = mesh("needle"); hand.position.set(0, 1.85, .125); face.add(hand);

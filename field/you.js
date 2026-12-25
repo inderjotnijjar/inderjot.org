@@ -1,6 +1,7 @@
 /* You: a sunflower who got up, a bear, or the two of them at once. The parts are modelled in make/, the way they move is here. Everyone faces +z, feet at 0. */
 import * as T from "../lib/three.min.js";
 import { paint } from "./gl.js";
+import { shoeStyle } from "./spots/brown.js";
 
 export const KYBER = new T.Vector3(.35, 1, .45);
 const unit = x => Math.max(0, Math.min(1, x)), TAU = Math.PI * 2;
@@ -14,7 +15,7 @@ const kit = models => {
     const all = {}, put = (key, parent, ...parts) => { const g = new T.Group(); g.add(...parts); g.visible = false; parent.add(g); (all[key] ??= []).push(g); return g; }, {back, top, head, chest, hands, paws, root, feet} = places;
     put("cape", back, part("cape", paint("CAPE", {uFly:fly}))); for (const k of ["fedora", "tophat", "strawhat"]) put(k, top, part(k)); put("headphones", head, part("headphones")).scale.setScalar(fit.phones);
     put("mask", head, part("mask" + fit.kind)); put("sweater", chest, part("sweater" + fit.kind)); put("jacket", chest, part("jacket" + fit.kind)); put("saber", hands, part("hilt"), part("beamblade", paint("", {uTint:{value:KYBER}})));
-    feet.forEach(l => put("shoes", l, part("shoe" + fit.kind)).scale.set(1.14, 1.02, 1.36)); paws.forEach((a, i) => { const g = put("claws", a, part("claws")); fit.claw(g, i); if (fit.sleeves) { put("sweater", a, part("sleeve_s")); put("jacket", a, part("sleeve_j")); } });
+    const shoe = shoeStyle(models["shoe" + fit.kind], "shoe" + fit.kind); feet.forEach(l => { const o = part("shoe" + fit.kind); o.geometry = shoe; put("shoes", l, o).scale.set(1.14, 1.02, 1.36); }); paws.forEach((a, i) => { const g = put("claws", a, part("claws")); fit.claw(g, i); if (fit.sleeves) { put("sweater", a, part("sleeve_s")); put("jacket", a, part("sleeve_j")); } });
     put("bike", root, part("bike")); const plank = put("board", root, part("board", paint("", {uTint:{value:new T.Vector3(1.06, 1.14, 1.16)}}))), flame = () => paint("", {uTint:{value:new T.Vector3(1.05, .92, .62)}}), low = part("aura", flame()), tall = part("aura", flame()), fire = put("aura", root, tall, low); low.scale.set(1.08, .26, 1.08); tall.material.side = 1; for (const o of [low, tall]) o.layers.disable(1); plank.position.y = .09; plank.scale.setScalar(fit.plank); let now = new Set();
     return {has:k => now.has(k), dress:set => { now = set; for (const [k, list] of Object.entries(all)) for (const g of list) g.visible = set.has(k); },
       /* a flame never holds still, and a board leans into its turns */
