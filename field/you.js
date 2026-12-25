@@ -7,7 +7,8 @@ export const KYBER = new T.Vector3(.35, 1, .45);
 const unit = x => Math.max(0, Math.min(1, x)), TAU = Math.PI * 2;
 const kit = models => {
   const mat = paint(), part = (name, m = mat) => { const o = new T.Mesh(models[name], m); o.frustumCulled = false; o.layers.enable(1); return o; }, fly = {value:0};
-  const eyes = (head, x, y, z, s = 1) => { const list = [-1, 1].map(k => { const e = part("you_eye"); e.position.set(k * x, y, z); e.scale.setScalar(s); head.add(e); return e; }); let blink = 2; return (dt, look) => { blink -= dt; if (blink < -.13) blink = 1.4 + Math.random() * 3.2; list.forEach((e, i) => { e.position.x = (i ? 1 : -1) * x + look[0] * .032 * s; e.position.y = y - look[1] * .034 * s; e.scale.y = blink < 0 ? .12 : s; }); }; };
+  /* names are the left and right models, reach is how far they look around, and hug keeps them on a face that curves away */
+  const eyes = (head, x, y, z, s = 1, {names = ["you_eye", "you_eye"], reach = 1, hug = () => z} = {}) => { const list = [-1, 1].map((k, i) => { const e = part(names[i]); e.position.set(k * x, y, z); e.scale.setScalar(s); head.add(e); return e; }); let blink = 2; return (dt, look) => { blink -= dt; if (blink < -.13) blink = 1.4 + Math.random() * 3.2; list.forEach((e, i) => { e.position.x = (i ? 1 : -1) * x + look[0] * .032 * s * reach; e.position.y = y - look[1] * .034 * s * reach; e.position.z = z + hug(e.position.x, e.position.y) - hug(x, y); e.scale.y = blink < 0 ? .12 : s; }); }; };
   /* a spring for landing on, and one for a heavy head */
   const soft = (k, c) => { const s = {x:0, v:0, step:(dt, to = 0) => { s.v += (-k * (s.x - to) - c * s.v) * dt; s.x += s.v * dt; return s.x; }}; return s; };
   /* everything there is to wear, and where it goes on this body. spots holds a list of [parent, model, set up] for each one that differs */
@@ -26,11 +27,13 @@ const kit = models => {
   return {part, eyes, soft, closet, fly, mood};
 };
 
+/* the front of the sunflower's face, as modelled in you_head */
+const FACE = (x, y) => .092 + .062 * Math.sqrt(Math.max(0, 1 - (x / .285) ** 2 - ((y + .005) / .265) ** 2));
 export const makeYou = models => {
   const {part, eyes, soft, closet, fly, mood} = kit(models);
   const root = new T.Group(), hips = new T.Group(), body = part("you_body"), head = new T.Group(), legs = [-1, 1].map(s => { const l = part("you_leg"); l.position.set(s * .095, .42, 0); return l; });
   const arms = [-1, 1].map(s => { const a = part("you_arm"); a.position.set(s * .09, .86, 0); a.scale.x = s; a.rotation.order = "ZYX"; return a; });
-  head.add(part("you_head")); const look2 = eyes(head, .13, .05, .142); head.position.set(0, 1.42, .02); head.rotation.order = "YXZ"; hips.add(body, head, ...arms, ...legs); root.add(hips); root.rotation.order = "YXZ";
+  head.add(part("you_head")); const look2 = eyes(head, .118, .052, .136, 1, {names:["flower_eye_l", "flower_eye_r"], reach:.6, hug:FACE}); head.position.set(0, 1.42, .02); head.rotation.order = "YXZ"; hips.add(body, head, ...arms, ...legs); root.add(hips); root.rotation.order = "YXZ";
   const back = new T.Group(), top = new T.Group(); back.position.set(0, 1.06, -.10); top.position.set(0, .30, .02); top.rotation.x = -.12; top.scale.setScalar(1.25); hips.add(back); head.add(top); const hand = new T.Group(); hand.position.set(.40, -.04, 0); hand.rotation.set(.5, 0, .9); arms[1].add(hand); const {has, dress, step} = closet({back, top, head, chest:hips, hands:hand, paws:arms, root, feet:legs}, {kind:"_f", phones:1, plank:1, fire:[1, 1, 1], sleeves:true, claw:g => { g.position.set(.34, 0, .02); g.rotation.set(0, 0, -Math.PI / 2 + .25); g.scale.setScalar(.8); }}), bolt = part("pendant"); bolt.position.set(0, .80, .155); hips.add(bolt);
   const squash = soft(190, 13), sway = soft(70, 7); let wave = 0, hit = 0, wet = 0, side = 0;
   /* phase counts strides, speed is metres a second, look is where the eyes go */
