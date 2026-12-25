@@ -1036,6 +1036,92 @@ def bark(name):
     m.parts += [(v @ SEAT[:3, :3].T + SEAT[:3, 3], *rest) for v, *rest in bear.parts]; v, nn, *rest = bake(m, False, slice(n, None) if seated else slice(n))
     if seated: k = UP[:3, :3].T; back = k @ SEAT[:3, :3] @ k.T; v = ((v - k @ SEAT[:3, 3]) @ back).astype(np.float32); nn = (nn @ back).astype(np.float32)
     return (name, v, nn, *rest)
+@model
+def tinwoodman():
+    """the woodman of the 1900 book: all tin, a square soldered over his heart, and an axe and an oil-can to hand"""
+    m = Model(); T1, T2, T3 = hexc("C2CFDC"), hexc("9AAABB"), hexc("64728A"); DARK = "rack3"
+    for s in (-1, 1):
+        # stovepipe legs, jointed at the knee, over round-toed tin shoes
+        ball(m, (.125, .21, .11), (s * .165, -.07, .02), T2, n=16, k=10, shape=lambda v: (v[0], v[1], max(0, v[2])))
+        cyl(m, .078, .36, (s * .165, 0, .08), T1, r2=.088, n=14, bevel=.012); ring(m, .084, .014, .12, T2, T(s * .165, 0, 0), 16, 5)
+        ball(m, .082, (s * .165, -.005, .475), T3, n=12, k=8); cyl(m, .092, .34, (s * .165, 0, .51), T1, r2=.102, n=14, bevel=.012)
+        ball(m, .098, (s * .165, 0, .87), T3, n=12, k=8)
+    # hips and a boiler of a body, banded top and bottom, with one seam down the side
+    cyl(m, .27, .13, (0, 0, .87), T2, r2=.29, n=24, bevel=.02); cyl(m, .305, .60, (0, 0, .985), T1, r2=.285, n=28, bevel=.03)
+    ring(m, .305, .017, 1.03, T2, n=28, w=6); ring(m, .288, .017, 1.545, T2, n=28, w=6)
+    ball(m, (.285, .285, .10), (0, 0, 1.575), T1, n=28, k=10, shape=lambda v: (v[0], v[1], max(0, v[2])))
+    # the square that was cut out for his heart and soldered back
+    with m.under(R(.36, "Z") @ T(0, -.292, 1.36) @ R(-.03, "X")):
+        box(m, (.17, .024, .17), (0, 0, 0), "chrome", bevel=.006)
+        for x in (-1, 1):
+            for z in (-1, 1): ball(m, .013, (x * .070, -.014, z * .070), T3, n=6, k=4)
+    for z in (1.12, 1.23): ball(m, .021, (0, -.302, z), T3, n=10, k=6)
+    # a tin bow tie on a tin collar
+    cyl(m, .115, .09, (0, 0, 1.645), T2, r2=.125, n=18, bevel=.01)
+    for s in (-1, 1): flat(m, [(0, -.018), (s * .125, -.062), (s * .125, .062), (0, .018)], T(0, -.165, 1.665) @ UP, T2, .035)
+    ball(m, (.028, .026, .028), (0, -.178, 1.665), T3, n=8, k=6)
+    # his right arm hangs easy, and his left holds the axe
+    for s, el, ha in ((-1, (-.455, .0, 1.215), (-.425, -.13, .945)), (1, (.475, -.05, 1.23), (.455, -.31, 1.13))):
+        sh = (s * .345, 0, 1.49); ball(m, .098, sh, T3, n=12, k=8); tube(m, [sh, el], .066, T1, 12); ball(m, .070, el, T3, n=12, k=8); tube(m, [el, ha], .060, T1, 12)
+        a, b = np.array(el), np.array(ha); tube(m, [a + (b - a) * .84, a + (b - a) * 1.02], .073, T2, 12); ball(m, (.066, .066, .072), tuple(a + (b - a) * 1.12), T2, n=12, k=8)
+    tube(m, [(.46, -.355, .02), (.455, -.345, .90), (.45, -.335, 1.86)], .024, "wood2", 8)
+    flat(m, [(-.045, -.075), (.05, -.075), (.25, -.17), (.30, -.02), (.25, .15), (.05, .075), (-.045, .075)], T(.45, -.335, 1.72) @ UP, T2, .052); flat(m, [(.235, -.165), (.262, -.176), (.322, -.02), (.262, .156), (.235, .145), (.285, -.02)], T(.45, -.335, 1.72) @ UP, "white", .030)
+    # a round tin head with a hinged jaw and a kind face
+    cyl(m, .172, .33, (0, 0, 1.735), T1, r2=.178, n=26, bevel=.035); ring(m, .175, .010, 1.825, T2, n=26, w=5)
+    for s in (-1, 1):
+        ball(m, (.040, .020, .048), (s * .066, -.166, 1.945), "white", n=12, k=8); ball(m, (.021, .014, .027), (s * .062, -.182, 1.941), "ink", n=10, k=6); cyl(m, .042, .035, (s * .188 - .0175, 0, 1.91), T3, (0, math.pi / 2, 0), n=12, bevel=.008)
+        tube(m, [(s * .030, -.176, 2.012), (s * .068, -.170, 2.024), (s * .108, -.148, 2.008)], .008, T3, 6)
+    cyl(m, .030, .115, (0, -.165, 1.885), T2, (math.pi / 2, 0, 0), r2=.012, n=12, bevel=.006)
+    tube(m, [(.074 * t / 5, -.178 + .020 * (t / 5) ** 2, 1.792 + .024 * (t / 5) ** 2) for t in range(-5, 6)], .008, DARK, 6)
+    # a funnel for a hat
+    with m.under(T(.01, .015, 2.055) @ E(.05, .09, 0)): spin(m, [(.20, .0), (.232, .0), (.236, .022), (.20, .055), (.058, .225), (.044, .245), (.034, .40), (.026, .40)], np.eye(4), T2, 26); ring(m, .232, .012, .012, T3, n=26, w=5)
+    # and the oil-can, by his foot
+    with m.under(T(-.47, -.26, 0) @ R(-1.15, "Z") @ S(1.25)): cyl(m, .085, .12, (0, 0, 0), "gold", r2=.078, n=16, bevel=.012); spin(m, [(.078, .12), (.026, .185), (.020, .20)], np.eye(4), "gold", 16); tube(m, [(0, 0, .19), (0, -.07, .29), (0, -.17, .36)], lambda t: .016 - .009 * t, "gold", 8); tube(m, [(0, .075, .03), (0, .145, .06), (0, .13, .13), (0, .07, .12)], .011, "wood2", 6)
+    return m
+
+# ---------------------------------------------------------------- by the yellow bricks
+LI, LI2, LI3 = hexc("D69A4A"), hexc("B87832"), hexc("F0CB8C")
+@model
+def lion():
+    """the lion of the 1900 book, on all fours; his head is lionhead, so it can turn"""
+    m = Model()
+    lathe(m, [(-.78, .98, .06, .08), (-.72, .98, .20, .24), (-.56, .95, .285, .335), (-.32, .91, .30, .335), (0, .89, .265, .285), (.30, .91, .265, .28), (.52, .92, .28, .29), (.68, .92, .20, .22), (.76, .92, .07, .08)], LI, 22)
+    ball(m, (.20, .42, .15), (0, -.12, .70), LI3, n=16, k=10); ball(m, (.225, .20, .27), (0, -.66, .90), LI3, n=16, k=10)
+    for s in (-1, 1):
+        # front legs straight, back legs bent at the hock
+        ball(m, (.14, .19, .25), (s * .19, -.46, .82), LI, n=14, k=10); tube(m, [(s * .195, -.48, .78), (s * .20, -.47, .42), (s * .20, -.50, .10)], lambda t: .118 - .034 * t, LI, 12)
+        ball(m, (.15, .24, .27), (s * .20, .48, .80), LI, n=14, k=10); tube(m, [(s * .21, .47, .70), (s * .215, .40, .48), (s * .215, .60, .30), (s * .215, .55, .09)], lambda t: .125 - .05 * t, LI, 12)
+        for y in (-.55, .49):
+            ball(m, (.125, .17, .085), (s * .205, y, .07), LI, n=14, k=8, shape=lambda v: (v[0], v[1], max(-.8, v[2])))
+            for x in (-.065, 0, .065): ball(m, (.040, .055, .050), (s * .205 + x, y - .135, .050), LI3, n=8, k=6)
+    # a tail that ends in a tuft
+    path = [(0, .74, .96), (.02, .94, .98), (.05, 1.07, .84), (.10, 1.12, .64), (.20, 1.20, .52), (.33, 1.24, .58)]; tube(m, path, lambda t: .046 - .014 * t, LI, 9)
+    ball(m, (.075, .075, .115), (.37, 1.24, .62), "seed2", (0, .75, 0), n=10, k=7)
+    for i in range(9): a = i / 9 * TAU; blade(m, .27, .075, LI2 if i % 2 else "seed2", T(.31, 1.235, .565) @ R(-.95, "Y") @ R(a, "Z") @ T(0, .012, 0) @ R(1.18, "X"), curl=.16, nx=2, ny=4)
+    return m
+@hang
+def lionhead():
+    """a sunflower for a mane: three rows of petals, a ring of seeds, and a lion's face in the middle"""
+    m = Model()
+    with m.under(T(0, .06, 0) @ R(math.pi / 2, "X")):
+        head(m, .40, [(17, .40, .115, .20, "petal"), (17, .42, .115, .02, "petal2"), (17, .44, .115, -.18, "petal")], "seed", n=30)
+    for i in range(46): a = i / 46 * TAU; r = .365 + .018 * (i % 2); ball(m, (.020, .018, .020), (r * math.cos(a), .06 - .144 * math.sqrt(max(0, 1 - (r / .40) ** 2)) - .012, r * math.sin(a)), "gold" if i % 2 else "seed2", n=6, k=4)
+    ball(m, (.285, .235, .275), (0, -.06, -.01), LI, n=26, k=16)
+    # round ears, standing up out of the petals
+    for s in (-1, 1): ball(m, (.105, .060, .110), (s * .235, -.075, .245), LI, n=14, k=10); ball(m, (.064, .034, .068), (s * .235, -.120, .245), LI2, n=12, k=8)
+    # a long broad muzzle, chin and nose
+    ball(m, (.105, .155, .20), (0, -.205, .045), LI, n=16, k=10)
+    for s in (-1, 1): ball(m, (.098, .105, .080), (s * .062, -.300, -.090), LI3, n=16, k=10)
+    ball(m, (.070, .075, .055), (0, -.270, -.170), LI3, n=12, k=8)
+    ball(m, (.066, .040, .046), (0, -.385, -.020), "fur3", n=12, k=8, shape=lambda v: (v[0] * (1 + .35 * v[2]), v[1], v[2])); tube(m, [(0, -.402, -.055), (0, -.402, -.095)], .008, "fur3", 6)
+    for s in (-1, 1):
+        # not sure about any of this: small mouth, wide eyes, brows up in the middle
+        tube(m, [(0, -.402, -.095), (s * .035, -.400, -.122), (s * .075, -.392, -.122), (s * .108, -.365, -.108)], .008, "fur3", 6)
+        ball(m, (.052, .028, .060), (s * .128, -.248, .075), "white", n=14, k=10); ball(m, (.031, .018, .038), (s * .120, -.270, .070), "seed", n=12, k=8); ball(m, .009, (s * .110, -.287, .086), "white", n=6, k=4)
+        tube(m, [(s * .062, -.268, .178), (s * .115, -.262, .168), (s * .172, -.230, .138)], lambda t: .017 - .007 * t, "seed2", 7)
+        for z in (-.075, -.100): ball(m, (.008, .008, .008), (s * .095, -.392, z), "fur3", n=5, k=4)
+    return m
+def bark(name): return (name, *bake(MODELS[name](), name in FLOAT))
 def pack(done, path):
     raw = open(path, "rb").read(); k = struct.unpack("<I", raw[:4])[0]; old = json.loads(raw[4:4 + k]); body = raw[4 + k:]; names = {d[0] for d in done}; out, blob = {}, bytearray()
     drop = {"mural", "plinth"}   # no longer placed

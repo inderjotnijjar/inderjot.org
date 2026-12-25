@@ -26,7 +26,7 @@ const BLOCKS = {
 };
 
 const LAB = [42.5, -31.5, .35], STONES = [-9, 45], EASEL = [14.5, 18.5, .3], STAGE = [26.5, -45.5, .2], BOAT = [27.5, -9.5, 1.15];
-export const CLEAR = [[LAB[0], LAB[1], 6.4], [40.5, -28.0, 4.5], [STONES[0], STONES[1], 3.4], [-6, 49, 2.6], [EASEL[0], EASEL[1], 2.6], [STAGE[0], STAGE[1], 2.8], [26.4, -49.3, 2.6], [46, -27.4, 2.6], [31, -5.4, 2], [BOAT[0], BOAT[1], 2.8]];
+export const CLEAR = [[LAB[0], LAB[1], 6.4], [39.4, -26.6, 4.2], [STONES[0], STONES[1], 3.4], [-6, 49, 2.6], [EASEL[0], EASEL[1], 2.6], [STAGE[0], STAGE[1], 2.8], [26.4, -49.3, 2.6], [46.2, -27.6, 3.0], [31, -5.4, 2], [BOAT[0], BOAT[1], 2.8]];
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, k) => 1 - Math.exp(-dt * k), turn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)), TAU = Math.PI * 2;
 
 export default ({T, U, V, paint, put, mesh, scene, puff, api, spot, beats, wall, walls}) => {
@@ -67,17 +67,18 @@ export default ({T, U, V, paint, put, mesh, scene, puff, api, spot, beats, wall,
     const dial = spot(rx, rz, () => off ? "" : api.t("field porch/old radio"), () => { api.play("hum"); waves = 3; api.say(rx, 2.2, rz, api.t("field porch/old radio says"), 7); }, {r:1.6, y:2});
     wall([rx, rz, .5]); const solid = walls && walls[walls.length - 1];
     beats.push(dt => { if (off === null) { const s = api.t("field porch/show"); if (s) { off = /^off/i.test(s); box.visible = !off; if (off) { dial.r = 0; if (solid) solid.x = 999; } } } if (waves > 0) { waves -= dt; if (Math.random() < dt * 7) puff(rx, 1.6, rz, 1, {what:.4, speed:.4, up:.7, life:1}); } });
-      /* ---------- robot gallery (9 visitors around the lab) ---------- */
+      /* ---------- robot gallery (10 visitors around the lab, big ones behind, the path left open) ---------- */
     const BOTS = [
-      ["irongiant", -1.6, -3.2,  .15, 1.0, .85, 3.6, "Iron Giant",    "You are who you choose to be.",                       "giant"],
-      ["optimus",   -3.9, -2.5,  .55, 1.0, .75, 3.3, "Optimus Prime", "Freedom is the right of all sentient beings.",        "optimus"],
-      ["ultron",      .5, -2.9, -.15, 1.0, .58, 2.7, "Ultron",        "There are no strings on me.",                         "ultron"],
-      ["baymax",    -4.8,  -.4, 1.10, 1.0, .75, 2.7, "Baymax",        "Hello. I am Baymax, your personal healthcare companion.", "baymax"],
-      ["hal9000",   -5.3,  2.2, 1.70, 1.0, .52, 2.6, "HAL 9000",      "I'm sorry, Dave. I'm afraid I can't do that.",        "hal"],
-      ["walle",     -3.2,  3.9, 2.50, 1.0, .55, 2.0, "WALL-E",        "WALL-E! ... Directive?",                              "walle"],
-      ["bmo",       -1.1,  4.4, 3.00, 1.0, .42, 1.8, "BMO",           "Who wants to play video games?!",                     "bmo"],
-      ["r2d2",       1.1,  4.2,-2.90, 1.0, .52, 1.9, "R2-D2",         "Beep boop bweep!",                                    "r2d2"],
-      ["irobot",     2.5,  2.9,-2.20, 1.0, .50, 2.4, "Sonny (NS-5)",  "I had a dream.",                                      "sonny"],
+      ["irongiant",   -.9, -4.8,  .15, 1.0, .85, 3.6, "Iron Giant",    "You are who you choose to be.",                             "giant"],
+      ["optimus",    -2.5, -2.4,  .55, 1.0, .75, 3.3, "Optimus Prime", "Freedom is the right of all sentient beings.",              "optimus"],
+      ["ultron",       .5, -3.2, -.15, 1.0, .58, 2.7, "Ultron",        "There are no strings on me.",                               "ultron"],
+      ["baymax",     -6.3,  1.8,  .65, 1.0, .75, 2.7, "Baymax",        "Hello. I am Baymax, your personal healthcare companion.",   "baymax"],
+      ["hal9000",    -5.1,  3.6,  .65, 1.0, .52, 2.6, "HAL 9000",      "I'm sorry, Dave. I'm afraid I can't do that.",              "hal"],
+      ["walle",      -4.0,  5.2,  .50, 1.0, .55, 2.0, "WALL-E",        "WALL-E! ... Directive?",                                    "walle"],
+      ["bmo",          .9,  6.0, -.10, 1.0, .42, 1.8, "BMO",           "Who wants to play video games?!",                           "bmo"],
+      ["r2d2",        1.1,  4.2, -.25, 1.0, .52, 1.9, "R2-D2",         "Beep boop bweep!",                                          "r2d2"],
+      ["irobot",      2.5,  2.9, -.45, 1.0, .50, 2.4, "Sonny (NS-5)",  "I had a dream.",                                            "sonny"],
+      ["tinwoodman",  3.5,  4.8, -.25, 1.0, .50, 2.8, "Tin Woodman",   "Brains do not make one happy, and happiness is the best thing in the world.", "oil"],
     ].map(([id, a, b, rot, s, rad, sayY, label, line, sfx], i) => {
       const [bx, bz] = at(a, b), o = put(id, bx, bz, {r:LAB[2] + rot, s});
       wall([bx, bz, rad]);

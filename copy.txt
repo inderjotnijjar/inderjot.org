@@ -1319,6 +1319,11 @@ old radio says: “…public policy could itself become the captive of a scienti
 - And me? | In-der-JOT. Like you’re taking notes.
 - It’s Indy | In-DYE. Got it. Like the color.
 
+# the lion by the yellow bricks. The first line is his own, from the 1900 book.
+[field lion]
+- Say hello to the Lion | “I learned that if I roared very loudly every living thing was frightened and got out of my way.”
+- Ask him to roar | He scared himself. The sunflowers didn’t mind.
+
 # three machines. The last one leads to a question.
 [field helper]
 - Say hello | You look like you’re crossing a field. Want a hand?

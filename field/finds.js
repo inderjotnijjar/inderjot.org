@@ -10,7 +10,7 @@ import games, { CLEAR as C5 } from "./spots/games.js";
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, k) => 1 - Math.exp(-dt * k), GATE = -25.1;
 /* where crops shouldn't grow */
-export const CLEAR = [[-30.5, 20.5, 4], [30.4, 23.6, 5], [6.2, 27, 3], [-8, 27, 3], [-41.5, -3.6, 3.4], [37.6, -35.6, 2.6], [38.6, -4.6, 3], [-12.4, -8, 3], [13, -33.8, 3], [35, -42.6, 2], [9.5, 17.6, 1.6], [24.2, 23, 2], ...CLEAR2, ...C1, ...C2, ...C3, ...C4, ...C5];
+export const CLEAR = [[-30.5, 20.5, 4], [30.4, 23.6, 5], [6.2, 27, 3], [-8, 27, 3], [-41.5, -3.6, 3.4], [37.6, -35.6, 2.6], [38.6, -4.6, 3], [-12.4, -8, 3], [13, -33.8, 3], [35, -42.6, 2], [9.5, 17.6, 1.6], [24.2, 23, 2], [19.8, -39.9, 1], ...CLEAR2, ...C1, ...C2, ...C3, ...C4, ...C5];
 
 export const makeFinds = ({put, many, walls, mesh, scene, puff, plan}) => {
   /* field.js fills these in for real once there is somebody to play; until then they do nothing. Words come from ../copy.txt */

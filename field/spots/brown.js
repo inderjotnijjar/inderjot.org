@@ -14,8 +14,8 @@ export const SHOE_STYLE = {
 const SHOE_PARTS = {shoepair:{color:[1, 6], metallic:[2, 7], bow:[3, 8], gem:[4, 9], sparkle:[5, 10]}, shoe_f:{color:[0], metallic:[1, 6], bow:[3], gem:[4], sparkle:[5]}, shoe_b:{color:[0], metallic:[1], bow:[3], gem:[4], sparkle:[5]}};
 export const shoeStyle = (geometry, name) => restyle(geometry, {parts:SHOE_PARTS[name], colours:SHOE_STYLE, glow:{sparkle:SHOE_STYLE.sparkleGlow}});
 
-const PORCH = [-43, -28.5, .22], TOWER = [-9, -52.6], ROLL = [-4.2, -49.6], BEAR = [5.6, -26.9, -.45];
-export const CLEAR = [[BEAR[0], BEAR[1], 2.4], [1.8, -23.8, 1.2], [-46, 7.5, 2.8], [PORCH[0], PORCH[1], 4], [-40.4, -24.6, 2], [TOWER[0], TOWER[1], 4.4], [-7, -48, 2], [ROLL[0], ROLL[1], 2.7], [-3.2, -46.4, 1.6], [-5, -45, 1]];
+const PORCH = [-43, -28.5, .22], TOWER = [-9, -52.6], ROLL = [-4.2, -49.6], BEAR = [5.6, -26.9, -.45], LION = [4.3, -23.6, -.45, 1.15];
+export const CLEAR = [[BEAR[0], BEAR[1], 2.4], [1.8, -23.8, 1.2], [LION[0], LION[1], 2], [-46, 7.5, 2.8], [PORCH[0], PORCH[1], 4], [-40.4, -24.6, 2], [TOWER[0], TOWER[1], 4.4], [-7, -48, 2], [ROLL[0], ROLL[1], 2.7], [-3.2, -46.4, 1.6], [-5, -45, 1]];
 
 export default ({T, U, V, put, many, mesh, scene, puff, api, spot, beats, wall, paint}) => {
   const w = (k, fills) => api.w(k, fills), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, k) => 1 - Math.exp(-dt * k);
@@ -30,6 +30,14 @@ export default ({T, U, V, put, many, mesh, scene, puff, api, spot, beats, wall, 
     spot(x, z, () => w(api.on("shoes") ? "shoes back" : "shoes"), () => { const on = !api.on("shoes"); api.wear("shoes", on); api.play(on ? "chord" : "tick"); if (on) { api.medal("shoes"); api.say(x, 2.5, z, w("shoes says"), 3.4); } }, {r:1.8, y:1.7}); beats.push(() => { pair.visible = !api.on("shoes"); });
     /* three clicks: hop on the spot three times and you're back in Kansas */
     let up = false, clicks = 0, since = 9; beats.push((dt, me) => { since += dt; if (since > 1.7 || me.speed > 1.2) clicks = 0; const now = me.air > .05; if (now && !up && api.live && api.on("shoes") && !api.on("cape") && !api.perched() && me.speed < 1.2) { since = 0; api.play("bell", clicks * 2); puff(me.x, .3, me.z, 10, {speed:1.4}); if (++clicks === 3) { clicks = 0; api.go(-28.6, 17.4, w("gates out")); } } up = now; }); }
+
+  /* ---------- a lion beside the bricks, as the 1900 book has him: four legs, and no nerve at all ---------- */
+  { const [x, z, r, K] = LION, c = Math.cos(r) * K, s = Math.sin(r) * K, at = (a, b) => [x + a * c + b * s, z - a * s + b * c], body = put("lion", x, z, {r, s:K}), tall = 1.27 * K, head = put("lionhead", ...at(0, .84), {y:tall, r, s:K}); head.rotation.order = "YXZ"; head.frustumCulled = false;
+    wall([...at(0, .55), .55], [...at(0, -.1), .45], [...at(0, -.65), .4]); many("crop", [[5.7, -23.5, .3, 1.2], [6.0, -24.4, .7, 1.05], [3.1, -24.55, .5, 1.1]]);
+    let roar = 0, shy = 0; const [hx, hz] = at(0, .84);
+    api.talk(...at(0, 1.1), "field lion", {r:2, y:2.7, up:3, each:i => { if (i !== 1) return api.play("bell", 2); roar = 1; api.play("roar"); const [a, b] = at(0, 1.5); puff(a, 1.3, b, 26, {speed:2, up:.4, vx:s * 2, vz:c * 2, life:.8}); }});
+    beats.push((dt, me) => { const t = U.uTime.value, d = Math.hypot(me.x - hx, me.z - hz), off = Math.atan2(me.x - hx, me.z - hz) - r, want = d < 7 ? clamp(Math.atan2(Math.sin(off), Math.cos(off)), .1, .9) : .45; if (roar > 0 && (roar -= dt * .9) <= 0) shy = 2.4; shy = Math.max(0, shy - dt); const open = roar > 0 ? Math.sin(Math.min(1, roar) * Math.PI) : 0;
+      head.rotation.y += (r + want - head.rotation.y) * ease(dt, 3); head.rotation.x += ((shy > 0 ? .34 : -open * .38) - head.rotation.x) * ease(dt, 7); head.rotation.z = Math.sin(t * .8) * .03 + (roar > 0 ? Math.sin(t * 46) * .03 * open : 0); head.position.y = tall + Math.sin(t * 1.7) * .012 - (shy > 0 ? .07 : 0); body.scale.y = K * (1 + Math.sin(t * 1.7) * .008); }); }
 
   /* ---------- the middle of it ---------- */
   { const x = -46, z = 7.5; put("nowhere", x, z, {r:.45}); wall([x, z, .2]); spot(x, z, () => api.t("field looks/sign"), () => { api.play("tick"); api.say(x, 3.2, z, api.t("field looks/sign says"), 3.2); }, {r:2, y:2.8});
