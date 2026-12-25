@@ -43,7 +43,7 @@ export const makeWorld = (scene, {models, plan}, coarse) => {
   const lawn = grass(coarse ? 16000 : 62000, coarse ? 40 : 52); scene.add(lawn);
 
   /* ---------- the farm ---------- */
-  put("bridge", 0, -17); put("bridgesign", 0, -11.4); put("booth", 3.0, -9.3, {r:-.12, wall:.95}); put("post", 1.72, -10.3, {wall:.25});
+  put("bridge", 0, -17); put("bridgesign", 0, -17); put("booth", 3.0, -9.3, {r:-.12, wall:.95}); put("post", 1.72, -10.3, {wall:.25});
   const toll = new T.Group(); toll.position.set(1.72, 1.0, -10.3); toll.rotation.y = Math.PI; toll.add(mesh("arm")); scene.add(toll);
   /* the boards point at the real places: the gates, the river where the path meets it, and Kansas, where the capsule came down */
   { const x = -2.6, z = 5.4, r = .35, to = (a, b) => [a - x, b - z], post = put("signpost", x, z, {r, wall:.25}); post.geometry = point(restyle(post.geometry, {parts:{words:[2, 4, 6]}, glow:{words:.55}}), [{parts:[1, 2], at:.35, tip:1, to:to(0, -25.1)}, {parts:[3, 4], at:-.35, tip:1, to:to(5, -15)}, {parts:[5, 6], at:.15, tip:-1, to:to(-30.5, 20.5)}], r); }
