@@ -9,7 +9,7 @@ export const CLIPS = {
   city:{file:"spot_city.mp3", volume:.7, fadeIn:.02, fadeOut:.6, max:2, near:12, title:"", artist:"", link:""},
   /* on the tiny planet, in place of the waltz, and only while it's rolling under you. Stand still and it waits, then carries on from the same place. grace is how many seconds of standing still it lets by first.
      pace is how fast it plays: the first number when the planet barely turns, the second at a full run, and in between it follows your feet. 1 is the speed of the file, and lower is slower and a little deeper. For one steady speed, put the same number twice */
-  planet:{file:"spot_planet.mp3", volume:.35, fadeIn:1.4, fadeOut:1.2, max:0, resume:true, grace:.25, pace:[.75, .95], near:8, title:"Super Mario Galaxy", artist:"Mahito Yokota", link:"https://music.nintendo.com/en-US/"},
+  planet:{file:"spot_planet.mp3", volume:.15, fadeIn:1.4, fadeOut:1.2, max:0, resume:true, grace:.25, pace:[.75, .95], near:8, title:"Super Mario Galaxy", artist:"Mahito Yokota", link:"https://music.nintendo.com/en-US/"},
 };
 const FOLDER = new URL("../assets/audio/", import.meta.url), clamp = x => Math.max(0, Math.min(1, x));
 
